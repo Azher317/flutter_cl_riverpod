@@ -40,6 +40,13 @@ class AppFonts {
   // ── Arabic ───────────────────────────────────────────────────────────────
   static const String arefRuqaa = 'ArefRuqaa';
   static const String tajawal = 'Tajawal';
+  // new_app:kurdish-start
+
+  // ── Kurdish (Sorani) ─────────────────────────────────────────────────────
+  // Tajawal has no ک ی ە ێ ۆ ڵ ڕ گ چ ژ ھ; Vazirmatn has them all and the
+  // same low-contrast look and 400/500/700 weights.
+  static const String vazirmatn = 'Vazirmatn';
+  // new_app:kurdish-end
 }
 
 /// Which family plays which typographic role, for one script.
@@ -72,11 +79,23 @@ class AppFontScheme {
     body: AppFonts.tajawal,
   );
 
-  /// Arabic-script locales take [arabic]; everything else falls back to
-  /// [latin]. A null locale means "follow the system", which also lands on
-  /// [latin] — the safe default, since the Latin faces degrade more gracefully
-  /// than an Arabic display face does on Latin text.
+  // new_app:kurdish-start
+  /// Kurdish Sorani: the Arabic display face (it has every Sorani letter) and
+  /// Vazirmatn for body text, which Tajawal can't draw.
+  static const AppFontScheme kurdish = AppFontScheme(
+    display: AppFonts.arefRuqaa,
+    body: AppFonts.vazirmatn,
+  );
+  // new_app:kurdish-end
+
+  /// Arabic-script locales take [arabic] (Sorani its own scheme); everything
+  /// else falls back to [latin]. A null locale means "follow the system",
+  /// which also lands on [latin] — the safe default, since the Latin faces
+  /// degrade more gracefully than an Arabic display face does on Latin text.
+  /// test/core/theme/font_coverage_test.dart checks that each shipped
+  /// language's strings are covered by its scheme's fonts.
   static AppFontScheme of(Locale? locale) => switch (locale?.languageCode) {
+    'ckb' || 'ku' => kurdish, // new_app:kurdish
     'ar' || 'ckb' || 'ku' || 'fa' || 'ur' => arabic,
     _ => latin,
   };

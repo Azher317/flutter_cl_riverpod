@@ -117,6 +117,18 @@ flutter:
           weight: 500
         - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
+    # new_app:kurdish-start
+    # ── Kurdish (Sorani) body: Tajawal lacks ک ی ە ێ ۆ ڵ ڕ گ چ ژ ھ ─────────
+    # Vazirmatn, OFL (assets/fonts/Vazirmatn-OFL.txt), from
+    # github.com/rastikerdar/vazirmatn. The display face stays ArefRuqaa.
+    - family: Vazirmatn # Kurdish body / label
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+        - asset: assets/fonts/Vazirmatn-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+    # new_app:kurdish-end
 
 # Native splash — regenerate after changing it:  dart run flutter_native_splash:create
 # It must look exactly like SplashHost's first frame (lib/core/widgets/branding/

@@ -124,7 +124,7 @@ if n == 0: sys.exit(f"pattern not found in {f}: {pat}")
 open(f, 'w').write(s2)
 PY
 }
-MARKED=(lib/app.dart lib/core/l10n/l10n.dart lib/router/app_router.dart lib/router/redirect.dart
+MARKED=(lib/app.dart lib/core/l10n/l10n.dart lib/core/theme/app_fonts.dart lib/router/app_router.dart lib/router/redirect.dart
         test/helpers/pump_app.dart test/helpers/render_screen.dart
         test/core/l10n/plural_strings_test.dart test/core/widgets/custom_app_bar_test.dart
         test/features/auth/presentation/screens/login_screen_test.dart)
@@ -216,7 +216,21 @@ PY
 else
   drop_marked kurdish "${MARKED[@]}"
   rm -rf lib/core/l10n/kurdish
+  # Kurdish's body font (Vazirmatn) goes too: its pubspec block and files.
+  rm -f assets/fonts/Vazirmatn-*
 fi
+# pubspec.yaml marks the Kurdish font block with "# new_app:kurdish-start/end":
+# without Kurdish the block goes, with it only the marker lines go.
+python3 - "$(has_lang ku && echo keep || echo drop)" pubspec.yaml <<'PY'
+import re, sys
+mode, f = sys.argv[1], sys.argv[2]
+s = open(f).read()
+if mode == "drop":
+    s = re.sub(r'[ \t]*# new_app:kurdish-start\n.*?# new_app:kurdish-end\n', '', s, flags=re.S)
+else:
+    s = re.sub(r'[ \t]*# new_app:kurdish-(start|end)\n', '', s)
+open(f, 'w').write(s)
+PY
 if [[ "$TEMPLATE" != app_en.arb ]]; then
   python3 - "$BASE/lib/l10n/arb/app_en.arb" "lib/l10n/arb/$TEMPLATE" <<'PY'
 import json, sys, collections
