@@ -219,7 +219,7 @@ TEMPLATE="app_$( has_lang en && echo en || { has_lang ar && echo ar || echo ku; 
 # is; check_arch.sh fails on any Kurdish string left identical to English.
 if ! has_lang ku; then
   drop_marked kurdish "${MARKED[@]}"
-  rm -rf lib/core/l10n/kurdish lib/l10n/ku_same_as_en.txt
+  rm -rf lib/core/l10n/kurdish lib/l10n/ku_same_as_en.txt test/core/l10n/kurdish_dates_test.dart
   # Kurdish's body font (Vazirmatn) goes too: its pubspec block and files.
   rm -f assets/fonts/Vazirmatn-*
 fi

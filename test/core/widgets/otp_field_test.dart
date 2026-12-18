@@ -1,5 +1,6 @@
 import 'package:app/core/feedback/app_haptics.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/widgets/form_fields/otp_field.dart';
@@ -15,7 +16,7 @@ Future<TextEditingController> _pump(WidgetTester tester, bool hasError) async {
     MaterialApp(
       theme: AppTheme.light(),
       locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: OtpField(controller: code, hasError: hasError),

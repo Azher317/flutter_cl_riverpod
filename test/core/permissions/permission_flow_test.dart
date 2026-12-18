@@ -1,5 +1,6 @@
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/permissions/permission_flow.dart';
 import 'package:app/core/permissions/permission_service.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ Future<Future<bool>> _start(WidgetTester tester, _FakeService service) async {
       overrides: [permissionServiceProvider.overrideWithValue(service)],
       child: MaterialApp(
         locale: _locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Consumer(
           builder: (context, ref, _) => TextButton(

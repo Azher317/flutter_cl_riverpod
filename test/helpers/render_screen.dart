@@ -4,9 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
-import 'package:app/core/l10n/kurdish/kurdish_cupertino_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_material_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_widget_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/theme/app_fonts.dart';
 import 'package:app/core/theme/app_theme.dart';
@@ -94,12 +92,7 @@ Future<File> renderScreen(
     debugShowCheckedModeBanner: false,
     scaffoldMessengerKey: AppMessenger.key,
     locale: shown,
-    localizationsDelegates: const [
-      ...AppLocalizations.localizationsDelegates,
-      KurdishMaterialLocalizations.delegate, // new_app:kurdish
-      KurdishWidgetLocalizations.delegate, // new_app:kurdish
-      KurdishCupertinoLocalizations.delegate, // new_app:kurdish
-    ],
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: AppTheme.light(fonts: fonts),
     darkTheme: AppTheme.dark(fonts: fonts),

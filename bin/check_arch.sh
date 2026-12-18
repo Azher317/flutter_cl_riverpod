@@ -190,6 +190,14 @@ report "CustomText as a button or chip label (use Text: it takes the button's ow
             pos($_) = $at + 1;
           }' || true)"
 
+# Every MaterialApp, in the app and in tests, takes the one delegate list: a
+# copy without the Kurdish delegates breaks Material widgets in an app that
+# opens in Kurdish.
+report "localizationsDelegates other than appLocalizationsDelegates (lib/core/l10n/l10n.dart)" \
+  "$(grep -rnE 'localizationsDelegates:' lib test --include='*.dart' \
+      | grep -vE '\.(g|freezed)\.dart:|lib/core/l10n/generated/' \
+      | grep -v 'localizationsDelegates: appLocalizationsDelegates' | no_comments)"
+
 # Kurdish that is really English: a value in app_ku.arb identical to its
 # English one (bin/new_app.sh used to copy the English file). Values with no
 # letters ("{n}", "%", numbers) don't count; real exceptions (brand names) are
