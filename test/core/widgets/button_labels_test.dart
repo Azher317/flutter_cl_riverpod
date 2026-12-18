@@ -1,3 +1,4 @@
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/pagination/paging_list_delegate.dart';
 import 'package:app/core/widgets/overlay/custom_dialog.dart';
@@ -15,7 +16,7 @@ import '../../helpers/pump_app.dart';
 /// widgets labelled their buttons with CustomText, which sets the body colour
 /// itself.
 void main() {
-  final l10n = lookupAppLocalizations(AppLocalizations.supportedLocales.first);
+  final l10n = lookupAppLocalizations(appDefaultLocale);
 
   Color? labelColour(WidgetTester tester, String label) =>
       tester.renderObject<RenderParagraph>(find.text(label)).text.style?.color;

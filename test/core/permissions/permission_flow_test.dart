@@ -1,3 +1,4 @@
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/permissions/permission_flow.dart';
 import 'package:app/core/permissions/permission_service.dart';
@@ -25,8 +26,8 @@ class _FakeService implements PermissionService {
   Future<bool> openSettings() async => true;
 }
 
-// The app's first language, so the test runs whichever languages it ships.
-final _locale = AppLocalizations.supportedLocales.first;
+// The language the app opens in, so the test runs whichever languages it ships.
+final _locale = appDefaultLocale;
 final _l10n = lookupAppLocalizations(_locale);
 
 Future<Future<bool>> _start(WidgetTester tester, _FakeService service) async {

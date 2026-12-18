@@ -27,4 +27,12 @@ void main() {
     );
   });
   // new_app:english-end
+
+  // new_app:kurdish-start
+  test('Kurdish length messages use the right plural form', () async {
+    final ku = await AppLocalizations.delegate.load(const Locale('ku'));
+    expect(ku.validatorMinLength(1), 'دەبێت لانیکەم یەک پیت بێت');
+    expect(ku.validatorMaxLength(6), 'دەبێت لە 6 پیت زیاتر نەبێت');
+  });
+  // new_app:kurdish-end
 }

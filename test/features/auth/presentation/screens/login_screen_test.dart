@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/errors/failures.dart';
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/session/data/session_repository.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
@@ -18,8 +19,8 @@ import '../../../../helpers/screen_sizes.dart';
 import '../../fakes/auth_fakes.dart';
 
 void main() {
-  // The app's first language: what pumpLogin shows unless told otherwise.
-  final l10n = lookupAppLocalizations(AppLocalizations.supportedLocales.first);
+  // The language the app opens in: what pumpLogin shows unless told otherwise.
+  final l10n = lookupAppLocalizations(appDefaultLocale);
 
   /// Pumps the login screen over [repo]; returns the container so a test can
   /// read the session.
@@ -83,6 +84,17 @@ void main() {
       expect(find.text('Login'), findsOneWidget);
     });
     // new_app:english-end
+
+    // new_app:kurdish-start
+    testWidgets('Kurdish: shows the Kurdish login button', (tester) async {
+      await pumpLogin(
+        tester,
+        FakeAuthRepository(const Right(testSession)),
+        locale: const Locale('ku'),
+      );
+      expect(find.text('چوونەژوورەوە'), findsOneWidget);
+    });
+    // new_app:kurdish-end
   });
 
   testWidgets('the login label takes the filled button\'s own colour', (

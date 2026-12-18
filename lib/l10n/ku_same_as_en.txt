@@ -1,0 +1,4 @@
+# Keys whose Kurdish text may be the same as the English one, one per line,
+# with the reason after a #. Read by bin/check_arch.sh, which fails on any
+# other Kurdish string identical to its English one.
+appName  # the app's name, the same in every language (bin/new_app.sh sets it)

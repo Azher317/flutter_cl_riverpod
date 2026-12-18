@@ -14,6 +14,9 @@ description: Add or change user-visible text. Use for any new label, message, bu
    `l10n.yaml`), e.g. `"@greeting": {"placeholders": {"name": {"type": "String"}}}`.
    Plain strings need no `@key` block.
 4. Write each language properly: Arabic in Arabic, Kurdish in Sorani (Arabic
-   script). If you can't write a language well, say so instead of guessing.
+   script). Never copy English into another language: `bin/check_arch.sh`
+   fails on a Kurdish value identical to its English one. A real exception (a
+   brand name) goes in `lib/l10n/ku_same_as_en.txt` with its reason. If you
+   can't write a language well, say so instead of guessing.
 5. Run `flutter gen-l10n` and use it as `context.l10n.<key>`.
 6. `untranslated_messages.txt` must list nothing for the new key.

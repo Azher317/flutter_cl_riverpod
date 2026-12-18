@@ -5,7 +5,7 @@
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
 # colours and text styles only, go_router instead of Navigator.push, and no
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
-# l10n.md). Comment lines never count. Runs on every commit (pre-commit hook)
+# l10n.md), and Kurdish strings that are really English. Comment lines never count. Runs on every commit (pre-commit hook)
 # and in CI.
 set -uo pipefail
 
@@ -189,6 +189,28 @@ report "CustomText as a button or chip label (use Text: it takes the button's ow
             # Look inside too: a SegmentedButton holds ButtonSegments.
             pos($_) = $at + 1;
           }' || true)"
+
+# Kurdish that is really English: a value in app_ku.arb identical to its
+# English one (bin/new_app.sh used to copy the English file). Values with no
+# letters ("{n}", "%", numbers) don't count; real exceptions (brand names) are
+# listed with a reason in lib/l10n/ku_same_as_en.txt.
+if [[ -f lib/l10n/arb/app_ku.arb && -f lib/l10n/arb/app_en.arb ]]; then
+  report "Kurdish string identical to English in lib/l10n/arb/app_ku.arb (translate it, add-string skill; a real exception such as a brand name goes in lib/l10n/ku_same_as_en.txt with its reason)" \
+    "$(perl -CSD -MJSON::PP -e '
+        sub load { local $/; open my $f, "<:raw", $_[0] or die; JSON::PP->new->utf8->decode(<$f>) }
+        my ($en, $ku) = (load("lib/l10n/arb/app_en.arb"), load("lib/l10n/arb/app_ku.arb"));
+        my %ok;
+        if (open my $f, "<:encoding(UTF-8)", "lib/l10n/ku_same_as_en.txt") {
+          while (<$f>) { s/#.*//; s/^\s+|\s+$//g; $ok{$_} = 1 if length }
+        }
+        for my $k (sort keys %$ku) {
+          next if $k =~ /^@/ or $ok{$k} or !defined $en->{$k} or ref $ku->{$k};
+          next unless $ku->{$k} eq $en->{$k};
+          (my $words = $ku->{$k}) =~ s/\{[^{}]*\}//g;
+          next unless $words =~ /\p{L}/;
+          print "$k: \"$ku->{$k}\"\n";
+        }' 2>&1)"
+fi
 
 if [[ "$fail" -eq 0 ]]; then
   echo "OK: all architecture checks hold"

@@ -6,7 +6,7 @@ The easy-to-forget commands for this project, in one place. Fuller context lives
 ## New app
 
 ```bash
-bin/new_app.sh                     # asks name, folder, ids, languages, sign-in, phone, tablets
+bin/new_app.sh                     # asks name, folder, ids, languages, default language, sign-in, phone, tablets
 ```
 
 ## Git hooks
