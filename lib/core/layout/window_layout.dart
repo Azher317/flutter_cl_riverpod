@@ -3,12 +3,10 @@ import 'dart:math' as math;
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:flutter/widgets.dart';
 
-/// Opt-in tablet layer: every phone-or-tablet decision comes from the
-/// **window width**, never the device type, so an iPad in narrow Split View
-/// lays out as a phone. Read it as `context.window`.
-///
-/// Phone-only apps don't have this folder (`bin/new_app.sh` removes it when
-/// asked "Tablets? n") and use [Insets.screen] directly.
+/// Every phone-or-tablet decision comes from the **window width**, never the
+/// device type, so an iPad in narrow Split View lays out as a phone. Read it
+/// as `context.window`. Phone-only apps keep it too: `ContentBox` takes each
+/// screen's margin from it.
 @immutable
 class WindowLayout {
   const WindowLayout(this.width);
@@ -19,7 +17,7 @@ class WindowLayout {
   /// From [Layout.tabletBreakpoint] up: the side rail, the wider margin.
   bool get isTablet => width >= Layout.tabletBreakpoint;
 
-  /// From [Layout.twoPaneMinWidth] up: [TwoPane] splits.
+  /// From [Layout.twoPaneMinWidth] up: `TwoPane` splits.
   bool get twoPane => width >= Layout.twoPaneMinWidth;
 
   /// The side margin: [Insets.screen] on a phone, [Insets.screenTablet] on a

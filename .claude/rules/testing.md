@@ -24,7 +24,7 @@ Helpers live in [test/helpers/](../../test/helpers/): `pumpApp` (with `textScale
 | Screen | Loading, error (with retry), empty and success, each as its own test, plus one interaction (a tap, a submit). |
 | Languages | Each screen once in every language file the app ships (`lib/l10n/arb/`): `pumpApp(..., locale: Locale('en'))` and the default Arabic; Kurdish when the app ships it. Assert one real string per language. |
 | Theme | Screens with custom colours or images also run once with `themeMode: ThemeMode.dark`. |
-| Sizes | Screens use `testAtScreenSizes` (and `tablets: true` in tablet apps), so overflow shows up per size. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 1.3). |
+| Sizes | Screens use `testAtScreenSizes` (it adds the tablet sizes in tablet apps), so overflow shows up per size. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 1.3). |
 
 ## How
 

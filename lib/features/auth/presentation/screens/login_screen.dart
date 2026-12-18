@@ -8,6 +8,7 @@ import 'package:app/core/widgets/buttons/filled_loading_button.dart';
 import 'package:app/core/widgets/form_body.dart';
 import 'package:app/core/widgets/form_fields/password_form_field.dart';
 import 'package:app/core/widgets/form_fields/phone_form_field.dart';
+import 'package:app/core/widgets/layout/content_box.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:app/features/auth/presentation/notifiers/login_notifier.dart';
 import 'package:flutter/material.dart';
@@ -71,32 +72,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     return Scaffold(
-      body: FormBody(
-        centered: true,
-        spacing: Insets.medium,
-        formKey: formKey,
-        children: [
-          PhoneFormField(
-            controller: phoneController,
-            focusNode: phoneFocus,
-            textInputAction: TextInputAction.next,
-            onCountryChanged: (code) => dialCode.value = code,
-            onFieldSubmitted: (_) =>
-                FocusScope.of(context).requestFocus(passwordFocus),
-          ),
-          PasswordFormField(
-            controller: passwordController,
-            validator: context.validator.minLength(6).build(),
-            focusNode: passwordFocus,
-            onFieldSubmitted: (value) => submit(),
-          ),
-          const SizedBox(height: 56),
-          FilledLoadingButton(
-            onPressed: submit,
-            isLoading: isLoading,
-            child: CustomText(context.l10n.login),
-          ),
-        ],
+      body: ContentBox(
+        maxWidth: Layout.singleColumnMaxWidth,
+        builder: (context, padding) => FormBody(
+          padding: padding.copyWith(top: Insets.medium, bottom: Insets.medium),
+          centered: true,
+          spacing: Insets.medium,
+          formKey: formKey,
+          children: [
+            PhoneFormField(
+              controller: phoneController,
+              focusNode: phoneFocus,
+              textInputAction: TextInputAction.next,
+              onCountryChanged: (code) => dialCode.value = code,
+              onFieldSubmitted: (_) =>
+                  FocusScope.of(context).requestFocus(passwordFocus),
+            ),
+            PasswordFormField(
+              controller: passwordController,
+              validator: context.validator.minLength(6).build(),
+              focusNode: passwordFocus,
+              onFieldSubmitted: (value) => submit(),
+            ),
+            const SizedBox(height: 56),
+            FilledLoadingButton(
+              onPressed: submit,
+              isLoading: isLoading,
+              child: CustomText(context.l10n.login),
+            ),
+          ],
+        ),
       ),
     );
   }

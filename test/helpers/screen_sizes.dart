@@ -1,8 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Whether this app supports tablets. `bin/new_app.sh` sets it to false for a
+/// phone-only app; [testAtScreenSizes] then checks phone sizes only.
+const appSupportsTablets = true;
+
 /// The window sizes every screen is checked at for overflow: the two small
-/// phones the apps target, and (tablet layer) an iPad in both orientations.
+/// phones the apps target, and (tablet apps) an iPad in both orientations.
 const phoneSizes = <String, Size>{
   'phone 375x667': Size(375, 667),
   'phone 360x640': Size(360, 640),
@@ -14,13 +18,14 @@ const tabletSizes = <String, Size>{
 };
 
 /// Runs [body] once per size as its own test, so a failure names the size.
-/// Pass [tablets] for apps that support tablets. [wide] false leaves out the
+/// Tablet apps get the tablet sizes too ([appSupportsTablets]); [tablets]
+/// overrides that for one test. [wide] false leaves out the
 /// sideways tablet (840 and up), for a test of the one-pane look that a wide
 /// window replaces with panes (its own tests cover that size).
 void testAtScreenSizes(
   String description,
   Future<void> Function(WidgetTester tester, Size size) body, {
-  bool tablets = false,
+  bool tablets = appSupportsTablets,
   bool wide = true,
 }) {
   final sizes = {

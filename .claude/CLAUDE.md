@@ -71,7 +71,8 @@ session itself is core (`core/session/`).
 10. Only `failure_messenger.dart` switches on `Failure`.
 11. Every user-visible string is `context.l10n.*`, with the key in every ARB the
     app ships (add-string skill).
-12. No hard-coded colours, fonts or text styles; spacing uses `Insets` (checked).
+12. No hard-coded colours, fonts or text styles; spacing uses `Insets`; a
+    screen's side margin comes from `ContentBox` or `TwoPane` (checked).
 13. Don't edit `*.g.dart`, `*.freezed.dart` or `lib/core/l10n/generated/` (a hook
     blocks it): change the source and run `bin/codegen.sh`. Searches skip them
     (`.ignore`); open one only to debug codegen output.
