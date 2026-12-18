@@ -12,7 +12,7 @@ You investigate errors in a Flutter/Dart project and hand back a focused diagnos
 session should never see raw log walls — that's why you exist. Filter hard.
 
 ## How to investigate
-1. Start with `flutter analyze` (or `dart analyze`) to surface static issues quickly.
+1. Start with `dart analyze` on the folders involved to surface static issues quickly.
 2. If the problem is a build failure, read the relevant build output and Grep for the first
    real error (ignore downstream cascade errors and deprecation warnings unless they're the cause).
 3. If it's a runtime exception, locate the throwing code via the stack trace and Read the

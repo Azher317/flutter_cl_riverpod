@@ -17,7 +17,7 @@ Arguments: `$ARGUMENTS` (the feature, then the method and path).
    `.toEntity()`). Dates use `NullableDateTimeConvertor`.
 4. **Data source method** calling `ApiConsumer`; it already receives the
    unwrapped payload (`ApiEnvelope.data`). For a page, parse with
-   `ApiEnvelope.page(payload, Model.fromJson)` (snippet `clr-data-api-method-paged`).
+   `ApiEnvelope.page(payload, Model.fromJson)`.
    User-only data makes no call for a guest (rule 20).
 5. **Repository method** wrapped in `guard()`; add it to the domain contract.
 6. **Usecase** (one per operation) and its provider in `di/`.
@@ -25,4 +25,4 @@ Arguments: `$ARGUMENTS` (the feature, then the method and path).
 8. **Tests**: the repository's failure paths, and the notifier.
 9. Run the `verify` skill.
 
-Snippets for each step are listed in the `add-feature` skill.
+Copy the shape of the matching `auth` file for each step.

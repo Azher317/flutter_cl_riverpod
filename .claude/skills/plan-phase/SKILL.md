@@ -1,6 +1,6 @@
 ---
 name: plan-phase
-description: Plan one phase in this session and write no code. Reads docs/phases/phase-N.md, the owner's preferences, the design images, docs/api/ and the code already there, then writes docs/plans/phase-N.md and lists the owner's questions in chat. Use when the owner says "plan phase N" (/plan-phase N), right before that phase is built.
+description: Plan one phase and write no code - writes docs/plans/phase-N.md and lists the owner's questions. Use when the owner says "plan phase N" (/plan-phase N), right before that phase is built.
 ---
 
 # Plan phase N
@@ -19,8 +19,8 @@ and writes no code. Then the owner answers the questions and runs
 - `docs/api/` (the backend contract) and `docs/api/drafts/`.
 - The code that's already there: `docs/FEATURES.md`, `docs/guides/routing.md`
   (every route), `docs/guides/widgets.md` (every shared widget), and
-  `lib/l10n/arb/` for keys that exist. Read with `grep -n` and `sed -n` line
-  ranges; never re-read a file.
+  `lib/l10n/arb/` for keys that exist. Read big files in ranges (`grep -n`,
+  then Read with offset/limit).
 
 Follow the `add-feature` skill and `docs/guides/feature-brief.md`.
 
@@ -87,10 +87,11 @@ only when there is no question.
 - Check that no two features claim the same route, endpoint or string key; a
   clash goes into the questions as `Conflict:`.
 - Check that no string is missing a language (no empty cell).
-- Names and fields, not code. Plan ONE phase only.
+- Names and fields, not code. Plan one phase only.
 
 ## Stop
 
 After writing the file, stop. In chat, list the questions for the owner (at
 most 5 at a time, plain words) and say: answer them in the file, then run
-`/build-phase N` in a fresh session.
+`/build-phase N` in a fresh session. Then paste the output of
+`bin/session_usage.sh` as it is.

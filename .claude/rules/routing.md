@@ -80,3 +80,5 @@ An app without bottom navigation deletes `lib/router/app_shell.dart`.
    `RouteNames.signedInOnly`. Never a guard widget.
 4. Navigate with `context.go` / `context.push` for normal moves; never after
    sign-in or sign-out (rule 15).
+5. Add its row to [docs/guides/routing.md](../../docs/guides/routing.md) (build-phase
+   opens screens from that list with `INITIAL_ROUTE`).

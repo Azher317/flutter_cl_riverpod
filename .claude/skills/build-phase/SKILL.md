@@ -1,6 +1,6 @@
 ---
 name: build-phase
-description: Build one phase end to end. This one session builds the phase's features one after another, renders each new screen to a picture and compares it with its design image, checks motion and taps on the simulator, runs the gates once, pushes and reports. It builds in this session; never starts other agents unless the owner asks. Use when the owner says "build phase N". Takes the phase number (/build-phase 5), optionally a group of its features (/build-phase 7 --features orders,profile) or of its screens (/build-phase 9 --screens A1,A2).
+description: Build one planned phase, or a group of its features or screens, in this session - code, rendered screens compared with the design, simulator checks, gates, report. Use when the owner says "build phase N" (/build-phase N [--features a,b | --screens A1,A2]).
 ---
 
 # Build phase N
@@ -22,9 +22,8 @@ The branch, the phone size, the language and the env file come from
 `.claude/CLAUDE.md` (its "Branches" and "Builds" lines). With no "Branches"
 line: a feature branch from `main`, pushed only when the owner says.
 
-Never wait on one command longer than 4 minutes. Run anything longer
-(bin/gates.sh, a full test run) in the background and check it at most every 4
-minutes.
+Run anything that may take over 4 minutes (bin/gates.sh, a full test run)
+with run_in_background; you are notified when it ends, so don't poll.
 
 ## Build the phase
 
@@ -42,9 +41,8 @@ minutes.
    this session, following the plan, `add-feature` and the rules. Commit each
    feature locally when its own analyze and tests pass. Routes, strings,
    endpoints and shared mock edits follow the plan; do them as the features
-   need them. Read code with `grep -n` and `sed -n` line ranges; open a whole
-   file only when you will change most of it. Don't re-read a file you
-   already read.
+   need them. Read big files in ranges (`grep -n`, then Read with
+   offset/limit); re-read only what changed or left your context.
 3. After each feature, check its looks in two steps.
    - **Pictures first (most of the check).** For every new screen, write a
      screenshot test in `test/screens/<screen>_screenshot_test.dart`
@@ -56,7 +54,7 @@ minutes.
      pictures land in `build/screens/<screen>-<state>.png` (the app's phone
      size and default language, real fonts and shadows). Open each next to its
      design image (`design/screens/phone/<name>.jpg`, named in the plan) and
-     FIX EVERY difference in this phase's screens (spacing, colours, missing
+     fix every difference in this phase's screens (spacing, colours, missing
      elements, text, order), then render again. A single screen has no bottom
      bar (the shell draws it), so don't count that. A look-only difference in
      a shared widget: match the design and fix it; list it for the owner only
@@ -90,12 +88,11 @@ minutes.
    (`grep -rl <WidgetName> lib/features test/features`), plus `test/router`.
    Just before the gates run `bin/codegen.sh` and commit any generated file
    it changed (the gates stop on an uncommitted one).
-   Then run `bin/gates.sh` ONCE (run_in_background, wait for it). Fix what
-   fails and re-run only if it did. If the UI check changed code, first run
-   `flutter test --timeout 60s` only for the changed folders plus
-   `test/router`, and `dart analyze` on the changed folders; commit
-   (generated files too), then run `bin/gates.sh` once in the background
-   before the push. Never run it twice.
+   If the UI check changed code, first run `flutter test --timeout 60s` only
+   for the changed folders plus `test/router`, and `dart analyze` on the
+   changed folders; commit (generated files too). Then run `bin/gates.sh` in
+   the background. If it fails, fix it and run it again; once it passes, don't
+   run it again.
 5. Mark the phase done in `docs/PHASES.md` only when every screen of the plan
    is built (with `--features` / `--screens`: otherwise the phase stays
    `in progress` and the phase file lists what is built and what is left).
@@ -110,4 +107,5 @@ minutes.
    behaviour (never look-only ones). A look-only difference still in the
    report is unfinished work: fix it and render again before reporting;
    tool errors, anything unexpected; and the output of `bin/session_usage.sh`
-   (wall time and tokens of this session), pasted as it is.
+   (wall time and tokens of this session), pasted as it is. If counted is over
+   0.8M or peak context over 400K, say why.

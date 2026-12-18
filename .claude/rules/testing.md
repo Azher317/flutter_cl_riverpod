@@ -6,8 +6,7 @@ paths:
 
 # Testing: the minimum for every feature
 
-What a feature must ship with. Check this list before calling a feature
-done.
+What a feature ships with:
 
 ## Where
 
@@ -41,7 +40,8 @@ Helpers live in [test/helpers/](../../test/helpers/): `pumpApp` (with `textScale
   throws when the screen does not settle in time).
 - Run tests with `flutter test --timeout 60s` so a hang fails fast.
 - A test never depends on a random mock delay: use fixed or zero delays.
-- No `skip:`, no commented-out tests, no golden files of whole screens.
+- No `skip:`, no commented-out tests, no golden files of whole screens (screen
+  renders go to `build/screens/` through `renderScreen`).
 - A test that fails because the code is wrong stays failing: fix the code, or
   report it. Never weaken the test to get green.
 
@@ -53,5 +53,6 @@ Every run costs a full turn of context, so run few:
   tests once. When the feature is done, run the whole feature folder once.
   About 8 `flutter test` runs per feature at most.
 - A test fails: fix it and re-run only that test file.
-- Never `flutter analyze` the project. `dart analyze` only the feature's
-  folders, once per layer and once at the end.
+- While building, run `dart analyze` on the folders you changed, once per layer
+  and once at the end; the full `flutter analyze` runs once, inside
+  `bin/gates.sh`.
