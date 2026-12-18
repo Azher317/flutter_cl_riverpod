@@ -14,10 +14,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  # lib/main.dart enables the driver extension behind a dart-define, so this
-  # is a runtime dependency, not a dev one.
-  flutter_driver:
-    sdk: flutter
+  # The simulator check (Marionette, driven by the `marionette` CLI). Debug
+  # builds only, behind --dart-define=ENABLE_MARIONETTE=true (debug_tools.dart);
+  # a release build drops it. A runtime dependency because lib/main.dart uses it.
+  marionette_flutter: ^1.0.0
 
   intl: ^0.20.2
 

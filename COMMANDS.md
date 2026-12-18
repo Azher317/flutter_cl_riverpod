@@ -25,6 +25,7 @@ and `post-merge` rebuild the translation code when the ARBs changed.
 flutter run --dart-define-from-file=env/uat.json   # every run names its server (VS Code launch configs do this)
 flutter run --dart-define-from-file=env/fake.json  # debug only: no server, fake data; sign in 0770 123 4567 / test1234 (docs/guides/building.md)
 flutter run --dart-define-from-file=env/uat.json --dart-define=INITIAL_ROUTE=/some/path   # debug only: open this route after the splash / sign-in
+flutter run --dart-define-from-file=env/fake.json --dart-define=ENABLE_MARIONETTE=true   # debug only: drive it with the marionette CLI (docs/guides/building.md, "Drive the simulator")
 bin/build_release.sh prod appbundle                # release: prints the server, refuses placeholders and fake data
 bin/build_release.sh prod ipa
 ```

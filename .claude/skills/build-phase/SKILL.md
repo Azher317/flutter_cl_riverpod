@@ -71,26 +71,30 @@ with run_in_background; you are notified when it ends, so don't poll.
      simulator CLAUDE.md names, in the app's default language: animations and
      flashes (tab switch, image loading), the keyboard over fields and sheet
      buttons, scrolling to the end, and real taps on back and the bottom bar.
-     Run the app with
-     `bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=<env file> --dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=true --dart-define=INITIAL_ROUTE=<route>`
-     in the background and connect the Dart MCP server (`mcp__dart__dtd`
-     listDtdUris, then connect). The env file is the one CLAUDE.md names,
-     unless its host is still a placeholder (`*.invalid`) or the sign-in
-     server isn't ready: then `env/fake.json`, and sign in with the test
-     account from `docs/guides/building.md` ("Run with no backend"). Never
-     skip this step because there is no backend. To type in a field:
-     `set_text_entry_emulation` true and `set_frame_sync` false, tap the
-     field by its widget type (`PhoneFormField`, `PasswordFormField`; its
-     hint text is not a tap target), then `enter_text`. Reach each screen directly with
-     `INITIAL_ROUTE` (its path from `docs/guides/routing.md`; debug builds
-     only, sign-in still comes first), one run per screen, never by tapping
-     to it. Taps are only for flows: use `mcp__dart__flutter_driver_command`
-     to scroll, open a field or tap back / a tab, and
-     `mcp__dart__get_runtime_errors` after each screen. It does not tap
-     through flows (saving, confirming): widget tests cover those. No
-     screenshots here unless something is wrong; then one small one
-     (`xcrun simctl io <sim> screenshot <file>`, `sips -Z 600`) into
-     `docs/reports/screens/phase-N/` (git-ignored).
+     Drive it with the `marionette` CLI, as `docs/guides/building.md`
+     ("Drive the simulator") shows; no MCP server, no screenshots while you
+     work. Per screen:
+     1. Open it directly: run the app in the background with
+        `--dart-define=ENABLE_MARIONETTE=true --dart-define=INITIAL_ROUTE=<route>`
+        (its path from `docs/guides/routing.md`; debug builds only, sign-in
+        still comes first), one run per screen, never by tapping to it. The
+        env file is the one CLAUDE.md names, unless its host is still a
+        placeholder (`*.invalid`) or the sign-in server isn't ready: then
+        `env/fake.json`, and sign in with the test account from
+        `docs/guides/building.md` ("Run with no backend"). Never skip this
+        step because there is no backend.
+     2. Read the screen as text (`get-interactive-elements`), and again after
+        every action: positions move when the keyboard opens.
+     3. Act: scroll, open a field and type with the real keyboard open, tap
+        back / a tab. It does not tap through flows (saving, confirming):
+        widget tests cover those.
+     4. Check `get-logs` for errors (❌ lines, `EXCEPTION CAUGHT`) and for the
+        `ROUTE` line of the screen you expect.
+     5. Dark mode and 1.3× text: `set-device-config` on the same run, not new
+        runs; `--reset` after.
+     6. One screenshot of the end state (`xcrun simctl io <sim> screenshot`,
+        `sips -Z 600`) into `docs/reports/screens/phase-N/` (git-ignored).
+     `xcrun simctl` (`adb` on Android) only to boot, install or open a URL.
 4. When every feature is built and checked, first, for every shared widget you
    changed, run the tests of every folder that uses it
    (`grep -rl <WidgetName> lib/features test/features`), plus `test/router`.

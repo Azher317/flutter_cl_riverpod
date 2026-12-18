@@ -133,7 +133,7 @@ if n == 0: sys.exit(f"pattern not found in {f}: {pat}")
 open(f, 'w').write(s2)
 PY
 }
-MARKED=(lib/app.dart lib/core/l10n/l10n.dart lib/core/theme/app_fonts.dart lib/router/app_router.dart lib/router/redirect.dart
+MARKED=(lib/app.dart lib/core/config/marionette_setup.dart lib/core/l10n/l10n.dart lib/core/theme/app_fonts.dart lib/router/app_router.dart lib/router/redirect.dart
         test/helpers/pump_app.dart test/helpers/render_screen.dart
         test/core/l10n/plural_strings_test.dart test/core/widgets/custom_app_bar_test.dart
         test/features/auth/presentation/screens/login_screen_test.dart)

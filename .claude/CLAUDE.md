@@ -34,10 +34,11 @@ session itself is core (`core/session/`).
   design's layout and meet the plan another way (for example a 48 px tap area
   that doesn't change the drawn size). Ask only if both can't hold.
 - Check UI with widget-test PNG renders (`test/helpers/render_screen.dart`);
-  those are not screenshots. Take a simulator screenshot only when asked or
-  when something looks wrong: one small picture of the end state. Wait on the
-  app's own signals (`get_runtime_errors`), not sleep loops, and do long device
-  checks in this session.
+  those are not screenshots. On the simulator, read the screen as text with
+  the `marionette` CLI ([building.md](../docs/guides/building.md) "Drive the
+  simulator") and take one small screenshot, of the end state. Wait on the
+  app's own signals (its VM service line, `marionette get-logs`), not sleep
+  loops, and do long device checks in this session.
 - One thread per task. `docs/PHASES.md` is the handover: a status table under 2 KB.
 - Plan first only for work over ~3 files or any behaviour change. A plan lists
   the widgets it reuses, improves and adds (with why no existing one fits).
