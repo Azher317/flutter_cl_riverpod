@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Run every check CI runs (architecture, codegen, analyze, custom_lint, tests) and report only failures. Use before a commit or PR, at the end of any feature or fix, or when the user says "check it", "run the checks" or "before I push".
+description: Run every check CI runs (architecture, codegen, analyze, custom_lint, tests) and report only failures. Use before a PR or push, at the end of a feature or build run, or when the user says "check it", "run the checks" or "before I push".
 ---
 
 # Verify

@@ -1,7 +1,6 @@
 # CLAUDE.md
 
-The always-true invariants, one line each. The reasons and details load
-automatically from [.claude/rules/](rules/) when a matching file is opened.
+Details load from [.claude/rules/](rules/) when a matching file is opened.
 Commands: [COMMANDS.md](../COMMANDS.md). Shared widgets:
 [docs/guides/widgets.md](../docs/guides/widgets.md). New backend:
 [docs/guides/new-backend.md](../docs/guides/new-backend.md).
@@ -15,58 +14,46 @@ session itself is core (`core/session/`).
 - Start every session with [docs/PHASES.md](../docs/PHASES.md), then
   [docs/FEATURES.md](../docs/FEATURES.md) (what is built).
 - Phases: the `plan-phase` skill, then `/build-phase N`, each in a fresh
-  session ([building.md](../docs/guides/building.md)).
+  session ([building.md](../docs/guides/building.md)). If this conversation
+  already holds an earlier build run, ask for /clear. One run builds at most
+  ~10 new screens or ~3 features; for more, propose groups, one fresh session
+  each.
 - Don't start other agents unless the owner asks.
 - Branches: <each app fills this in>
 - Commit locally; push only when asked.
+- Finish the whole task, including what this base's conventions require
+  (strings in every language, tests, the routes list). Fix obvious bugs in code
+  you touch. For bigger changes outside the task, name them in one line instead
+  of making them.
 - A look-only difference from the design, even in a shared widget, is fixed
   to match the design without asking. Ask only when it changes behaviour or
   meaning.
 - When the plan and the design disagree on a look-only point, keep the
   design's layout and meet the plan another way (for example a 48 px tap area
   that doesn't change the drawn size). Ask only if both can't hold.
-- No screenshots unless asked. Check UI with a widget test first; on a
-  simulator take one small screenshot of the end state, no sleep loops, and do
-  long device checks in this session.
+- Check UI with widget-test PNG renders (`test/helpers/render_screen.dart`);
+  those are not screenshots. Take a simulator screenshot only when asked or
+  when something looks wrong: one small picture of the end state. Wait on the
+  app's own signals (`get_runtime_errors`), not sleep loops, and do long device
+  checks in this session.
 - One thread per task. `docs/PHASES.md` is the handover: a status table under 2 KB.
 - Plan first only for work over ~3 files or any behaviour change. A plan lists
   the widgets it reuses, improves and adds (with why no existing one fits).
 - Before building a screen that needs the server, ask whether its backend is
   ready ([data-layer.md](rules/data-layer.md), "Fake data").
 - Reports go in chat, not new files, unless the owner asks for a file (plans in
-  `docs/plans/` are the one exception). Edit code with the Edit tool; scripts
-  only for mechanical multi-file renames.
+  `docs/plans/` are the one exception). End with a short report: outcome first,
+  then what changed, what's left, and what needs the owner. Edit code with the
+  Edit tool; scripts only for mechanical multi-file renames.
 - One agent writes in a checkout at a time. Spike branches are never merged;
   only what was learned moves over.
 - Don't edit `docs/api/` (the backend contract) or `design/` unless asked.
   Adding mock drafts in `docs/api/drafts/` is part of building a feature.
 
-## Self-check
-
-1. Is this a fresh session? If this conversation already holds an earlier
-   build run, stop and ask for /clear.
-2. Will this run build more than ~10 new screens or ~3 features? Propose
-   groups, one fresh session each.
-3. Did `bin/cleanup.sh` run first? Codegen only through `bin/codegen.sh`; no
-   `timeout` on macOS.
-4. Am I reading whole files? Read with `grep -n` and `sed -n` ranges; never
-   re-read a file.
-5. Will a command run over 4 min? Background it; never sit in a wait.
-6. Am I about to start another agent? Only if the owner asked.
-7. Am I about to repeat a check that passed with nothing changed since? Don't.
-8. Is a look-only difference from the design still in my report? Then I'm not
-   done: fix it and render again.
-9. Did I change a shared widget? Run the tests of every folder that uses it
-   before the gates.
-10. Gates once, after committing generated files. A second run only after a
-    failure.
-11. At the end, paste `bin/session_usage.sh` output. If counted is over 0.8M or
-    peak context over 400K, say why.
-
 ## Layer rules
 
-`bin/check_arch.sh` enforces the ones marked (checked); it runs on every commit
-and in CI.
+`bin/check_arch.sh` enforces the ones marked (checked); it runs in
+`bin/gates.sh`, in CI and in the pre-commit hook (`bin/setup-hooks.sh`).
 
 1. `lib/core/` never imports `features/` (checked).
 2. `lib/core/` never imports `router/`; route paths live in `RouteNames` (checked).
@@ -82,10 +69,12 @@ and in CI.
 8. `Failure`s are built only in `safe_repository_call.dart`.
 9. Presentation never sees an `*Exception`; notifiers `.fold()` the `Either`.
 10. Only `failure_messenger.dart` switches on `Failure`.
-11. No user-visible string literal: `context.l10n.*`, in every ARB the app ships.
+11. Every user-visible string is `context.l10n.*`, with the key in every ARB the
+    app ships (add-string skill).
 12. No hard-coded colours, fonts or text styles; spacing uses `Insets` (checked).
-13. Never read or edit `*.g.dart`, `*.freezed.dart` or `lib/core/l10n/generated/`;
-    searches skip them (`.ignore`). Change the source, re-run codegen.
+13. Don't edit `*.g.dart`, `*.freezed.dart` or `lib/core/l10n/generated/` (a hook
+    blocks it): change the source and run `bin/codegen.sh`. Searches skip them
+    (`.ignore`); open one only to debug codegen output.
 14. Notifiers and screens go through a `@riverpod` usecase provider.
 15. No `context.go(...)` after sign-in or sign-out; the router redirects on
     session change. Guest-mode apps use `ref.requireSignIn(context, then)`.
@@ -101,9 +90,16 @@ and in CI.
 
 ## Builds
 
-- Codegen: `bin/codegen.sh` only.
-- macOS has no `timeout`: for a long command use run_in_background, or
-  `bin/lib/proc.sh` run_limited.
+- Run `bin/cleanup.sh` first. Codegen: `bin/codegen.sh` only.
+- macOS has no `timeout`: use run_in_background, or `bin/lib/proc.sh`
+  run_limited.
+- Run anything that may take over 4 minutes (`bin/gates.sh`, a full test run)
+  with run_in_background; you are notified when it ends, so don't poll or sleep.
+- Run the gates once, after committing generated files; a second run only
+  after a failure.
+- Don't re-run a test, analyze or gates step that passed if nothing changed since.
+- Read big files in ranges (`grep -n`, then Read with offset/limit). Re-read a
+  file only when it changed or has left your context.
 - UI checks: <each app fills in its phone simulator, default language and env
   file>.
 - Every run names its server: `flutter run --dart-define-from-file=env/uat.json`
@@ -114,5 +110,5 @@ and in CI.
 - Run the app through `bin/flutter_quiet.sh run ...` (the VS Code launch
   configs do it): it hides Android's own system log lines.
   `FLUTTER_ALL_LOGS=1` shows them.
-- Release: `bin/build_release.sh prod appbundle` (or `ipa`). Needs
-  `android/key.properties`; refuses a placeholder host and any fake data.
+- Release: `bin/build_release.sh prod appbundle|ipa` (it refuses placeholders
+  and fake data itself).

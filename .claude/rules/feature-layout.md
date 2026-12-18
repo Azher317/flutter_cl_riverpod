@@ -6,8 +6,10 @@ paths:
 
 # Feature layout and providers
 
-Moved out of CLAUDE.md to keep it short. Scaffold a new slice with the
-`add-feature` skill.
+Scaffold a new slice with the `add-feature` skill. Before writing a helper,
+check `lib/core/utils/` (`context.l10n`/`theme`/`validator`, `useDebounce`,
+`englishDigitsOnly`, the local `Either`); reuse or extend instead of adding a
+second one.
 
 ## Layout (`lib/features/<feature>/`)
 
