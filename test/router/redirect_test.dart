@@ -61,5 +61,23 @@ void main() {
       expect(go(RouteNames.login, signedIn: true), RouteNames.home);
       expect(go(RouteNames.login, signedIn: true, handBack: true), isNull);
     });
+    test('the handover goes to the debug start route when it is set', () {
+      String? hand(String loc, {bool signedIn = true, SignInMode? mode}) =>
+          appRedirect(
+            location: loc,
+            restoring: false,
+            signedIn: signedIn,
+            start: '/debug/screen',
+            mode: mode ?? SignInMode.required,
+          );
+      expect(hand(RouteNames.splash), '/debug/screen');
+      expect(hand(RouteNames.login), '/debug/screen');
+      expect(
+        hand(RouteNames.splash, signedIn: false, mode: SignInMode.none),
+        '/debug/screen',
+      );
+      // Signed out with sign-in required: sign-in still comes first.
+      expect(hand(RouteNames.splash, signedIn: false), RouteNames.login);
+    });
   });
 }

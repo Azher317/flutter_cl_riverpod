@@ -7,11 +7,15 @@ import 'package:go_router/go_router.dart'; // new_app:guest
 
 /// Where the router sends the user, or `null` to stay. Pure, so it is
 /// tested on its own (test/router/redirect_test.dart).
+///
+/// [start] (debug builds only, see `debugStartRoute`) replaces the home route
+/// as the place the splash and a fresh sign-in lead to.
 String? appRedirect({
   required String location,
   required bool restoring,
   required bool signedIn,
   bool handBack = false,
+  String? start,
   SignInMode mode = AppConfig.signIn,
 }) {
   // Session still restoring from cache: hold on the splash screen.
@@ -19,24 +23,26 @@ String? appRedirect({
     return location == RouteNames.splash ? null : RouteNames.splash;
   }
 
+  final home = start ?? RouteNames.home;
+
   if (!signedIn) {
     // No sign-in at all: everyone uses the app as is.
     if (mode == SignInMode.none) {
-      return location == RouteNames.splash ? RouteNames.home : null;
+      return location == RouteNames.splash ? home : null;
     }
     if (mode == SignInMode.required) {
       return location == RouteNames.login ? null : RouteNames.login;
     }
     // Guest mode: browse freely, except screens that need an account.
-    if (location == RouteNames.splash) return RouteNames.home;
+    if (location == RouteNames.splash) return home;
     if (RouteNames.signedInOnly.contains(location)) return RouteNames.login;
     return null;
   }
 
   // Signed in. A sign-in opened by requireSignIn is closed by the router's
   // hand-back listener (back to the screen that asked), so stay put.
-  if (location == RouteNames.login) return handBack ? null : RouteNames.home;
-  if (location == RouteNames.splash) return RouteNames.home;
+  if (location == RouteNames.login) return handBack ? null : home;
+  if (location == RouteNames.splash) return home;
   return null;
 }
 

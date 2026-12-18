@@ -73,11 +73,13 @@ minutes.
      flashes (tab switch, image loading), the keyboard over fields and sheet
      buttons, scrolling to the end, and real taps on back and the bottom bar.
      Run the app with
-     `bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=<env file> --dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=true`
+     `bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=<env file> --dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=true --dart-define=INITIAL_ROUTE=<route>`
      in the background and connect the Dart MCP server (`mcp__dart__dtd`
-     listDtdUris, then connect). Reach a screen with driver taps or one
-     `hot_restart` per screen; use `mcp__dart__flutter_driver_command` to
-     scroll, open a field or tap back / a tab, and
+     listDtdUris, then connect). Reach each screen directly with
+     `INITIAL_ROUTE` (its path from `docs/guides/routing.md`; debug builds
+     only, sign-in still comes first), one run per screen, never by tapping
+     to it. Taps are only for flows: use `mcp__dart__flutter_driver_command`
+     to scroll, open a field or tap back / a tab, and
      `mcp__dart__get_runtime_errors` after each screen. It does not tap
      through flows (saving, confirming): widget tests cover those. No
      screenshots here unless something is wrong; then one small one
