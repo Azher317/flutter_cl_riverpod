@@ -72,3 +72,13 @@ docs/backend/*
 
 # Logs
 *.log
+
+# Hand-written JS that must be tracked (the *.js rule above is for dart2js output)
+!design/**/*.js
+
+# Machine-specific
+android/local.properties
+.claude/settings.local.json
+
+# Simulator screenshots from build-phase (not committed)
+docs/reports/screens/

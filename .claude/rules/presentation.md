@@ -9,16 +9,17 @@ paths:
 Building UI? Read [docs/guides/widgets.md](../../docs/guides/widgets.md) for the shared-widget catalogue
 before authoring.
 
-1. **Theme over hardcoding.** No `Color(0x...)`, no `TextStyle(fontFamily: ...)`, no
-   ad-hoc radii. Read `context.colorScheme.*`, `context.textTheme.*`,
-   `Theme.of(context).appStatusColors`, and the `Insets`/`BorderSize`/`IconSize`/`Time`
-   constants. A widget written as `scheme.primary` is automatically correct in dark
+1. **Theme over hardcoding.** Colours: `context.colorScheme`, `context.appStatusColors`,
+   never `Colors.x` or `Color(0x…)`; text: `context.textTheme`, never `fontSize: 14` or
+   `TextStyle(fontFamily: ...)`; spacing: `Insets`, never raw `EdgeInsets` numbers (all
+   enforced by bin/check_arch.sh). Radii, icons, durations: `BorderSize`/`IconSize`/`Time`. A widget written as `scheme.primary` is automatically correct in dark
    mode; a literal hex is frozen to one theme forever.
 2. **Style once, in the theme.** If three widgets need the same look, add or extend a
    builder in [component_themes.dart](../../lib/core/theme/component_themes.dart) instead of
    repeating a `style:` at each call site.
-3. **Localization over literals.** Every user-visible string is `context.l10n.<key>`,
-   added to every ARB the app ships. Proper nouns are the only exception
+3. **Localization over literals.** Every user-visible string is `context.l10n.<key>`
+   (add-string skill), added to every ARB the app ships; no text typed into UI code
+   (enforced by bin/check_arch.sh). Proper nouns are the only exception
    (and deserve a comment).
 4. **Reuse before writing (rule 17).** Before building a widget, check
    [widgets.md](../../docs/guides/widgets.md), `lib/core/widgets/` and `lib/shared/`.

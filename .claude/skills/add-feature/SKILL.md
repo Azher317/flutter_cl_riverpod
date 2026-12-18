@@ -61,7 +61,7 @@ persisted, do the whole chain — don't call a datasource from a notifier.
 The checklist above is fully covered by a snippet library in [.vscode/](../../../.vscode/).
 **These snippets are the canonical way to scaffold boilerplate in this project** —
 they are kept in sync with the `auth` reference slice, and every one of them has been
-verified to pass `build_runner` + `flutter analyze`.
+verified to pass `bin/codegen.sh` + `flutter analyze`.
 
 > **Instruction for any AI agent working in this repo.** When a piece of boilerplate
 > you need matches a snippet below, **expand that snippet and fill in only its

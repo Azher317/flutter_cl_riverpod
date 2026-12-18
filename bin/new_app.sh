@@ -10,6 +10,12 @@
 set -euo pipefail
 
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
+BASE_BRANCH="$(git -C "$BASE" rev-parse --abbrev-ref HEAD)"
+BASE_SHA="$(git -C "$BASE" rev-parse --short HEAD)"
+echo "Copies the structure's committed files at branch $BASE_BRANCH, commit $BASE_SHA."
+if [[ "$BASE_BRANCH" != main ]]; then
+  echo "WARNING: the structure is on \"$BASE_BRANCH\", not main. Switch it to main first unless you mean to copy this branch."
+fi
 
 ask() { # ask <var> <question> [default]
   local __var=$1 __q=$2 __def=${3:-} __ans
@@ -87,9 +93,10 @@ echo "✓ Copied the structure (committed files only)"
 drop_marked() { # drop_marked <marker> <files...>: delete lines tagged "// new_app:<marker>"
   local marker=$1; shift
   python3 - "$marker" "$@" <<'PY'
-import sys, re
+import sys, re, os
 marker, files = sys.argv[1], sys.argv[2:]
 for f in files:
+    if not os.path.exists(f): continue  # removed by an earlier step
     s = open(f).read()
     s = re.sub(r'[ \t]*// new_app:' + re.escape(marker) + r'-start\n.*?// new_app:' + re.escape(marker) + r'-end\n', '', s, flags=re.S)
     s = '\n'.join(l for l in s.split('\n') if not l.rstrip().endswith('// new_app:' + marker))
@@ -98,8 +105,9 @@ PY
 }
 unmark() { # remove all remaining "// new_app:..." markers, keeping the code
   python3 - "$@" <<'PY'
-import sys, re
+import sys, re, os
 for f in sys.argv[1:]:
+    if not os.path.exists(f): continue  # removed by an earlier step
     s = open(f).read()
     s = re.sub(r'[ \t]*// new_app:[a-z-]+-(start|end)\n', '', s)
     s = re.sub(r' // new_app:[a-z-]+', '', s)
@@ -116,7 +124,10 @@ if n == 0: sys.exit(f"pattern not found in {f}: {pat}")
 open(f, 'w').write(s2)
 PY
 }
-MARKED=(lib/app.dart lib/core/l10n/l10n.dart lib/router/app_router.dart lib/router/redirect.dart)
+MARKED=(lib/app.dart lib/core/l10n/l10n.dart lib/router/app_router.dart lib/router/redirect.dart
+        test/helpers/pump_app.dart test/helpers/render_screen.dart
+        test/core/l10n/plural_strings_test.dart test/core/widgets/custom_app_bar_test.dart
+        test/features/auth/presentation/screens/login_screen_test.dart)
 
 # --- Name and ids -----------------------------------------------------------
 
@@ -153,7 +164,14 @@ if [[ "$SIGN_IN" != guest ]]; then
 fi
 if [[ "$SIGN_IN" == none ]]; then
   drop_marked sign-in "${MARKED[@]}"
-  rm -rf lib/features/auth
+  rm -rf lib/features/auth test/features/auth
+  # The route list loses its login row.
+  python3 - docs/guides/routing.md <<'PY'
+import sys
+f = sys.argv[1]
+s = open(f).read().split('\n')
+open(f, 'w').write('\n'.join(l for l in s if not l.startswith('| `login` |')))
+PY
   rm -f lib/core/widgets/form_fields/otp_field.dart lib/core/widgets/form_fields/resend_countdown.dart \
         lib/core/widgets/form_fields/password_form_field.dart test/core/widgets/otp_field_test.dart
   echo "✓ No sign-in: sign-in screen, OTP and password fields removed"
@@ -179,8 +197,12 @@ fi
 
 has_lang() { [[ ",$LANGS," == *",$1,"* ]]; }
 for l in ar en; do has_lang "$l" || rm -f "lib/l10n/arb/app_$l.arb"; done
-TEMPLATE="app_${LANG_LIST[0]}.arb"
-[[ "${LANG_LIST[0]}" == ku ]] && TEMPLATE="app_$( has_lang ar && echo ar || echo en ).arb"
+# Tests written for one language ("// new_app:arabic" / "english" blocks).
+has_lang ar || drop_marked arabic "${MARKED[@]}"
+has_lang en || drop_marked english "${MARKED[@]}"
+# The template is English when it ships (it holds the placeholder types), else
+# Arabic with English's "@key" metadata copied in.
+TEMPLATE="app_$( has_lang en && echo en || echo ar ).arb"
 if has_lang ku; then
   src="lib/l10n/arb/$TEMPLATE"; [[ -f "$src" ]] || src="$BASE/lib/l10n/arb/app_ar.arb"
   python3 - "$src" lib/l10n/arb/app_ku.arb <<'PY'
@@ -194,6 +216,19 @@ PY
 else
   drop_marked kurdish "${MARKED[@]}"
   rm -rf lib/core/l10n/kurdish
+fi
+if [[ "$TEMPLATE" != app_en.arb ]]; then
+  python3 - "$BASE/lib/l10n/arb/app_en.arb" "lib/l10n/arb/$TEMPLATE" <<'PY'
+import json, sys, collections
+en = json.load(open(sys.argv[1]), object_pairs_hook=collections.OrderedDict)
+d = json.load(open(sys.argv[2]), object_pairs_hook=collections.OrderedDict)
+out = collections.OrderedDict()
+for k, v in d.items():
+    out[k] = v
+    if not k.startswith("@") and "@" + k in en:
+        out["@" + k] = en["@" + k]
+json.dump(out, open(sys.argv[2], "w"), ensure_ascii=False, indent=2)
+PY
 fi
 set_const l10n.yaml "template-arb-file: .*" "template-arb-file: $TEMPLATE"
 echo "✓ Languages: $LANGS$(has_lang ku && echo ' (translate lib/l10n/arb/app_ku.arb)')"
@@ -237,7 +272,7 @@ echo "✓ Demo screen replaced with a plain Home"
 
 echo "  Checking the new app builds (pub get, codegen, analyze, tests) ..."
 flutter pub get >/dev/null
-dart run build_runner build --delete-conflicting-outputs >/dev/null 2>&1 || dart run build_runner build --delete-conflicting-outputs
+bin/codegen.sh >/dev/null || bin/codegen.sh
 dart run app:gen_assets >/dev/null 2>&1 || true
 dart format lib test >/dev/null
 if ! bin/check_arch.sh >/dev/null || ! flutter analyze >/dev/null || ! flutter test >/dev/null 2>&1; then
@@ -251,7 +286,7 @@ echo "✓ pub get, code generation, check_arch, analyze, tests: all passed"
 git init -q
 git config core.hooksPath .githooks
 git add -A
-git commit -q -m "Start $DISPLAY from flutter_cl_riverpod ($(git -C "$BASE" rev-parse --short HEAD))"
+git commit -q -m "Start $DISPLAY from flutter_cl_riverpod ($BASE_BRANCH, $BASE_SHA)"
 if [[ -n "$REMOTE" ]]; then
   git remote add origin "$REMOTE"
   echo "✓ First commit made, remote set to $REMOTE"
@@ -266,4 +301,6 @@ Left for you:
      (android/key.properties.example shows how).
   2. Put the server addresses in env/dev.json, env/uat.json, env/prod.json.
   3. Open the app: cd $TARGET
+  4. Fill in the "Branches" and "UI checks" lines in .claude/CLAUDE.md.
+  5. How to build it, phase by phase: docs/guides/building.md
 EOF

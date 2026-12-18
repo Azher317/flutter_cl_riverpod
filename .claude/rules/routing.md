@@ -12,7 +12,9 @@ splash; `value == null` → force login; signed in → bounce off splash/login.
 re-runs redirects when session state changes. Paths are constants on `RouteNames`
 ([route_names.dart](../../lib/core/utils/constants/route_names.dart)) — deliberately in
 `core/`, not `router/`, so `core/` widgets can name a route without importing the route
-table (CLAUDE.md rule 2).
+table (CLAUDE.md rule 2). The one list of routes is [docs/guides/routing.md](../../docs/guides/routing.md).
+
+Open screens with go_router (`context.push` / `context.go` with `RouteNames`), never `Navigator.push`/`pushNamed` in lib/features or lib/shared (enforced by bin/check_arch.sh); `Navigator.pop` to close a sheet is fine.
 
 Navigation after login is **declarative** — `LoginNotifier` updates the session and
 the redirect does the rest. Don't push routes imperatively on auth state change.

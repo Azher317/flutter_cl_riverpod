@@ -1,6 +1,10 @@
 ---
 paths:
-  - "lib/**"
+  - "lib/core/permissions/**"
+  - "lib/core/push/**"
+  - "ios/Runner/Info.plist"
+  - "ios/Podfile"
+  - "android/app/src/main/AndroidManifest.xml"
 ---
 
 # Permissions

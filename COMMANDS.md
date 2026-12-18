@@ -30,17 +30,24 @@ bin/build_release.sh prod ipa
 ## Checks
 
 ```bash
-bin/gates.sh                       # everything CI runs, failures only; skips a commit that already passed
+bin/gates.sh                       # everything CI runs, failures only; skips code that already passed
 bin/check_arch.sh                  # architecture checks (also on every commit and in CI)
 flutter analyze
 dart run custom_lint               # Riverpod lint rules (not part of flutter analyze)
 flutter test
 ```
 
+## Session usage
+
+```bash
+bin/session_usage.sh            # tokens, calls, wall time of the newest session
+bin/session_usage.sh <file>     # of one transcript (+ its subagents/)
+```
+
 ## Codegen / build
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs   # or: bin/run.sh
+bin/codegen.sh   # the only way: stops leftovers, 90 s limit, one retry
 dart run build_runner watch  --delete-conflicting-outputs   # rebuild on save
 dart run app:gen_assets                                     # regenerate asset constants
 ```

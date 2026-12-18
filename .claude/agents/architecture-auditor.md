@@ -5,7 +5,7 @@ description: >
   user explicitly asks to audit, review, or check the architecture, verify layer
   boundaries, or find violations of the dependency rules. Runs isolated and cannot edit
   files. (For a git-diff code review use /code-review; for quick boundary checks the CI
-  script bin/check_arch.sh already enforces rules 1, 2, 3 and 5.)
+  script bin/check_arch.sh already enforces rules 1, 2, 3, 5, 16, 17, 18, the Insets tokens, theme colours and font sizes, no Navigator.push and no Arabic text in UI code.)
 tools: Read, Grep, Glob
 model: sonnet
 ---
@@ -34,7 +34,7 @@ to investigate and report findings back to the main agent.
 - Errors use a **local sealed `Either`** ([lib/core/utils/either.dart]) — NOT dartz/fpdart.
   Transport→typed `*Exception` in `ApiConsumer`; exception→`Failure` via `guard()` /
   `SafeRepositoryCall`; notifiers `.fold()` into `AsyncValue`; screens only see `Failure`.
-- The canonical, CI-enforced rules live in `.claude/CLAUDE.md` (rules 1–15) and
+- The canonical, CI-enforced rules live in `.claude/CLAUDE.md` (rules 1–20) and
   `bin/check_arch.sh` — treat those as ground truth over generic Clean Architecture lore.
 
 ## How to audit
@@ -63,14 +63,14 @@ to investigate and report findings back to the main agent.
      from a provider or read for display). A notifier instance doesn't change when
      its state does, so the watcher never rebuilds; watch the provider (or a
      `select` on it) instead.
-6. `bin/check_arch.sh` already mechanically enforces rules 1, 2, 3, 5 — don't re-report
+6. `bin/check_arch.sh` already mechanically enforces rules 1, 2, 3, 5, 16, 17, 18, the Insets tokens, theme colours and font sizes, no Navigator.push and no Arabic text in UI code — don't re-report
    what it covers unless you find a gap; focus on the rules it can't check.
 
 ## How to report
 Return a concise, structured findings report to the main agent:
-- **Critical** — dependency-rule violations that break the architecture.
-- **Warnings** — convention drift (legacy patterns, misplaced logic).
-- **Observations** — minor or stylistic notes.
+- **blocker** — dependency-rule violations that break the architecture.
+- **major** — convention drift (legacy patterns, misplaced logic).
+- **minor** — minor or stylistic notes.
 
 For each finding: the file path, the specific line/import, why it violates the rule, and a
 one-line suggested fix. Do NOT apply fixes. Do NOT include verbose file dumps — cite only the
