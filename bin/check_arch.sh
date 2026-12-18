@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, the haptics, sheet
+# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, button labels, the haptics, sheet
 # and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
 # (.claude/rules/presentation.md), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
@@ -167,6 +167,27 @@ report "StaggeredEnter without a key (give each entering item its id as its key,
             my $pre = substr($_, 0, $at);
             next if $pre =~ m{//[^\n]*\z};
             print "$ARGV:$line: StaggeredEnter(...) has no key\n";
+          }' || true)"
+
+# A button's or chip's label is plain Text: it takes the button's own colour
+# and label style. CustomText sets the body colour itself (dark text on a
+# filled button). Only the call's own child/label counts, not nested widgets.
+report "CustomText as a button or chip label (use Text: it takes the button's own colour)" \
+  "$(find lib -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' ! -path 'lib/core/l10n/generated/*' | sort \
+      | xargs -r perl -0777 -ne '
+          while (/\b(?:[A-Z]\w*)?(?:Button|Chip|ButtonSegment)(?:<[^<>()]*>)?(?:\.\w+)?(\((?:[^()]++|(?1))*\))/g) {
+            my ($args, $at, $end) = ($1, $-[0], $+[0]);
+            my $top = substr($args, 1, -1);
+            1 while $top =~ s/\([^()]*\)//g;
+            if ($top =~ /\b(?:child|label)\s*:\s*(?:const\s+)?CustomText\b/) {
+              my $pre = substr($_, 0, $at);
+              unless ($pre =~ m{//[^\n]*\z}) {
+                my $line = 1 + ($pre =~ tr/\n//);
+                print "$ARGV:$line: label is CustomText\n";
+              }
+            }
+            # Look inside too: a SegmentedButton holds ButtonSegments.
+            pos($_) = $at + 1;
           }' || true)"
 
 if [[ "$fail" -eq 0 ]]; then

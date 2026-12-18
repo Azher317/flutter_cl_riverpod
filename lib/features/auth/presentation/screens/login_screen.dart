@@ -9,7 +9,6 @@ import 'package:app/core/widgets/form_body.dart';
 import 'package:app/core/widgets/form_fields/password_form_field.dart';
 import 'package:app/core/widgets/form_fields/phone_form_field.dart';
 import 'package:app/core/widgets/layout/content_box.dart';
-import 'package:app/core/widgets/text.dart';
 import 'package:app/features/auth/presentation/notifiers/login_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -98,7 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             FilledLoadingButton(
               onPressed: submit,
               isLoading: isLoading,
-              child: CustomText(context.l10n.login),
+              child: Text(context.l10n.login),
             ),
           ],
         ),

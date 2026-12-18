@@ -16,25 +16,33 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
   /// App-wide default set of loading / error / empty indicators for a paged
   /// list. Being an extension on the controller, it cannot be handed a
   /// controller of a different type by mistake.
+  ///
+  /// A screen with its own first-page loading look (a skeleton), error text
+  /// or empty state passes the matching builder; the rest stay the default.
   PagedChildBuilderDelegate<ItemType> defaultListDelegate({
     required BuildContext context,
     required ItemWidgetBuilder<ItemType> itemBuilder,
+    WidgetBuilder? firstPageProgressIndicatorBuilder,
+    WidgetBuilder? firstPageErrorIndicatorBuilder,
+    WidgetBuilder? noItemsFoundIndicatorBuilder,
   }) {
     return PagedChildBuilderDelegate<ItemType>(
       itemBuilder: itemBuilder,
       animateTransitions: true,
       transitionDuration: Time.small,
-      firstPageErrorIndicatorBuilder: (context) {
-        return StateMessage(
-          icon: Icons.error_outline,
-          iconColor: context.colorScheme.error,
-          title: context.l10n.defaultErrorMessage,
-          action: FilledButton(
-            onPressed: refresh,
-            child: CustomText(context.l10n.retry),
-          ),
-        );
-      },
+      firstPageErrorIndicatorBuilder:
+          firstPageErrorIndicatorBuilder ??
+          (context) {
+            return StateMessage(
+              icon: Icons.error_outline,
+              iconColor: context.colorScheme.error,
+              title: context.l10n.defaultErrorMessage,
+              action: FilledButton(
+                onPressed: refresh,
+                child: Text(context.l10n.retry),
+              ),
+            );
+          },
       newPageErrorIndicatorBuilder: (context) {
         return InkWell(
           onTap: retryLastFailedRequest,
@@ -52,17 +60,20 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
           ),
         );
       },
-      firstPageProgressIndicatorBuilder: _pageLoader,
+      firstPageProgressIndicatorBuilder:
+          firstPageProgressIndicatorBuilder ?? _pageLoader,
       newPageProgressIndicatorBuilder: _pageLoader,
-      noItemsFoundIndicatorBuilder: (context) {
-        return EmptyState(
-          title: context.l10n.noItemsFoundError,
-          action: FilledButton(
-            onPressed: refresh,
-            child: CustomText(context.l10n.retry),
-          ),
-        );
-      },
+      noItemsFoundIndicatorBuilder:
+          noItemsFoundIndicatorBuilder ??
+          (context) {
+            return EmptyState(
+              title: context.l10n.noItemsFoundError,
+              action: FilledButton(
+                onPressed: refresh,
+                child: Text(context.l10n.retry),
+              ),
+            );
+          },
     );
   }
 }

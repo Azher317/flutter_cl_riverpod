@@ -9,6 +9,7 @@ import 'package:app/core/utils/either.dart';
 import 'package:app/features/auth/di/auth_providers.dart';
 import 'package:app/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,6 +83,18 @@ void main() {
       expect(find.text('Login'), findsOneWidget);
     });
     // new_app:english-end
+  });
+
+  testWidgets('the login label takes the filled button\'s own colour', (
+    tester,
+  ) async {
+    await pumpLogin(tester, FakeAuthRepository(const Right(testSession)));
+    final label = tester.renderObject<RenderParagraph>(find.text(l10n.login));
+    final scheme = Theme.of(
+      tester.element(find.byType(Scaffold).first),
+    ).colorScheme;
+    // CustomText set the body colour: dark text on the filled button.
+    expect(label.text.style?.color, scheme.onPrimary);
   });
 
   testWidgets('submit with empty fields: shows the required message and '

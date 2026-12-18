@@ -324,16 +324,16 @@ class _ComponentGallery extends StatelessWidget {
             children: <Widget>[
               ActionChip(
                 avatar: const Icon(Icons.info_outline, size: IconSize.small),
-                label: CustomText(context.l10n.previewAssist),
+                label: Text(context.l10n.previewAssist),
                 onPressed: () {},
               ),
               FilterChip(
-                label: CustomText(context.l10n.previewFilter),
+                label: Text(context.l10n.previewFilter),
                 selected: true,
                 onSelected: (_) {},
               ),
               InputChip(
-                label: CustomText(context.l10n.previewSuggestion),
+                label: Text(context.l10n.previewSuggestion),
                 onPressed: () {},
               ),
             ],
@@ -341,27 +341,27 @@ class _ComponentGallery extends StatelessWidget {
           const SizedBox(height: Insets.medium),
           FilledButton(
             onPressed: () {},
-            child: CustomText(context.l10n.previewFilledButton),
+            child: Text(context.l10n.previewFilledButton),
           ),
           const SizedBox(height: Insets.small),
           OutlinedButton(
             onPressed: () {},
-            child: CustomText(context.l10n.previewOutlinedButton),
+            child: Text(context.l10n.previewOutlinedButton),
           ),
           const SizedBox(height: Insets.small),
           Align(
             child: TextButton(
               onPressed: () {},
-              child: CustomText(context.l10n.previewTextButton),
+              child: Text(context.l10n.previewTextButton),
             ),
           ),
           const SizedBox(height: Insets.medium),
           // Platform names are proper nouns — untranslated on purpose.
           SegmentedButton<int>(
             segments: const <ButtonSegment<int>>[
-              ButtonSegment<int>(value: 0, label: CustomText('Android')),
-              ButtonSegment<int>(value: 1, label: CustomText('Web')),
-              ButtonSegment<int>(value: 2, label: CustomText('Linux')),
+              ButtonSegment<int>(value: 0, label: Text('Android')),
+              ButtonSegment<int>(value: 1, label: Text('Web')),
+              ButtonSegment<int>(value: 2, label: Text('Linux')),
             ],
             selected: const <int>{0},
             onSelectionChanged: (_) {},
@@ -397,12 +397,12 @@ class _OverlayGallery extends StatelessWidget {
         children: <Widget>[
           OutlinedButton(
             onPressed: () => unawaited(_showDialog(context)),
-            child: CustomText(context.l10n.previewDialog),
+            child: Text(context.l10n.previewDialog),
           ),
           const SizedBox(height: Insets.small),
           OutlinedButton(
             onPressed: () => unawaited(_showSheet(context)),
-            child: CustomText(context.l10n.previewBottomSheet),
+            child: Text(context.l10n.previewBottomSheet),
           ),
           const SizedBox(height: Insets.medium),
           // One per MessageType: the theme owns the shape, AppMessenger still
@@ -413,7 +413,7 @@ class _OverlayGallery extends StatelessWidget {
             children: <Widget>[
               for (final MessageType type in MessageType.values)
                 ActionChip(
-                  label: CustomText(type.name),
+                  label: Text(type.name),
                   onPressed: () => AppMessenger.show(
                     context.l10n.previewSnackMessage(type.name),
                     type: type,
@@ -434,7 +434,7 @@ class _OverlayGallery extends StatelessWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: CustomText(context.l10n.cancel),
+          child: Text(context.l10n.cancel),
         ),
       ],
     ),

@@ -21,32 +21,49 @@ class AppColorSchemes {
   const AppColorSchemes._();
 
   /// The app-wide scheme consumed by `AppTheme._build`.
-  static ColorScheme brand(Brightness b) => ColorScheme.fromSeed(
-    seedColor: AppColors.brand,
-    brightness: b,
-    primary: AppColors.brand,
-  );
+  static ColorScheme brand(Brightness b) => _pinned(AppColors.brand, b);
 
   /// Dedicated, brightness-aware status palettes. Seeded from fixed green /
   /// amber / blue so success/warning/info stay recognizable regardless of the
   /// brand seed. Consumed by `AppStatusColors.of`.
-  static ColorScheme success(Brightness b) => ColorScheme.fromSeed(
-    seedColor: AppColors.success,
-    brightness: b,
-    primary: AppColors.success,
-  );
+  static ColorScheme success(Brightness b) => _pinned(AppColors.success, b);
 
-  static ColorScheme warning(Brightness b) => ColorScheme.fromSeed(
-    seedColor: AppColors.warning,
-    brightness: b,
-    primary: AppColors.warning,
-  );
+  static ColorScheme warning(Brightness b) => _pinned(AppColors.warning, b);
 
-  static ColorScheme info(Brightness b) => ColorScheme.fromSeed(
-    seedColor: AppColors.info,
-    brightness: b,
-    primary: AppColors.info,
-  );
+  static ColorScheme info(Brightness b) => _pinned(AppColors.info, b);
+
+  /// [seed] as `primary` in both modes, with an `onPrimary` that stays
+  /// readable on it. The seeded `onPrimary` suits the seeded primary (a light
+  /// tone in dark mode), not the pinned one: on a mid-tone brand it gave dark
+  /// labels on dark buttons. So the label colour is whichever of the light
+  /// and dark schemes' `onPrimary` contrasts more with [seed].
+  static ColorScheme _pinned(Color seed, Brightness b) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: b,
+      primary: seed,
+    );
+    final candidates = [
+      ColorScheme.fromSeed(seedColor: seed).onPrimary,
+      ColorScheme.fromSeed(
+        seedColor: seed,
+        brightness: Brightness.dark,
+      ).onPrimary,
+    ];
+    final onPrimary = candidates.reduce(
+      (a, c) => contrastRatio(seed, a) >= contrastRatio(seed, c) ? a : c,
+    );
+    return scheme.copyWith(onPrimary: onPrimary);
+  }
+
+  /// WCAG contrast ratio of two colours, 1 (none) to 21 (black on white).
+  /// Body-size text needs 4.5.
+  static double contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final (hi, lo) = la > lb ? (la, lb) : (lb, la);
+    return (hi + 0.05) / (lo + 0.05);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

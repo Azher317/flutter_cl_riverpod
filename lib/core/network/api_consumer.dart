@@ -36,6 +36,13 @@ abstract class ApiConsumer {
     Map<String, dynamic>? extra,
   });
 
+  Future<dynamic> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? extra,
+  });
+
   Future<dynamic> delete(
     String path, {
     Object? data,
@@ -105,6 +112,20 @@ class DioConsumer implements ApiConsumer {
     Map<String, dynamic>? extra,
   }) => _send(
     'PUT',
+    path,
+    data: data,
+    queryParameters: queryParameters,
+    extra: extra,
+  );
+
+  @override
+  Future<dynamic> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? extra,
+  }) => _send(
+    'PATCH',
     path,
     data: data,
     queryParameters: queryParameters,

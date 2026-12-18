@@ -33,21 +33,26 @@ class CustomDialog extends HookConsumerWidget {
           children: [
             CustomText(titleText, style: context.textTheme.displaySmall),
             ...children,
+            // Theme buttons are full width: each takes half the row.
             Row(
               children: [
-                FilledLoadingButton(
-                  isLoading: isLoading,
-                  onPressed: onAdd,
-                  child: CustomText(context.l10n.add),
+                Expanded(
+                  child: FilledLoadingButton(
+                    isLoading: isLoading,
+                    onPressed: onAdd,
+                    child: Text(context.l10n.add),
+                  ),
                 ),
                 const SizedBox(width: Insets.small),
-                FilledButton(
-                  onPressed: context.pop,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: context.colorScheme.error,
-                    foregroundColor: context.colorScheme.onError,
+                Expanded(
+                  child: FilledButton(
+                    onPressed: context.pop,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: context.colorScheme.error,
+                      foregroundColor: context.colorScheme.onError,
+                    ),
+                    child: Text(context.l10n.cancel),
                   ),
-                  child: CustomText(context.l10n.cancel),
                 ),
               ],
             ),
