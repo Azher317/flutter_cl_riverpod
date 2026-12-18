@@ -38,6 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         restoring: session.isLoading,
         signedIn: session.value != null,
         handBack: ref.read(signInHandBackProvider), // new_app:guest
+        start: debugStartRoute,
       );
     },
     routes: [
