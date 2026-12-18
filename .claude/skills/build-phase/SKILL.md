@@ -78,7 +78,10 @@ with run_in_background; you are notified when it ends, so don't poll.
      unless its host is still a placeholder (`*.invalid`) or the sign-in
      server isn't ready: then `env/fake.json`, and sign in with the test
      account from `docs/guides/building.md` ("Run with no backend"). Never
-     skip this step because there is no backend. Reach each screen directly with
+     skip this step because there is no backend. To type in a field:
+     `set_text_entry_emulation` true and `set_frame_sync` false, tap the
+     field by its widget type (`PhoneFormField`, `PasswordFormField`; its
+     hint text is not a tap target), then `enter_text`. Reach each screen directly with
      `INITIAL_ROUTE` (its path from `docs/guides/routing.md`; debug builds
      only, sign-in still comes first), one run per screen, never by tapping
      to it. Taps are only for flows: use `mcp__dart__flutter_driver_command`
