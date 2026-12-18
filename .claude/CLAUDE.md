@@ -96,6 +96,8 @@ session itself is core (`core/session/`).
   run_limited.
 - Run anything that may take over 4 minutes (`bin/gates.sh`, a full test run)
   with run_in_background; you are notified when it ends, so don't poll or sleep.
+- Run the gates once, after committing generated files; a second run only
+  after a failure.
 - Don't re-run a test, analyze or gates step that passed if nothing changed since.
 - Read big files in ranges (`grep -n`, then Read with offset/limit). Re-read a
   file only when it changed or has left your context.
