@@ -4,7 +4,7 @@ library;
 import 'package:app/core/pagination/paging_list_delegate.dart';
 import 'package:app/core/widgets/overlay/custom_dialog.dart';
 import 'package:app/core/widgets/state_ui/default_error_widget.dart';
-import 'package:app/features/auth/presentation/screens/login_screen.dart';
+import 'package:app/features/auth/presentation/screens/login_screen.dart'; // new_app:sign-in
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -45,7 +45,7 @@ void main() {
         ),
       ),
     ),
-    'login': const LoginScreen(),
+    'login': const LoginScreen(), // new_app:sign-in
   };
 
   for (final MapEntry(key: name, value: view) in views.entries) {
