@@ -13,8 +13,12 @@ cd "$(dirname "$0")/.."
 source bin/lib/proc.sh
 
 here="$(pwd -P)"
-common="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)"
-repo="$(dirname "$common")"   # the main checkout
+# Outside git (a new app before its first commit) the repo is this folder.
+if common="$(git rev-parse --git-common-dir 2>/dev/null)"; then
+  repo="$(dirname "$(cd "$common" && pwd -P)")"   # the main checkout
+else
+  repo="$here"
+fi
 
 in_scope() {
   local dir=$1

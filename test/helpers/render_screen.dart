@@ -3,6 +3,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/kurdish/kurdish_cupertino_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/kurdish/kurdish_material_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/kurdish/kurdish_widget_localization_delegate.dart'; // new_app:kurdish
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/theme/app_fonts.dart';
 import 'package:app/core/theme/app_theme.dart';
@@ -66,7 +69,7 @@ Future<void> loadScreenFonts() async {
 /// Pumps [child] as the whole app shows it (the app theme in [themeMode],
 /// [locale] with its fonts and direction, iPhone 16 size and insets), lets it
 /// load for [wait], then writes build/screens/[screen]-[state].png and returns
-/// that file. [locale] defaults to the app's default language (Arabic).
+/// that file. [locale] defaults to the app's first supported language.
 ///
 /// [wait] is pumped as fixed steps, never `pumpAndSettle`: a loading skeleton
 /// animates forever. For the loading state pass a short [wait] and a
@@ -80,15 +83,21 @@ Future<File> renderScreen(
   List<Override> overrides = const [],
   Duration wait = const Duration(seconds: 2),
   Size? tabletSize,
-  Locale locale = const Locale('ar'),
+  Locale? locale,
   ThemeMode themeMode = ThemeMode.light,
 }) {
-  final fonts = AppFontScheme.of(locale);
+  final shown = locale ?? AppLocalizations.supportedLocales.first;
+  final fonts = AppFontScheme.of(shown);
   final app = MaterialApp(
     debugShowCheckedModeBanner: false,
     scaffoldMessengerKey: AppMessenger.key,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: shown,
+    localizationsDelegates: const [
+      ...AppLocalizations.localizationsDelegates,
+      KurdishMaterialLocalizations.delegate, // new_app:kurdish
+      KurdishWidgetLocalizations.delegate, // new_app:kurdish
+      KurdishCupertinoLocalizations.delegate, // new_app:kurdish
+    ],
     supportedLocales: AppLocalizations.supportedLocales,
     theme: AppTheme.light(fonts: fonts),
     darkTheme: AppTheme.dark(fonts: fonts),
@@ -101,9 +110,8 @@ Future<File> renderScreen(
     state: state,
     wait: wait,
     tabletSize: tabletSize,
-    pump: () => tester.pumpWidget(
-      overrides.isEmpty ? app : ProviderScope(overrides: overrides, child: app),
-    ),
+    pump: () =>
+        tester.pumpWidget(ProviderScope(overrides: overrides, child: app)),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/errors/failures.dart';
+import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/session/data/session_repository.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
 import 'package:app/core/session/session_notifier.dart';
@@ -16,12 +17,15 @@ import '../../../../helpers/screen_sizes.dart';
 import '../../fakes/auth_fakes.dart';
 
 void main() {
+  // The app's first language: what pumpLogin shows unless told otherwise.
+  final l10n = lookupAppLocalizations(AppLocalizations.supportedLocales.first);
+
   /// Pumps the login screen over [repo]; returns the container so a test can
   /// read the session.
   Future<ProviderContainer> pumpLogin(
     WidgetTester tester,
     FakeAuthRepository repo, {
-    Locale locale = const Locale('ar'),
+    Locale? locale,
     Size? size,
   }) async {
     final container = ProviderContainer.test(
@@ -57,13 +61,18 @@ void main() {
   }
 
   group('languages', () {
-    testWidgets('Arabic (default): shows the Arabic login button', (
-      tester,
-    ) async {
-      await pumpLogin(tester, FakeAuthRepository(const Right(testSession)));
+    // new_app:arabic-start
+    testWidgets('Arabic: shows the Arabic login button', (tester) async {
+      await pumpLogin(
+        tester,
+        FakeAuthRepository(const Right(testSession)),
+        locale: const Locale('ar'),
+      );
       expect(find.text('تسجيل الدخول'), findsOneWidget);
     });
+    // new_app:arabic-end
 
+    // new_app:english-start
     testWidgets('English: shows the English login button', (tester) async {
       await pumpLogin(
         tester,
@@ -72,17 +81,18 @@ void main() {
       );
       expect(find.text('Login'), findsOneWidget);
     });
+    // new_app:english-end
   });
 
   testWidgets('submit with empty fields: shows the required message and '
       'does not call the server', (tester) async {
     final repo = FakeAuthRepository(const Right(testSession));
-    await pumpLogin(tester, repo, locale: const Locale('en'));
+    await pumpLogin(tester, repo);
 
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
 
-    expect(find.text('The field is required'), findsWidgets);
+    expect(find.text(l10n.validatorRequired), findsWidgets);
     expect(repo.calls, isEmpty);
   });
 
@@ -94,12 +104,12 @@ void main() {
       const Right(testSession),
       delay: gate.future,
     );
-    await pumpLogin(tester, repo, locale: const Locale('en'));
+    await pumpLogin(tester, repo);
 
     await fillAndSubmit(tester);
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Login'), findsNothing);
+    expect(find.text(l10n.login), findsNothing);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
@@ -116,14 +126,14 @@ void main() {
         InvalidCredentialsFailure('server text'),
       ),
     );
-    final container = await pumpLogin(tester, repo, locale: const Locale('en'));
+    final container = await pumpLogin(tester, repo);
 
     await fillAndSubmit(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Invalid phone number or password'), findsOneWidget);
+    expect(find.text(l10n.invalidCredentials), findsOneWidget);
     expect(container.read(isSignedInProvider), isFalse);
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.text(l10n.login), findsOneWidget);
 
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
@@ -134,7 +144,7 @@ void main() {
     tester,
   ) async {
     final repo = FakeAuthRepository(const Right(testSession));
-    final container = await pumpLogin(tester, repo, locale: const Locale('en'));
+    final container = await pumpLogin(tester, repo);
 
     await fillAndSubmit(tester);
     await tester.pumpAndSettle();
@@ -144,7 +154,7 @@ void main() {
     expect(container.read(sessionProvider).value, testSession);
   });
 
-  for (final locale in const [Locale('ar'), Locale('en')]) {
+  for (final locale in AppLocalizations.supportedLocales) {
     testAtScreenSizes('no overflow (${locale.languageCode})', (
       tester,
       size,
