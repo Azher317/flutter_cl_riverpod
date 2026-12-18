@@ -63,9 +63,16 @@ The app takes it only in a debug run that asks for it
 a release build contains none of it. Which of the base's widgets it lists by
 name: `lib/core/config/marionette_setup.dart`.
 
+Every app uses the same three devices: the simulators "Dev iPhone" (iPhone 17
+Pro Max, also the App Store phone size) and "Dev iPad" (iPad Pro 13", for
+tablet layouts and the store iPad size), and the emulator `dev_android` (Pixel
+7, API 36, Play Store). Don't create others; a one-off device is named `tmp-…`
+and deleted by the job that made it. `~/.claude/scripts/devices.sh` lists strays.
+
 ```bash
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false  # before booting: real keyboard
-bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=env/fake.json \
+xcrun simctl boot "Dev iPhone"                     # or: emulator -avd dev_android -no-snapshot-save
+bin/flutter_quiet.sh run -d "Dev iPhone" --dart-define-from-file=env/fake.json \
   --dart-define=ENABLE_MARIONETTE=true --dart-define=INITIAL_ROUTE=/some/path   # in the background
 # wait for its line "A Dart VM Service ... is available at: http://127.0.0.1:<port>/<token>=/"
 marionette register app <that uri>
@@ -89,6 +96,6 @@ marionette unregister app                           # when done; then stop the r
 - `set-device-config --platform-brightness` follows the app only while its
   theme setting is "system", as on a fresh install. The language comes from
   the app's own setting, not from here.
-- One screenshot, of the end state only: `xcrun simctl io <sim> screenshot
+- One screenshot, of the end state only: `xcrun simctl io "Dev iPhone" screenshot
   <file>.png`, then `sips -Z 600`. `xcrun simctl` (`adb` on Android) is only
   for booting, installing and opening a URL (`bin/deep_link.sh`).

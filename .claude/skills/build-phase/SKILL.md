@@ -64,8 +64,9 @@ with run_in_background; you are notified when it ends, so don't poll.
      size; at other sizes check only that nothing breaks. Check each picture
      against the rest of `ui-check.md` too.
    - **Simulator only for what a picture can't show.** Only one simulator
-     runs at a time: shut down the others first. Tablet layouts are checked on
-     an iPad simulator. Before booting, turn on the on-screen keyboard with
+     runs at a time: shut down the others first. Use only the shared devices
+     CLAUDE.md names ("Dev iPhone", "Dev iPad" for tablet layouts,
+     `dev_android`); never create one. Before booting, turn on the on-screen keyboard with
      `defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false`.
      On an Android emulator: `adb shell settings put secure show_ime_with_hard_keyboard 1`.
      Never use AppleScript or System Events (macOS blocks them). On the phone
@@ -96,7 +97,7 @@ with run_in_background; you are notified when it ends, so don't poll.
         `ROUTE` line of the screen you expect.
      5. Dark mode and 1.3× text: `set-device-config` on the same run, not new
         runs; `--reset` after.
-     6. One screenshot of the end state (`xcrun simctl io <sim> screenshot`,
+     6. One screenshot of the end state (`xcrun simctl io "Dev iPhone" screenshot`,
         `sips -Z 600`) into `docs/reports/screens/phase-N/` (git-ignored).
         On Android: `adb exec-out screencap -p > <file>.png`, then `sips -Z 600`.
      `xcrun simctl` (`adb` on Android) only to boot, install or open a URL.
@@ -122,8 +123,8 @@ with run_in_background; you are notified when it ends, so don't poll.
 6. Before reporting, stop every background process this run started: each
    `flutter run` (send `q`, or stop its background task by its id), log
    tails, test or gates runs still going. Shut down the simulator the run
-   booted (`xcrun simctl shutdown <sim>`). Boot an Android emulator with
-   `emulator -avd <name> -no-snapshot-save`, and shut it down with
+   booted (`xcrun simctl shutdown "Dev iPhone"`). Boot an Android emulator with
+   `emulator -avd dev_android -no-snapshot-save`, and shut it down with
    `adb emu kill`. Stop only what this run started.
    The report never ends with a shell still running.
 7. Report in chat: per screen pass, or what failed and what was fixed; a
