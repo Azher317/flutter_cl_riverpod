@@ -24,3 +24,27 @@ Write a short brief ([feature-brief.md](feature-brief.md)) with the exact
 empty and error texts. Use the add-feature skill, render the screens and match
 the design, then update `docs/FEATURES.md` and the API draft in
 `docs/api/drafts/`.
+
+## Run with no backend
+
+A new app has no server yet (every `env/*.json` host is a placeholder), and a
+feature waits on fake data until its backend is ready. To run the whole app on
+the simulator anyway, sign-in included:
+
+```bash
+bin/flutter_quiet.sh run --dart-define-from-file=env/fake.json
+```
+
+(VS Code: the "fake backend" launch config.) Sign in with the test account:
+
+- **Phone:** `0770 123 4567` (international format: `+964 770 123 4567`)
+- **Password:** `test1234`
+
+Any other phone or password shows the real "wrong phone or password" error.
+Features on fake data (`datasources/mock/`) answer as usual; a feature already
+switched to its real backend shows its error state, since there is no server.
+
+Debug builds only: in a profile or release build the app stops at launch on
+this file, and `bin/build_release.sh` refuses it. The sign-in it uses
+(`lib/features/auth/data/datasources/fake/`) stays in the app; it is not
+a feature's fake data and does not block a release.

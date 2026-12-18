@@ -2,18 +2,31 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "fake backend (debug, no server)",
+      "request": "launch",
+      "type": "dart",
+      "customTool": "${workspaceFolder}/bin/flutter_quiet.sh",
+      "args": [
+        "--dart-define-from-file=env/fake.json"
+      ]
+    },
+    {
       "name": "uat (debug)",
       "request": "launch",
       "type": "dart",
       "customTool": "${workspaceFolder}/bin/flutter_quiet.sh",
-      "args": ["--dart-define-from-file=env/uat.json"]
+      "args": [
+        "--dart-define-from-file=env/uat.json"
+      ]
     },
     {
       "name": "dev (debug)",
       "request": "launch",
       "type": "dart",
       "customTool": "${workspaceFolder}/bin/flutter_quiet.sh",
-      "args": ["--dart-define-from-file=env/dev.json"]
+      "args": [
+        "--dart-define-from-file=env/dev.json"
+      ]
     },
     {
       "name": "prod (profile)",
@@ -21,7 +34,9 @@
       "type": "dart",
       "customTool": "${workspaceFolder}/bin/flutter_quiet.sh",
       "flutterMode": "profile",
-      "args": ["--dart-define-from-file=env/prod.json"]
+      "args": [
+        "--dart-define-from-file=env/prod.json"
+      ]
     }
   ]
 }

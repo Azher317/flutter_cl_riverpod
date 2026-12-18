@@ -105,6 +105,8 @@ session itself is core (`core/session/`).
   file>.
 - Every run names its server: `flutter run --dart-define-from-file=env/uat.json`
   (the VS Code launch configs do it). No server named: the app stops at launch.
+  No backend yet: `env/fake.json` (debug only, fake data, test account in
+  [building.md](../docs/guides/building.md) "Run with no backend").
 - Debugging an endpoint that returns wrong data: add
   `--dart-define=LOG_BODIES=true` and read the bodies in the console. Without
   it only failed calls (4xx, 5xx) print their bodies.

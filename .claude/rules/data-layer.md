@@ -73,3 +73,9 @@ section fail on its own, so one failing call never blanks the whole screen.
 
 `bin/build_release.sh` refuses to build while any `datasources/mock/` file
 exists, so fake data never reaches a store.
+
+Not the same thing: `env/fake.json` runs the whole app with no server, in debug
+builds only (`ApiDocument.isFake`; docs/guides/building.md "Run with no
+backend"). It picks auth's test-account sign-in
+(`auth/data/datasources/fake/`), which stays in the app. Features don't check
+`isFake`: their `di/` line already picks the mock until the backend is ready.

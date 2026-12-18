@@ -73,7 +73,11 @@ with run_in_background; you are notified when it ends, so don't poll.
      Run the app with
      `bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=<env file> --dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=true --dart-define=INITIAL_ROUTE=<route>`
      in the background and connect the Dart MCP server (`mcp__dart__dtd`
-     listDtdUris, then connect). Reach each screen directly with
+     listDtdUris, then connect). The env file is the one CLAUDE.md names,
+     unless its host is still a placeholder (`*.invalid`) or the sign-in
+     server isn't ready: then `env/fake.json`, and sign in with the test
+     account from `docs/guides/building.md` ("Run with no backend"). Never
+     skip this step because there is no backend. Reach each screen directly with
      `INITIAL_ROUTE` (its path from `docs/guides/routing.md`; debug builds
      only, sign-in still comes first), one run per screen, never by tapping
      to it. Taps are only for flows: use `mcp__dart__flutter_driver_command`

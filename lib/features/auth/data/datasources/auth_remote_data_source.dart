@@ -1,6 +1,8 @@
 import 'package:app/core/errors/exceptions.dart';
 import 'package:app/core/network/api_consumer.dart';
+import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/endpoints.dart';
+import 'package:app/features/auth/data/datasources/fake/auth_fake_data_source.dart';
 import 'package:app/features/auth/data/models/login_request_model.dart';
 import 'package:app/features/auth/data/models/user_model.dart';
 import 'package:app/features/auth/domain/params/login_params.dart';
@@ -41,6 +43,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 }
 
+/// The server's sign-in, or the test account when the run has no server
+/// (env/fake.json, debug only).
 @riverpod
-AuthRemoteDataSource authRemoteDataSource(Ref ref) =>
-    AuthRemoteDataSourceImpl(ref.watch(apiConsumerProvider));
+AuthRemoteDataSource authRemoteDataSource(Ref ref) => ApiDocument.isFake
+    ? const AuthFakeDataSource()
+    : AuthRemoteDataSourceImpl(ref.watch(apiConsumerProvider));

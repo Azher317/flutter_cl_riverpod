@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Release build that always names its server.
 #   bin/build_release.sh <dev|uat|prod> <appbundle|apk|ipa> [extra flutter args]
-# Stops if the env file is missing or its API_HOST is still a placeholder,
+# Stops if the env file is missing or its API_HOST is still a placeholder, on
+# env/fake.json (debug-only, no server) and while fake data is in the app,
 # and prints the server before building.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -12,6 +13,12 @@ if [[ -z "$env_name" || -z "$target" ]]; then
   exit 1
 fi
 shift 2
+
+if [[ "$env_name" == fake ]]; then
+  echo "Stopped: env/fake.json runs the app with no server, on fake data, in debug"
+  echo "builds only (flutter run). A release names a real server: dev, uat or prod."
+  exit 1
+fi
 
 file="env/$env_name.json"
 [[ -f "$file" ]] || { echo "Stopped: $file does not exist."; exit 1; }
