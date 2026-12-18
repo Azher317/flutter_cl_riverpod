@@ -11,9 +11,8 @@ session itself is core (`core/session/`).
 
 ## Working rules
 
-- Before planning or building a phase or feature, read
-  [docs/PHASES.md](../docs/PHASES.md) and the [docs/FEATURES.md](../docs/FEATURES.md)
-  sections the task touches.
+- Start every session with [docs/PHASES.md](../docs/PHASES.md), then
+  [docs/FEATURES.md](../docs/FEATURES.md) (what is built).
 - Phases: the `plan-phase` skill, then `/build-phase N`, each in a fresh
   session ([building.md](../docs/guides/building.md)). If this conversation
   already holds an earlier build run, ask for /clear. One run builds at most
