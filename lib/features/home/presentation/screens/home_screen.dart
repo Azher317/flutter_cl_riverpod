@@ -6,6 +6,7 @@ import 'package:app/core/settings/appearance_actions.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
+import 'package:app/core/widgets/app_list_tile.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:app/core/widgets/layout/content_box.dart';
 import 'package:app/core/widgets/overlay/app_dialog.dart';
@@ -456,7 +457,7 @@ class _OverlayGallery extends StatelessWidget {
           context.l10n.previewKitchen,
           context.l10n.previewBalcony,
         ])
-          ListTile(
+          AppListTile(
             leading: const Icon(Icons.local_florist_outlined),
             title: CustomText(room),
             subtitle: CustomText(context.l10n.previewPlantCount(3)),

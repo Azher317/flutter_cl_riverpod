@@ -67,7 +67,22 @@ class AppFontScheme {
   /// app-wide default for anything that doesn't resolve a `TextTheme` role.
   final String body;
 
-  const AppFontScheme({required this.display, required this.body});
+  /// Line height for every [display] role, or null to keep each role's own
+  /// height (Latin). Set it when the display face draws below its declared
+  /// descent: Aref Ruqaa's final م and ي reach 0.35 em under the baseline but
+  /// its metrics allow 0.24, so at the roles' 1.2 the stroke runs into the
+  /// line below (a section heading touched its subtitle). Spread evenly
+  /// ([TextLeadingDistribution.even]), 1.9 leaves 0.46 em under the baseline,
+  /// enough to clear Tajawal's high dots on the next line.
+  final double? displayHeight;
+
+  const AppFontScheme({
+    required this.display,
+    required this.body,
+    this.displayHeight,
+  });
+
+  static const double _arefRuqaaHeight = 1.9;
 
   static const AppFontScheme latin = AppFontScheme(
     display: AppFonts.playfairDisplay,
@@ -77,6 +92,7 @@ class AppFontScheme {
   static const AppFontScheme arabic = AppFontScheme(
     display: AppFonts.arefRuqaa,
     body: AppFonts.tajawal,
+    displayHeight: _arefRuqaaHeight,
   );
 
   // new_app:kurdish-start
@@ -85,6 +101,7 @@ class AppFontScheme {
   static const AppFontScheme kurdish = AppFontScheme(
     display: AppFonts.arefRuqaa,
     body: AppFonts.vazirmatn,
+    displayHeight: _arefRuqaaHeight,
   );
   // new_app:kurdish-end
 

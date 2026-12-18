@@ -5,6 +5,7 @@ import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:app/core/utils/hooks/use_debounced_search.dart';
+import 'package:app/core/widgets/app_list_tile.dart';
 import 'package:app/core/widgets/break_line.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:app/core/widgets/svg_prefix_icon.dart';
@@ -133,7 +134,9 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
                                           // uniform and a fixed extent would clip
                                           // taller rows.
                                           return RepaintBoundary(
-                                            child: ListTile(
+                                            // Picking closes the sheet; no
+                                            // further page, so no chevron.
+                                            child: AppListTile(
                                               title: CustomText(labelOf(item)),
                                               subtitle: subtitleBuilder?.call(
                                                 item,
@@ -142,6 +145,7 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
                                                 item,
                                               ),
                                               onTap: () => onSelect(item),
+                                              chevron: false,
                                             ),
                                           );
                                         },

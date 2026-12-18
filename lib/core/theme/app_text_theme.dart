@@ -10,11 +10,11 @@ class AppTextTheme {
   /// The role → family contract: `display*`, `headline*` and `title*` get
   /// [AppFontScheme.display]; `body*` and `label*` keep [AppFontScheme.body]
   /// from the baseline `.apply()`. Sizes and weights are script-agnostic — only
-  /// the family changes between locales.
+  /// the family changes between locales, except that a scheme's
+  /// [AppFontScheme.displayHeight] replaces the display roles' heights.
   static TextTheme build(TextTheme base, AppFontScheme fonts) {
     final t = base.apply(fontFamily: fonts.body);
-
-    return t.copyWith(
+    final theme = t.copyWith(
       // Display / headline: family only, Material's own metrics are kept.
       displayLarge: t.displayLarge?.copyWith(fontFamily: fonts.display),
       displayMedium: t.displayMedium?.copyWith(fontFamily: fonts.display),
@@ -60,6 +60,24 @@ class AppTextTheme {
         fontWeight: FontWeight.w600,
       ),
       labelSmall: t.labelSmall?.copyWith(fontSize: 10, height: 1.2),
+    );
+    final height = fonts.displayHeight;
+    if (height == null) return theme;
+
+    TextStyle? tall(TextStyle? s) => s?.copyWith(
+      height: height,
+      leadingDistribution: TextLeadingDistribution.even,
+    );
+    return theme.copyWith(
+      displayLarge: tall(theme.displayLarge),
+      displayMedium: tall(theme.displayMedium),
+      displaySmall: tall(theme.displaySmall),
+      headlineLarge: tall(theme.headlineLarge),
+      headlineMedium: tall(theme.headlineMedium),
+      headlineSmall: tall(theme.headlineSmall),
+      titleLarge: tall(theme.titleLarge),
+      titleMedium: tall(theme.titleMedium),
+      titleSmall: tall(theme.titleSmall),
     );
   }
 }
