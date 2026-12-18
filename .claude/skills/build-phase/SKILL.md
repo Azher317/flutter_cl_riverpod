@@ -57,8 +57,9 @@ with run_in_background; you are notified when it ends, so don't poll.
      fix every difference in this phase's screens (spacing, colours, missing
      elements, text, order), then render again. A single screen has no bottom
      bar (the shell draws it), so don't count that. A look-only difference in
-     a shared widget: match the design and fix it; list it for the owner only
-     if it changes behaviour or meaning. Follow the size rule in
+     a shared widget, or in a screen outside this phase (the sign-in screen,
+     an earlier phase's screen), is part of this run: fix it without asking
+     and list it in the report; ask only if it changes behaviour or meaning. Follow the size rule in
      `.claude/rules/ui-check.md`: match the design exactly only at its own
      size; at other sizes check only that nothing breaks. Check each picture
      against the rest of `ui-check.md` too.
@@ -73,7 +74,14 @@ with run_in_background; you are notified when it ends, so don't poll.
      Run the app with
      `bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=<env file> --dart-define=ENABLE_FLUTTER_DRIVER_EXTENSION=true --dart-define=INITIAL_ROUTE=<route>`
      in the background and connect the Dart MCP server (`mcp__dart__dtd`
-     listDtdUris, then connect). Reach each screen directly with
+     listDtdUris, then connect). The env file is the one CLAUDE.md names,
+     unless its host is still a placeholder (`*.invalid`) or the sign-in
+     server isn't ready: then `env/fake.json`, and sign in with the test
+     account from `docs/guides/building.md` ("Run with no backend"). Never
+     skip this step because there is no backend. To type in a field:
+     `set_text_entry_emulation` true and `set_frame_sync` false, tap the
+     field by its widget type (`PhoneFormField`, `PasswordFormField`; its
+     hint text is not a tap target), then `enter_text`. Reach each screen directly with
      `INITIAL_ROUTE` (its path from `docs/guides/routing.md`; debug builds
      only, sign-in still comes first), one run per screen, never by tapping
      to it. Taps are only for flows: use `mcp__dart__flutter_driver_command`
@@ -102,7 +110,12 @@ with run_in_background; you are notified when it ends, so don't poll.
    `git rm` the phase file in `docs/phases/` and its plan in `docs/plans/`
    (git history keeps them). Commit. Push only as the "Branches" line says.
    Never `main`.
-6. Report in chat: per screen pass, or what failed and what was fixed; a
+6. Before reporting, stop every background process this run started: each
+   `flutter run` (send `q`, or stop its background task by its id), log
+   tails, test or gates runs still going. Shut down the simulator the run
+   booted (`xcrun simctl shutdown <sim>`). Stop only what this run started.
+   The report never ends with a shell still running.
+7. Report in chat: per screen pass, or what failed and what was fixed; a
    separate list "owner decisions" of differences that change content or
    behaviour (never look-only ones). A look-only difference still in the
    report is unfinished work: fix it and render again before reporting;

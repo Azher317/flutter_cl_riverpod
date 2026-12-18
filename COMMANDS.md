@@ -6,7 +6,7 @@ The easy-to-forget commands for this project, in one place. Fuller context lives
 ## New app
 
 ```bash
-bin/new_app.sh                     # asks name, folder, ids, languages, sign-in, phone, tablets
+bin/new_app.sh                     # asks name, folder, ids, languages, default language, sign-in, phone, tablets
 ```
 
 ## Git hooks
@@ -23,6 +23,7 @@ and `post-merge` rebuild the translation code when the ARBs changed.
 
 ```bash
 flutter run --dart-define-from-file=env/uat.json   # every run names its server (VS Code launch configs do this)
+flutter run --dart-define-from-file=env/fake.json  # debug only: no server, fake data; sign in 0770 123 4567 / test1234 (docs/guides/building.md)
 flutter run --dart-define-from-file=env/uat.json --dart-define=INITIAL_ROUTE=/some/path   # debug only: open this route after the splash / sign-in
 bin/build_release.sh prod appbundle                # release: prints the server, refuses placeholders and fake data
 bin/build_release.sh prod ipa

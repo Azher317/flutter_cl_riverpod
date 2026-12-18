@@ -1,0 +1,4 @@
+{
+  "API_ENV": "fake",
+  "API_HOST": "https://fake-backend.invalid"
+}

@@ -1,4 +1,5 @@
 import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/router/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +58,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   await tester.pumpWidget(
     MaterialApp.router(
       routerConfig: _router(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   );

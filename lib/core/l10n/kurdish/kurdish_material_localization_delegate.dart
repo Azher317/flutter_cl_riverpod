@@ -15,7 +15,7 @@ class _KurdishMaterialLocalizationsDelegate
   bool isSupported(Locale locale) => locale.languageCode == 'ku';
 
   @override
-  Future<MaterialLocalizations> load(Locale locale) async {
+  Future<MaterialLocalizations> load(Locale locale) {
     const String localeName = 'ku';
 
     date_symbol_data_custom.initializeDateFormattingCustom(
@@ -25,13 +25,17 @@ class _KurdishMaterialLocalizationsDelegate
     );
     return SynchronousFuture<MaterialLocalizations>(
       KurdishMaterialLocalizations(
-        fullYearFormat: intl.DateFormat('y', localeName),
-        shortDateFormat: intl.DateFormat('MM/DD/YY', localeName),
-        compactDateFormat: intl.DateFormat('EEE, MMM d', localeName),
-        shortMonthDayFormat: intl.DateFormat('MM/DD', localeName),
-        mediumDateFormat: intl.DateFormat('EEE, MMM d', localeName),
-        longDateFormat: intl.DateFormat('EEEE, MMMM d, y', localeName),
-        yearMonthFormat: intl.DateFormat('MMMM y', localeName),
+        // The same skeletons Flutter's own locales use
+        // (flutter_localizations GlobalMaterialLocalizations.delegate),
+        // read from kuLocaleDatePatterns. compactDateFormat also parses the
+        // date typed into the date picker's input mode.
+        fullYearFormat: intl.DateFormat.y(localeName),
+        compactDateFormat: intl.DateFormat.yMd(localeName),
+        shortDateFormat: intl.DateFormat.yMMMd(localeName),
+        mediumDateFormat: intl.DateFormat.MMMEd(localeName),
+        longDateFormat: intl.DateFormat.yMMMMEEEEd(localeName),
+        yearMonthFormat: intl.DateFormat.yMMMM(localeName),
+        shortMonthDayFormat: intl.DateFormat.MMMd(localeName),
         // The `intl` library's NumberFormat class is generated from CLDR data
         // (see https://github.com/dart-lang/intl/blob/master/lib/number_symbols_data.dart).
         // Unfortunately, there is no way to use a locale that isn't defined in

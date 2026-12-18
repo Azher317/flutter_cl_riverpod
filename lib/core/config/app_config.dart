@@ -7,6 +7,12 @@ abstract final class AppConfig {
 
   /// Whether people must sign in before using the app. See [SignInMode].
   static const SignInMode signIn = SignInMode.required;
+
+  /// The language the app opens in when the phone's language is not one it
+  /// ships (`ar`, `en` or `ku`). A shipped phone language is used first, and
+  /// a language chosen in the app's settings wins over both
+  /// (`resolveAppLocale`, lib/core/l10n/app_locale.dart).
+  static const String defaultLanguage = 'ar';
 }
 
 enum SignInMode {

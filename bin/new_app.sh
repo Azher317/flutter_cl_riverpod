@@ -64,6 +64,15 @@ for l in "${LANG_LIST[@]}"; do
   [[ "$l" == ar || "$l" == en || "$l" == ku ]] || die "unknown language \"$l\" (use ar, en, ku)."
 done
 [[ ${#LANG_LIST[@]} -gt 0 ]] || die "pick at least one language."
+if [[ ${#LANG_LIST[@]} -eq 1 ]]; then
+  DEFAULT_LANG="${LANG_LIST[0]}"
+else
+  echo "On first launch the app uses the phone's language when it is one of these;"
+  echo "the person's choice in the app's settings always wins after that."
+  ask DEFAULT_LANG "Language when the phone's language is not one of them ($LANGS)" "${LANG_LIST[0]}"
+  DEFAULT_LANG="$(echo "$DEFAULT_LANG" | tr -d ' ' | tr 'A-Z' 'a-z')"
+  [[ ",$LANGS," == *",$DEFAULT_LANG,"* ]] || die "the default language must be one of $LANGS (got \"$DEFAULT_LANG\")."
+fi
 
 yesno HAS_SIGN_IN "Does the app have sign-in?"
 SIGN_IN=none
@@ -157,6 +166,7 @@ echo "✓ Bundle id $BUNDLE, display name \"$DISPLAY\""
 set_const lib/core/config/app_config.dart "phoneFormat = PhoneFormat\.[a-z]+;" "phoneFormat = PhoneFormat.$PHONE;"
 set_const lib/core/config/app_config.dart "signIn = SignInMode\.[a-z]+;" "signIn = SignInMode.$SIGN_IN;"
 [[ "$PHONE" == iraqi ]] && echo "✓ Phone: Iraq only" || echo "✓ Phone: international"
+set_const lib/core/config/app_config.dart "defaultLanguage = '[a-z]+';" "defaultLanguage = '$DEFAULT_LANG';"
 
 if [[ "$SIGN_IN" != guest ]]; then
   drop_marked guest "${MARKED[@]}"
@@ -198,26 +208,18 @@ fi
 # --- Languages --------------------------------------------------------------
 
 has_lang() { [[ ",$LANGS," == *",$1,"* ]]; }
-for l in ar en; do has_lang "$l" || rm -f "lib/l10n/arb/app_$l.arb"; done
+for l in ar en ku; do has_lang "$l" || rm -f "lib/l10n/arb/app_$l.arb"; done
 # Tests written for one language ("// new_app:arabic" / "english" blocks).
 has_lang ar || drop_marked arabic "${MARKED[@]}"
 has_lang en || drop_marked english "${MARKED[@]}"
 # The template is English when it ships (it holds the placeholder types), else
-# Arabic with English's "@key" metadata copied in.
-TEMPLATE="app_$( has_lang en && echo en || echo ar ).arb"
-if has_lang ku; then
-  src="lib/l10n/arb/$TEMPLATE"; [[ -f "$src" ]] || src="$BASE/lib/l10n/arb/app_ar.arb"
-  python3 - "$src" lib/l10n/arb/app_ku.arb <<'PY'
-import json, sys, collections
-d = json.load(open(sys.argv[1]), object_pairs_hook=collections.OrderedDict)
-d["@@locale"] = "ku"
-d = collections.OrderedDict((k, v) for k, v in d.items() if not k.startswith("@") or k == "@@locale")
-json.dump(d, open(sys.argv[2], "w"), ensure_ascii=False, indent=2)
-PY
-  [[ -f "lib/l10n/arb/$TEMPLATE" ]] || cp "$BASE/lib/l10n/arb/$TEMPLATE" lib/l10n/arb/
-else
+# Arabic, else Kurdish, with English's "@key" metadata copied in.
+TEMPLATE="app_$( has_lang en && echo en || { has_lang ar && echo ar || echo ku; } ).arb"
+# Kurdish (app_ku.arb) is the structure's own Sorani translation, kept as it
+# is; check_arch.sh fails on any Kurdish string left identical to English.
+if ! has_lang ku; then
   drop_marked kurdish "${MARKED[@]}"
-  rm -rf lib/core/l10n/kurdish
+  rm -rf lib/core/l10n/kurdish lib/l10n/ku_same_as_en.txt test/core/l10n/kurdish_dates_test.dart
   # Kurdish's body font (Vazirmatn) goes too: its pubspec block and files.
   rm -f assets/fonts/Vazirmatn-*
 fi
@@ -247,7 +249,7 @@ json.dump(out, open(sys.argv[2], "w"), ensure_ascii=False, indent=2)
 PY
 fi
 set_const l10n.yaml "template-arb-file: .*" "template-arb-file: $TEMPLATE"
-echo "✓ Languages: $LANGS$(has_lang ku && echo ' (translate lib/l10n/arb/app_ku.arb)')"
+echo "✓ Languages: $LANGS; opens in $DEFAULT_LANG when the phone's language isn't one of them"
 
 unmark "${MARKED[@]}"
 
@@ -316,6 +318,8 @@ Left for you:
   1. Create the release keystore and fill android/key.properties
      (android/key.properties.example shows how).
   2. Put the server addresses in env/dev.json, env/uat.json, env/prod.json.
+     Until then, run on fake data with env/fake.json (debug only; test account
+     in docs/guides/building.md, "Run with no backend").
   3. Open the app: cd $TARGET
   4. Fill in the "Branches" and "UI checks" lines in .claude/CLAUDE.md.
   5. How to build it, phase by phase: docs/guides/building.md

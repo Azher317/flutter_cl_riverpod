@@ -1,4 +1,5 @@
 import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/theme/theme_reveal.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +30,7 @@ class _RevealAppState extends State<_RevealApp> {
       darkTheme: AppTheme.dark(),
       themeMode: mode,
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => ThemeRevealHost(child: child!),
       home: Builder(

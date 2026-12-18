@@ -27,6 +27,33 @@ void main() {
       );
     });
 
+    test('the fake env runs a debug build with no server', () {
+      expect(
+        () => ApiDocument.check(
+          env: 'fake',
+          host: 'https://fake-backend.invalid',
+          debug: true,
+        ),
+        returnsNormally,
+      );
+    });
+
+    test('the fake env stops a profile or release build', () {
+      expect(
+        () => ApiDocument.check(
+          env: 'fake',
+          host: 'https://fake-backend.invalid',
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('only in debug builds'),
+          ),
+        ),
+      );
+    });
+
     test('rejects a host that ends with a slash, naming the problem', () {
       expect(
         () => ApiDocument.check(env: 'uat', host: 'https://api.example.com/'),

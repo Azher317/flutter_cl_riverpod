@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +45,9 @@ class _StaggeredEnterState extends State<StaggeredEnter>
     curve: Motion.standard,
   );
 
+  /// Waits for this item's turn; cancelled if the item goes first.
+  Timer? _start;
+
   @override
   void initState() {
     super.initState();
@@ -53,14 +58,17 @@ class _StaggeredEnterState extends State<StaggeredEnter>
         return;
       }
       final steps = widget.index.clamp(0, StaggeredEnter.maxStagger);
-      Future<void>.delayed(widget.delay + Time.stagger * steps, () {
-        if (mounted) _controller.forward();
+      // A Timer, not Future.delayed, so a row removed before its turn
+      // (deleted, list refreshed) leaves nothing pending.
+      _start = Timer(widget.delay + Time.stagger * steps, () {
+        if (mounted) unawaited(_controller.forward());
       });
     });
   }
 
   @override
   void dispose() {
+    _start?.cancel();
     _progress.dispose();
     _controller.dispose();
     super.dispose();

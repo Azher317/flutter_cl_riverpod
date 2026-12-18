@@ -10,11 +10,21 @@ import 'package:flutter/foundation.dart';
 ///
 /// There is no default on purpose: a build that names no server stops at
 /// launch ([assertConfigured]) instead of quietly talking to a test server.
+///
+/// `env/fake.json` names no server: the app runs on fake data, sign-in
+/// included ([isFake]). Debug builds only; a profile or release build with it
+/// stops at launch.
 abstract class ApiDocument {
   const ApiDocument._();
 
-  /// `dev`, `uat` or `prod`. Empty when no env file was passed.
+  /// `dev`, `uat`, `prod` or `fake`. Empty when no env file was passed.
   static const String env = String.fromEnvironment('API_ENV');
+
+  /// This run has no server: sign-in and the features still on fake data
+  /// answer from the app itself (`--dart-define-from-file=env/fake.json`,
+  /// docs/guides/building.md "Run with no backend"). Always false outside
+  /// debug builds, so a release can never be fake.
+  static const bool isFake = kDebugMode && env == 'fake';
 
   /// Scheme + host, no trailing slash, e.g. `https://api.example.com`.
   static const String host = String.fromEnvironment('API_HOST');
@@ -30,16 +40,29 @@ abstract class ApiDocument {
   /// Stops the app at launch, in every build mode, when the build named no
   /// server, a server that is still a placeholder, or a host that ends with
   /// `/`. Called first in `main`.
-  static void assertConfigured() => check(env: env, host: host);
+  static void assertConfigured() =>
+      check(env: env, host: host, debug: kDebugMode);
 
   /// The rules behind [assertConfigured], taking the values as arguments so a
   /// test can try each case (the real ones are fixed at compile time).
   @visibleForTesting
-  static void check({required String env, required String host}) {
+  static void check({
+    required String env,
+    required String host,
+    bool debug = false,
+  }) {
+    if (env == 'fake') {
+      if (debug) return;
+      throw StateError(
+        'env/fake.json (no server, fake data) runs only in debug builds: '
+        'flutter run, never --profile or --release.',
+      );
+    }
     if (!_envs.contains(env)) {
       throw StateError(
         'No server chosen. Run or build with '
-        '--dart-define-from-file=env/<dev|uat|prod>.json '
+        '--dart-define-from-file=env/<dev|uat|prod>.json, or env/fake.json '
+        'to run with no server '
         '(API_ENV was "$env").',
       );
     }

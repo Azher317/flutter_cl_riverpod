@@ -2,10 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
-import 'package:app/core/l10n/kurdish/kurdish_cupertino_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_material_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_widget_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/theme/app_fonts.dart';
 import 'package:app/core/theme/app_theme.dart';
@@ -69,7 +68,8 @@ Future<void> loadScreenFonts() async {
 /// Pumps [child] as the whole app shows it (the app theme in [themeMode],
 /// [locale] with its fonts and direction, iPhone 16 size and insets), lets it
 /// load for [wait], then writes build/screens/[screen]-[state].png and returns
-/// that file. [locale] defaults to the app's first supported language.
+/// that file. [locale] defaults to the language the app opens in
+/// (AppConfig.defaultLanguage).
 ///
 /// [wait] is pumped as fixed steps, never `pumpAndSettle`: a loading skeleton
 /// animates forever. For the loading state pass a short [wait] and a
@@ -86,18 +86,13 @@ Future<File> renderScreen(
   Locale? locale,
   ThemeMode themeMode = ThemeMode.light,
 }) {
-  final shown = locale ?? AppLocalizations.supportedLocales.first;
+  final shown = locale ?? appDefaultLocale;
   final fonts = AppFontScheme.of(shown);
   final app = MaterialApp(
     debugShowCheckedModeBanner: false,
     scaffoldMessengerKey: AppMessenger.key,
     locale: shown,
-    localizationsDelegates: const [
-      ...AppLocalizations.localizationsDelegates,
-      KurdishMaterialLocalizations.delegate, // new_app:kurdish
-      KurdishWidgetLocalizations.delegate, // new_app:kurdish
-      KurdishCupertinoLocalizations.delegate, // new_app:kurdish
-    ],
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: AppTheme.light(fonts: fonts),
     darkTheme: AppTheme.dark(fonts: fonts),

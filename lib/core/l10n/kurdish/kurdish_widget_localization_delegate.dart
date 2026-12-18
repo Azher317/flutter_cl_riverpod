@@ -12,7 +12,7 @@ class _KurdishMaterialLocalizationsDelegate
   bool isSupported(Locale locale) => locale.languageCode == 'ku';
 
   @override
-  Future<WidgetsLocalizations> load(Locale locale) async {
+  Future<WidgetsLocalizations> load(Locale locale) {
     return SynchronousFuture<WidgetsLocalizations>(
       KurdishWidgetLocalizations(),
     );

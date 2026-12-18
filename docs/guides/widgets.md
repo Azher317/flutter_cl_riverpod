@@ -8,7 +8,7 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 
 | Widget | What it is | Notes |
 |---|---|---|
-| [`CustomText`](../../lib/core/widgets/text.dart) | `Text` wrapper deriving a style from `bodyMedium` (`fontSize ?? 14`, `w500`, ellipsis, `maxLines ?? 100`). | `CustomText.textStyle(context, ...)` gives a ready style for `TextField`/`hintStyle`. |
+| [`CustomText`](../../lib/core/widgets/text.dart) | `Text` wrapper deriving a style from `bodyMedium` (`fontSize ?? 14`, `w500`, ellipsis, `maxLines ?? 100`). | `CustomText.textStyle(context, ...)` gives a ready style for `TextField`/`hintStyle`. Never a button's or chip's label: it sets the body colour (dark on a filled button). Labels are plain `Text` (`check_arch.sh` checks). |
 | [`customAppBar(...)`](../../lib/core/widgets/custom_app_bar.dart) | Function returning an `AppBar` with a themed back button; falls back to `go(RouteNames.home)` when it can't pop. | For the standard back affordance; plain `AppBar` is fine otherwise (`appBarTheme` styles it). Required `leading:` — `LeadingButton.flatIcon` or `.elevatedIcon`. |
 | [`FormBody`](../../lib/core/widgets/form_body.dart) | Scaffold `body:` for a scrollable form — `Form` + tap-to-dismiss-keyboard + scrollable fields + pinned action row. | Required `formKey`, `children`. Optional `actions` (each `Expanded` in a bottom row), `padding` (16), `spacing` (`Insets.medium`), `safeArea` (true), `crossAxisAlign` (stretch), `autovalidateMode`. |
 | [`ColumnPadded`](../../lib/core/widgets/column_padded.dart) | `Column` with `spacing` defaulting to `Insets.medium`. | For consistently gapped stacks. A plain `Column(spacing: ...)` is equivalent when you pass an explicit gap anyway. |
@@ -116,7 +116,7 @@ showAppDialog<void>(
 | [`AppSkeleton`](../../lib/core/widgets/state_ui/app_skeleton.dart) | The loading look: the real widgets drawn as shimmering bones while `enabled`. | Feed the real widgets placeholder data; see "Loading states" in presentation.md. |
 | [`StateMessage`](../../lib/core/widgets/state_ui/state_message.dart) | Base layout: centred icon + title (+ optional message + action). | Use directly for a state the two presets don't cover. |
 | [`EmptyState`](../../lib/core/widgets/state_ui/empty_state.dart) | Preset: `Icons.inbox_outlined` + title. | The empty-list state. Required `title` — e.g. `context.l10n.noItemsFoundError`. |
-| [`DefaultErrorWidget`](../../lib/core/widgets/state_ui/default_error_widget.dart) | Preset: error icon in `colorScheme.error` + localized generic message + optional retry. | The whole-screen error state. Takes `(error, stackTrace)` positionally so it drops straight into `AsyncValue.when`; shows the localized generic message rather than `error.toString()`. |
+| [`DefaultErrorWidget`](../../lib/core/widgets/state_ui/default_error_widget.dart) | Preset: error icon in `colorScheme.error` + localized generic message + optional retry. | The whole-screen error state. Takes `(error, stackTrace)` positionally so it drops straight into `AsyncValue.when`; shows the localized generic message rather than `error.toString()`. A screen with its own wording passes `title:` and `retryLabel:`. |
 
 ## Snippets (the non-obvious ones)
 
@@ -181,6 +181,14 @@ class ItemsScreen extends HookConsumerWidget {
       builderDelegate: controller.defaultListDelegate(
         context: context,
         itemBuilder: (context, item, index) => ItemTile(item),
+        // Optional, each falls back to the shared one: the screen's skeleton,
+        // its own error text, its own empty state.
+        firstPageProgressIndicatorBuilder: (_) => const ItemsSkeleton(),
+        firstPageErrorIndicatorBuilder: (_) => DefaultErrorWidget(
+          Exception(), StackTrace.empty,
+          title: context.l10n.itemsLoadFailed, onRetry: controller.refresh),
+        noItemsFoundIndicatorBuilder: (_) =>
+            EmptyState(title: context.l10n.noItemsYet),
       ),
     );
   }

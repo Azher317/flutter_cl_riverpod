@@ -1,7 +1,6 @@
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
-import 'package:app/core/l10n/kurdish/kurdish_cupertino_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_material_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_widget_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pumps [child] inside the app's theme and localizations ([locale], by
-/// default the app's first supported language). [size] sets the window (logical
+/// default the language the app opens in: AppConfig.defaultLanguage). [size] sets the window (logical
 /// pixels) for layout tests; without it `MediaQuery.sizeOf` is zero, which
 /// lays out as a phone. [textScale] is the system font scale (1.0 or 1.3 in
 /// the widget tests). [messenger] attaches [AppMessenger.key], so snackbars
@@ -36,13 +35,8 @@ Future<void> pumpApp(
     ),
     child: MaterialApp(
       scaffoldMessengerKey: messenger ? AppMessenger.key : null,
-      locale: locale ?? AppLocalizations.supportedLocales.first,
-      localizationsDelegates: const [
-        ...AppLocalizations.localizationsDelegates,
-        KurdishMaterialLocalizations.delegate, // new_app:kurdish
-        KurdishWidgetLocalizations.delegate, // new_app:kurdish
-        KurdishCupertinoLocalizations.delegate, // new_app:kurdish
-      ],
+      locale: locale ?? appDefaultLocale,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

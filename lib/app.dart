@@ -1,9 +1,8 @@
 import 'dart:async';
 
+import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
-import 'package:app/core/l10n/kurdish/kurdish_cupertino_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_material_localization_delegate.dart'; // new_app:kurdish
-import 'package:app/core/l10n/kurdish/kurdish_widget_localization_delegate.dart'; // new_app:kurdish
+import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/push/push_host.dart';
 import 'package:app/core/settings/app_settings_provider.dart';
@@ -42,15 +41,12 @@ class App extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           routerConfig: router,
           scaffoldMessengerKey: AppMessenger.key,
-          // Locale
+          // Locale: the one chosen in settings, else the phone's language
+          // when the app ships it, else AppConfig.defaultLanguage.
           locale: localeCode,
+          localeListResolutionCallback: resolveAppLocale,
           onGenerateTitle: (context) => context.l10n.appName,
-          localizationsDelegates: const [
-            ...AppLocalizations.localizationsDelegates,
-            KurdishMaterialLocalizations.delegate, // new_app:kurdish
-            KurdishWidgetLocalizations.delegate, // new_app:kurdish
-            KurdishCupertinoLocalizations.delegate, // new_app:kurdish
-          ],
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // Theme
           themeMode: themeMode,

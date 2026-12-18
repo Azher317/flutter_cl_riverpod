@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, the haptics, sheet
+# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, button labels, the haptics, sheet
 # and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
 # (.claude/rules/presentation.md), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
 # colours and text styles only, go_router instead of Navigator.push, and no
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
-# l10n.md). Comment lines never count. Runs on every commit (pre-commit hook)
+# l10n.md), and Kurdish strings that are really English. Comment lines never count. Runs on every commit (pre-commit hook)
 # and in CI.
 set -uo pipefail
 
@@ -168,6 +168,57 @@ report "StaggeredEnter without a key (give each entering item its id as its key,
             next if $pre =~ m{//[^\n]*\z};
             print "$ARGV:$line: StaggeredEnter(...) has no key\n";
           }' || true)"
+
+# A button's or chip's label is plain Text: it takes the button's own colour
+# and label style. CustomText sets the body colour itself (dark text on a
+# filled button). Only the call's own child/label counts, not nested widgets.
+report "CustomText as a button or chip label (use Text: it takes the button's own colour)" \
+  "$(find lib -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' ! -path 'lib/core/l10n/generated/*' | sort \
+      | xargs -r perl -0777 -ne '
+          while (/\b(?:[A-Z]\w*)?(?:Button|Chip|ButtonSegment)(?:<[^<>()]*>)?(?:\.\w+)?(\((?:[^()]++|(?1))*\))/g) {
+            my ($args, $at, $end) = ($1, $-[0], $+[0]);
+            my $top = substr($args, 1, -1);
+            1 while $top =~ s/\([^()]*\)//g;
+            if ($top =~ /\b(?:child|label)\s*:\s*(?:const\s+)?CustomText\b/) {
+              my $pre = substr($_, 0, $at);
+              unless ($pre =~ m{//[^\n]*\z}) {
+                my $line = 1 + ($pre =~ tr/\n//);
+                print "$ARGV:$line: label is CustomText\n";
+              }
+            }
+            # Look inside too: a SegmentedButton holds ButtonSegments.
+            pos($_) = $at + 1;
+          }' || true)"
+
+# Every MaterialApp, in the app and in tests, takes the one delegate list: a
+# copy without the Kurdish delegates breaks Material widgets in an app that
+# opens in Kurdish.
+report "localizationsDelegates other than appLocalizationsDelegates (lib/core/l10n/l10n.dart)" \
+  "$(grep -rnE 'localizationsDelegates:' lib test --include='*.dart' \
+      | grep -vE '\.(g|freezed)\.dart:|lib/core/l10n/generated/' \
+      | grep -v 'localizationsDelegates: appLocalizationsDelegates' | no_comments)"
+
+# Kurdish that is really English: a value in app_ku.arb identical to its
+# English one (bin/new_app.sh used to copy the English file). Values with no
+# letters ("{n}", "%", numbers) don't count; real exceptions (brand names) are
+# listed with a reason in lib/l10n/ku_same_as_en.txt.
+if [[ -f lib/l10n/arb/app_ku.arb && -f lib/l10n/arb/app_en.arb ]]; then
+  report "Kurdish string identical to English in lib/l10n/arb/app_ku.arb (translate it, add-string skill; a real exception such as a brand name goes in lib/l10n/ku_same_as_en.txt with its reason)" \
+    "$(perl -CSD -MJSON::PP -e '
+        sub load { local $/; open my $f, "<:raw", $_[0] or die; JSON::PP->new->utf8->decode(<$f>) }
+        my ($en, $ku) = (load("lib/l10n/arb/app_en.arb"), load("lib/l10n/arb/app_ku.arb"));
+        my %ok;
+        if (open my $f, "<:encoding(UTF-8)", "lib/l10n/ku_same_as_en.txt") {
+          while (<$f>) { s/#.*//; s/^\s+|\s+$//g; $ok{$_} = 1 if length }
+        }
+        for my $k (sort keys %$ku) {
+          next if $k =~ /^@/ or $ok{$k} or !defined $en->{$k} or ref $ku->{$k};
+          next unless $ku->{$k} eq $en->{$k};
+          (my $words = $ku->{$k}) =~ s/\{[^{}]*\}//g;
+          next unless $words =~ /\p{L}/;
+          print "$k: \"$ku->{$k}\"\n";
+        }' 2>&1)"
+fi
 
 if [[ "$fail" -eq 0 ]]; then
   echo "OK: all architecture checks hold"

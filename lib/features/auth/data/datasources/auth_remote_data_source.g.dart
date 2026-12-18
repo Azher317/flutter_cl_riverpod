@@ -8,9 +8,14 @@ part of 'auth_remote_data_source.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The server's sign-in, or the test account when the run has no server
+/// (env/fake.json, debug only).
 
 @ProviderFor(authRemoteDataSource)
 const authRemoteDataSourceProvider = AuthRemoteDataSourceProvider._();
+
+/// The server's sign-in, or the test account when the run has no server
+/// (env/fake.json, debug only).
 
 final class AuthRemoteDataSourceProvider
     extends
@@ -20,6 +25,8 @@ final class AuthRemoteDataSourceProvider
           AuthRemoteDataSource
         >
     with $Provider<AuthRemoteDataSource> {
+  /// The server's sign-in, or the test account when the run has no server
+  /// (env/fake.json, debug only).
   const AuthRemoteDataSourceProvider._()
     : super(
         from: null,
@@ -55,4 +62,4 @@ final class AuthRemoteDataSourceProvider
 }
 
 String _$authRemoteDataSourceHash() =>
-    r'4ea9be7e4ee27676a43be6055123b8ef3d48bc6e';
+    r'73462df2330967ffd51cfbebe0dce237d768c0a1';
