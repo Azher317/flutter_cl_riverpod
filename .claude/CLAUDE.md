@@ -12,24 +12,56 @@ session itself is core (`core/session/`).
 
 ## Working rules
 
+- Start every session with [docs/PHASES.md](../docs/PHASES.md), then
+  [docs/FEATURES.md](../docs/FEATURES.md) (what is built).
+- Phases: the `plan-phase` skill, then `/build-phase N`, each in a fresh
+  session ([building.md](../docs/guides/building.md)).
+- Don't start other agents unless the owner asks.
+- Branches: <each app fills this in>
 - Commit locally; push only when asked.
+- A look-only difference from the design, even in a shared widget, is fixed
+  to match the design without asking. Ask only when it changes behaviour or
+  meaning.
+- When the plan and the design disagree on a look-only point, keep the
+  design's layout and meet the plan another way (for example a 48 px tap area
+  that doesn't change the drawn size). Ask only if both can't hold.
 - No screenshots unless asked. Check UI with a widget test first; on a
-  simulator take one small screenshot of the end state, no sleep loops, and run
-  long device checks in a helper agent.
+  simulator take one small screenshot of the end state, no sleep loops, and do
+  long device checks in this session.
 - One thread per task. `docs/PHASES.md` is the handover: a status table under 2 KB.
 - Plan first only for work over ~3 files or any behaviour change. A plan lists
   the widgets it reuses, improves and adds (with why no existing one fits).
 - Before building a screen that needs the server, ask whether its backend is
   ready ([data-layer.md](rules/data-layer.md), "Fake data").
-- Reports go in chat, not new files. Edit code with the Edit tool; scripts only
-  for mechanical multi-file renames.
+- Reports go in chat, not new files, unless the owner asks for a file (plans in
+  `docs/plans/` are the one exception). Edit code with the Edit tool; scripts
+  only for mechanical multi-file renames.
 - One agent writes in a checkout at a time. Spike branches are never merged;
   only what was learned moves over.
 - Don't edit `docs/api/` (the backend contract) or `design/` unless asked.
-- The workflows in `.claude/workflows/` (`app-check`, `feature-plan`,
-  `feature-build`) run only when the owner asks for one by name
-  ([workflows.md](../docs/guides/workflows.md)). Their plans live in
-  `docs/plans/`; that is the one exception to "reports go in chat".
+  Adding mock drafts in `docs/api/drafts/` is part of building a feature.
+
+## Self-check
+
+1. Is this a fresh session? If this conversation already holds an earlier
+   build run, stop and ask for /clear.
+2. Will this run build more than ~10 new screens or ~3 features? Propose
+   groups, one fresh session each.
+3. Did `bin/cleanup.sh` run first? Codegen only through `bin/codegen.sh`; no
+   `timeout` on macOS.
+4. Am I reading whole files? Read with `grep -n` and `sed -n` ranges; never
+   re-read a file.
+5. Will a command run over 4 min? Background it; never sit in a wait.
+6. Am I about to start another agent? Only if the owner asked.
+7. Am I about to repeat a check that passed with nothing changed since? Don't.
+8. Is a look-only difference from the design still in my report? Then I'm not
+   done: fix it and render again.
+9. Did I change a shared widget? Run the tests of every folder that uses it
+   before the gates.
+10. Gates once, after committing generated files. A second run only after a
+    failure.
+11. At the end, paste `bin/session_usage.sh` output. If counted is over 0.8M or
+    peak context over 400K, say why.
 
 ## Layer rules
 
@@ -69,6 +101,11 @@ and in CI.
 
 ## Builds
 
+- Codegen: `bin/codegen.sh` only.
+- macOS has no `timeout`: for a long command use run_in_background, or
+  `bin/lib/proc.sh` run_limited.
+- UI checks: <each app fills in its phone simulator, default language and env
+  file>.
 - Every run names its server: `flutter run --dart-define-from-file=env/uat.json`
   (the VS Code launch configs do it). No server named: the app stops at launch.
 - Debugging an endpoint that returns wrong data: add

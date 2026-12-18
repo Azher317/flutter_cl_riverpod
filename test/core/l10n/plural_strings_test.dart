@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  // new_app:arabic-start
   test('Arabic length messages use the right plural form', () async {
     final ar = await AppLocalizations.delegate.load(const Locale('ar'));
     expect(ar.validatorMinLength(1), 'رجاءً أدخل حرفاً واحداً على الأقل');
@@ -11,7 +12,9 @@ void main() {
     expect(ar.validatorMinLength(11), 'رجاءً أدخل 11 حرفاً على الأقل');
     expect(ar.validatorMaxLength(100), 'رجاءً أدخل 100 حرف على الأكثر');
   });
+  // new_app:arabic-end
 
+  // new_app:english-start
   test('English length messages use the right plural form', () async {
     final en = await AppLocalizations.delegate.load(const Locale('en'));
     expect(
@@ -23,4 +26,5 @@ void main() {
       'The field must be at most 6 characters long',
     );
   });
+  // new_app:english-end
 }

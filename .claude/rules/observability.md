@@ -10,10 +10,8 @@ paths:
 
 # Logging / observability
 
-- **Log only through `AppLogger`** (`info`, `warning`, `error`, `handle`,
-  `fatal`). Only `lib/core/observability/` imports `package:logger`;
-  `bin/check_arch.sh` fails anywhere else. `AppLogger.network` and
-  `AppLogger.route` are for `NetworkLogger` and `RouteLogObserver` only.
+- **Log only through `AppLogger`** (`info`, `warning`, `error`, `handle`, `fatal`), never `package:logger` outside `lib/core/observability/` (enforced by bin/check_arch.sh).
+- `AppLogger.network` and `AppLogger.route` are for `NetworkLogger` and `RouteLogObserver` only.
 - **Console only.** There is no log screen and no log history. Debug and UAT
   builds ([`showDebugTools`](../../lib/core/config/debug_tools.dart)) print one
   short line per entry through `debugPrint`, so it shows in the `flutter run`

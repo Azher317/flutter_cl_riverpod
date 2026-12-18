@@ -14,13 +14,21 @@ const tabletSizes = <String, Size>{
 };
 
 /// Runs [body] once per size as its own test, so a failure names the size.
-/// Pass [tablets] for apps that support tablets.
+/// Pass [tablets] for apps that support tablets. [wide] false leaves out the
+/// sideways tablet (840 and up), for a test of the one-pane look that a wide
+/// window replaces with panes (its own tests cover that size).
 void testAtScreenSizes(
   String description,
   Future<void> Function(WidgetTester tester, Size size) body, {
   bool tablets = false,
+  bool wide = true,
 }) {
-  final sizes = {...phoneSizes, if (tablets) ...tabletSizes};
+  final sizes = {
+    ...phoneSizes,
+    if (tablets)
+      for (final e in tabletSizes.entries)
+        if (wide || e.value.width < 840) e.key: e.value,
+  };
   for (final entry in sizes.entries) {
     testWidgets(
       '$description (${entry.key})',

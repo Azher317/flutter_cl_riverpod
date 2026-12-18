@@ -2,9 +2,8 @@
 name: debug-investigator
 description: >
   Investigates Flutter/Dart errors by running analysis and reading build/log output, then
-  returns only the relevant lines and a likely root cause. Use when debugging a crash, build
-  failure, analyzer error, runtime exception, or when asked to find the cause of an error —
-  so the wall of raw output stays out of the main conversation.
+  returns only the relevant lines and a likely root cause. Use only when the user asks for
+  it by name.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

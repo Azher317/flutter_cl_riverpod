@@ -14,8 +14,8 @@ bin/gates.sh
 It runs, in CI's order: `pub get`, `bin/check_arch.sh`, codegen (with a time
 limit; a stuck build cache is cleared and retried once), `flutter analyze`,
 `dart run custom_lint`, `flutter test`. It prints one line per step and the
-output of failed steps only. On a clean tree whose commit already passed it
-skips; pass `--force` to run anyway.
+output of failed steps only. On a clean tree whose code (the commit's tree)
+already passed, on any branch, it skips; pass `--force` to run anyway.
 
 - **All passed:** say so in one line with the test count.
 - **A step failed:** fix the cause, then run it again. Never edit a generated

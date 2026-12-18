@@ -1,84 +1,90 @@
 #!/usr/bin/env bash
 # Every check CI runs, in the same order, showing only what failed.
 #
-#   bin/gates.sh          # skips when this exact commit already passed
+#   bin/gates.sh          # skips when this exact code already passed
 #   bin/gates.sh --force  # run anyway
 #
-# A commit that passed is remembered in .dart_tool/gates_passed. The skip only
+# A pass is remembered by the code's content (git rev-parse HEAD^{tree}), not
+# the commit id, in $(git rev-parse --git-common-dir)/gates_passed. So a merge
+# or another branch whose content already passed skips too. The skip only
 # applies to a clean working tree (no uncommitted changes), so it never hides
-# a change that wasn't checked.
+# a change that wasn't checked. If pub get or codegen changes files, it fails
+# with "commit generated files first" so the stamp always names committed code.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-stamp=.dart_tool/gates_passed
-head="$(git rev-parse HEAD 2>/dev/null || echo none)"
+common="$(git rev-parse --git-common-dir 2>/dev/null || echo .git)"
+stamp="$(cd "$common" 2>/dev/null && pwd)/gates_passed"
+tree="$(git rev-parse 'HEAD^{tree}' 2>/dev/null || echo none)"
 clean=0
 [[ -z "$(git status --porcelain 2>/dev/null)" ]] && clean=1
 
-if [[ "${1:-}" != "--force" && $clean -eq 1 && -f "$stamp" && "$(cat "$stamp")" == "$head" ]]; then
-  echo "Skipped: commit ${head:0:7} already passed every check (--force to rerun)."
+if [[ "${1:-}" != "--force" && $clean -eq 1 && -f "$stamp" ]] && grep -qx "$tree" "$stamp"; then
+  echo "Skipped: this code (tree ${tree:0:7}) already passed every check (--force to rerun)."
   exit 0
 fi
 
+before="$(git status --porcelain 2>/dev/null | shasum)"
 log="$(mktemp -t gates)"
 trap 'rm -f "$log"' EXIT
 failed=0
+start_all=$SECONDS
 
-# Runs "$@" with a time limit, keeping its output in $log.
-run_limited() {
-  local limit=$1; shift
-  "$@" >"$log" 2>&1 &
-  local pid=$! waited=0
-  while kill -0 "$pid" 2>/dev/null; do
-    if (( waited >= limit )); then
-      kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
-      echo "timed out after ${limit}s" >>"$log"
-      return 124
-    fi
-    sleep 1; waited=$((waited + 1))
-  done
-  wait "$pid"
-}
+# run_limited <secs> <cmd...> and kill_tree: stop the whole process tree on a
+# time out (macOS has no `timeout`).
+source bin/lib/proc.sh
 
 step() {
   local name=$1 limit=$2; shift 2
   printf '%-16s' "$name"
-  if run_limited "$limit" "$@"; then
-    echo "ok"
+  local t0=$SECONDS
+  if run_limited "$limit" "$@" >"$log" 2>&1; then
+    echo "ok ($((SECONDS - t0))s)"
   else
-    echo "FAILED"
+    echo "FAILED ($((SECONDS - t0))s)"
     grep -vE '^\s*$' "$log" | tail -40 | sed 's/^/    /'
     failed=1
   fi
 }
 
-codegen() {
-  if run_limited 300 dart run build_runner build --delete-conflicting-outputs; then
-    return 0
-  fi
-  # A stuck or corrupt build cache is the usual cause: clear it once, retry.
-  rm -rf .dart_tool/build
-  run_limited 300 dart run build_runner build --delete-conflicting-outputs
-}
+# bin/codegen.sh owns the limits (90 s, then 300 s after clearing the cache).
+codegen() { bin/codegen.sh >"$log" 2>&1; }
 
+# Leftover build_runner or test processes of this repo make codegen and tests
+# hang: stop them first.
+printf '%-16s%s\n' "cleanup" "$(bin/cleanup.sh | paste -sd ';' -)"
 step "pub get"      300 flutter pub get
 step "check_arch"    60 bin/check_arch.sh
 printf '%-16s' "codegen"
-if codegen; then echo "ok"; else echo "FAILED"; tail -40 "$log" | sed 's/^/    /'; failed=1; fi
+t0=$SECONDS
+if codegen; then echo "ok ($((SECONDS - t0))s)"; else echo "FAILED ($((SECONDS - t0))s)"; tail -40 "$log" | sed 's/^/    /'; failed=1; fi
+# Codegen (or pub get's translations) changed tracked files: the stamp would
+# name a commit that doesn't hold them. Stop; the caller commits, then re-runs.
+if [[ "$(git status --porcelain 2>/dev/null | shasum)" != "$before" ]]; then
+  echo "FAILED: commit generated files first (pub get / codegen changed files):"
+  git status --porcelain | sed 's/^/    /'
+  echo "Commit them, then run bin/gates.sh again."
+  exit 1
+fi
 step "analyze"      300 flutter analyze
 step "custom_lint"  300 dart run custom_lint
 
 printf '%-16s' "tests"
-if run_limited 900 flutter test --reporter=expanded; then
-  echo "ok ($(grep -oE '\+[0-9]+' "$log" | tail -1 | tr -d '+') passed)"
+t0=$SECONDS
+if run_limited 900 flutter test --timeout 60s --reporter=expanded >"$log" 2>&1; then
+  echo "ok ($(grep -oE '\+[0-9]+' "$log" | tail -1 | tr -d '+') passed, $((SECONDS - t0))s)"
 else
-  echo "FAILED"
+  echo "FAILED ($((SECONDS - t0))s)"
   grep -vE '^\s*$' "$log" | tail -60 | sed 's/^/    /'
   failed=1
 fi
 
+printf '%-16s%ss\n' "total" "$((SECONDS - start_all))"
 if [[ $failed -eq 0 ]]; then
-  [[ $clean -eq 1 ]] && echo "$head" >"$stamp"
+  # Keep the last 50 passes, so switching between branches keeps each one.
+  if [[ $clean -eq 1 ]]; then
+    { [[ -f "$stamp" ]] && grep -vx "$tree" "$stamp"; echo "$tree"; } | tail -50 >"$stamp.tmp" && mv "$stamp.tmp" "$stamp"
+  fi
   echo "All checks passed."
 else
   echo "Some checks failed."
