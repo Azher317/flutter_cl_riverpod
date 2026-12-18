@@ -20,14 +20,15 @@ Future<void> main() async {
   // Every run names its server (env/*.json); stop here if this one didn't.
   ApiDocument.assertConfigured();
 
-  // Flutter Driver's text-entry emulation hijacks the real text input
-  // channel, silently breaking normal keyboard input — only enable it when
-  // a driver/integration test run explicitly asks for it.
+  // The driver extension lets the simulator check (build-phase, Dart MCP
+  // flutter_driver_command) tap, scroll and read the app. Only when a run asks
+  // for it. Text-entry emulation stays off, so the real on-screen keyboard
+  // still opens and the check sees fields and buttons above it.
   const enableDriverExtension = bool.fromEnvironment(
     'ENABLE_FLUTTER_DRIVER_EXTENSION',
   );
   if (enableDriverExtension) {
-    enableFlutterDriverExtension();
+    enableFlutterDriverExtension(enableTextEntryEmulation: false);
   }
   await runZonedGuarded(
     () async {
