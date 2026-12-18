@@ -48,3 +48,47 @@ Debug builds only: in a profile or release build the app stops at launch on
 this file, and `bin/build_release.sh` refuses it. The sign-in it uses
 (`lib/features/auth/data/datasources/fake/`) stays in the app; it is not
 a feature's fake data and does not block a release.
+
+## Drive the simulator
+
+The simulator check (build-phase step 3) drives the running app with the
+`marionette` CLI ([Marionette](https://pub.dev/packages/marionette_cli) by
+LeanCode, 1.0): it reads the screen as a short text list instead of a
+picture, so a check costs a few hundred tokens per screen instead of a picture's
+~1,500 (an estimate). Install it once: `dart pub global activate marionette_cli`.
+`marionette help-ai` prints every command.
+
+The app takes it only in a debug run that asks for it
+(`--dart-define=ENABLE_MARIONETTE=true`, `lib/core/config/debug_tools.dart`);
+a release build contains none of it. Which of the base's widgets it lists by
+name: `lib/core/config/marionette_setup.dart`.
+
+```bash
+defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false  # before booting: real keyboard
+bin/flutter_quiet.sh run -d <sim> --dart-define-from-file=env/fake.json \
+  --dart-define=ENABLE_MARIONETTE=true --dart-define=INITIAL_ROUTE=/some/path   # in the background
+# wait for its line "A Dart VM Service ... is available at: http://127.0.0.1:<port>/<token>=/"
+marionette register app <that uri>
+marionette -i app get-interactive-elements          # the screen as text: labels, field values, switch states, bounds
+marionette -i app tap --text "Settings"             # exact visible text; a field's hint is not a tap target
+marionette -i app tap --type PhoneFormField         # by widget type (fields, AppListTile, RoundedButton)
+marionette -i app enter-text --focused --input "0770 123 4567"   # after tapping the field: the real keyboard is open
+marionette -i app scroll-to --text "Last row"
+marionette -i app press-back-button
+marionette -i app get-logs                          # the app's log lines: ROUTE (which screen), HTTP, ❌ errors, Flutter's error reports
+marionette -i app set-device-config --platform-brightness dark --text-scale 1.3   # --reset to undo
+marionette unregister app                           # when done; then stop the run
+```
+
+- Read the list again after every tap: the keyboard opening moves things, so
+  a tap by position from an old list lands on the wrong widget.
+- The screen title is listed as a plain `Text` line; the last `ROUTE Open`
+  line in `get-logs` says which screen is open for certain.
+- To close the keyboard, tap a plain spot outside the field (screens built on
+  `FormBody` close it that way).
+- `set-device-config --platform-brightness` follows the app only while its
+  theme setting is "system", as on a fresh install. The language comes from
+  the app's own setting, not from here.
+- One screenshot, of the end state only: `xcrun simctl io <sim> screenshot
+  <file>.png`, then `sips -Z 600`. `xcrun simctl` (`adb` on Android) is only
+  for booting, installing and opening a URL (`bin/deep_link.sh`).

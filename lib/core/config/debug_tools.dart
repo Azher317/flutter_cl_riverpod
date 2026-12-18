@@ -19,6 +19,18 @@ const bool logAllBodies = bool.fromEnvironment('LOG_BODIES');
 String? resolveStartRoute({required bool debug, required String raw}) =>
     debug && raw.startsWith('/') ? raw : null;
 
+/// Whether the app starts with Marionette, which lets the simulator check
+/// (the `marionette` CLI) list the screen as text, tap, type and read logs:
+/// `--dart-define=ENABLE_MARIONETTE=true`. Debug builds only.
+bool resolveMarionette({required bool debug, required bool requested}) =>
+    debug && requested;
+
+/// A compile-time constant, so a release build drops Marionette entirely
+/// (checked by building one and searching its binary, see the PR that added
+/// it). Keep it `const`, and keep its logic the same as [resolveMarionette].
+const bool marionetteEnabled =
+    kDebugMode && bool.fromEnvironment('ENABLE_MARIONETTE');
+
 final String? debugStartRoute = resolveStartRoute(
   debug: kDebugMode,
   raw: const String.fromEnvironment('INITIAL_ROUTE'),

@@ -1,4 +1,5 @@
 import 'package:app/core/config/debug_tools.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,6 +15,27 @@ void main() {
     });
     test('a value without a leading / gives null', () {
       expect(resolveStartRoute(debug: true, raw: 'settings'), isNull);
+    });
+  });
+
+  group('resolveMarionette (ENABLE_MARIONETTE)', () {
+    test('debug build that asks for it gets it', () {
+      expect(resolveMarionette(debug: true, requested: true), isTrue);
+    });
+    test('release build never gets it, even when asked', () {
+      expect(resolveMarionette(debug: false, requested: true), isFalse);
+    });
+    test('debug build that does not ask does not get it', () {
+      expect(resolveMarionette(debug: true, requested: false), isFalse);
+    });
+    test('the constant main.dart uses agrees with it', () {
+      expect(
+        marionetteEnabled,
+        resolveMarionette(
+          debug: kDebugMode,
+          requested: const bool.fromEnvironment('ENABLE_MARIONETTE'),
+        ),
+      );
     });
   });
 }

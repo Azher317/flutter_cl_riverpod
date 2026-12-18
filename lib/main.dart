@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:app/app.dart';
+import 'package:app/core/config/debug_tools.dart';
+import 'package:app/core/config/marionette_setup.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/storage/fresh_install_guard.dart';
@@ -8,9 +10,9 @@ import 'package:app/core/storage/secure_storage_provider.dart';
 import 'package:app/core/storage/shared_preferences_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_driver/driver_extension.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -20,19 +22,19 @@ Future<void> main() async {
   // Every run names its server (env/*.json); stop here if this one didn't.
   ApiDocument.assertConfigured();
 
-  // The driver extension lets the simulator check (build-phase, Dart MCP
-  // flutter_driver_command) tap, scroll and read the app. Only when a run asks
-  // for it. Text-entry emulation stays off, so the real on-screen keyboard
-  // still opens and the check sees fields and buttons above it.
-  const enableDriverExtension = bool.fromEnvironment(
-    'ENABLE_FLUTTER_DRIVER_EXTENSION',
-  );
-  if (enableDriverExtension) {
-    enableFlutterDriverExtension(enableTextEntryEmulation: false);
-  }
+  // Marionette lets the simulator check (build-phase, the `marionette` CLI)
+  // list the screen as text, tap, type with the real keyboard open, switch
+  // dark mode and text size, and read the app's log lines. Debug builds that
+  // ask for it only (--dart-define=ENABLE_MARIONETTE=true); `marionetteEnabled`
+  // is a constant, so a release build contains none of it.
+  final marionetteLogs = marionetteEnabled ? PrintLogCollector() : null;
   await runZonedGuarded(
     () async {
-      final binding = WidgetsFlutterBinding.ensureInitialized();
+      final binding = marionetteEnabled
+          ? MarionetteBinding.ensureInitialized(
+              marionetteConfiguration(marionetteLogs!),
+            )
+          : WidgetsFlutterBinding.ensureInitialized();
       // Hold the native splash until SplashHost's first frame matches it
       // (SplashHost removes it).
       FlutterNativeSplash.preserve(widgetsBinding: binding);
@@ -74,12 +76,25 @@ Future<void> main() async {
           overrides: [
             sharedPreferencesProvider.overrideWith((ref) => sharedPreferences),
           ],
-          child: const App(),
+          // Marionette's dark-mode and text-size switches (set-device-config).
+          child: marionetteEnabled
+              ? const MarionetteDeviceConfig(child: App())
+              : const App(),
         ),
       );
     },
     (error, stack) {
       AppLogger.fatal(error, stack, 'Uncaught async error');
     },
+    // Every printed line (AppLogger, Flutter's error reports) also goes to
+    // `marionette get-logs`.
+    zoneSpecification: marionetteLogs == null
+        ? null
+        : ZoneSpecification(
+            print: (self, parent, zone, line) {
+              parent.print(zone, line);
+              marionetteLogs.addLog(line);
+            },
+          ),
   );
 }
