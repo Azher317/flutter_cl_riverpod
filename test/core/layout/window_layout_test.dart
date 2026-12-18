@@ -35,5 +35,5 @@ void main() {
       find.text('details'),
       size.width >= Layout.twoPaneMinWidth ? findsOneWidget : findsNothing,
     );
-  }, tablets: true);
+  });
 }

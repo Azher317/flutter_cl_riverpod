@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens, the haptics, sheet
+# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, the haptics, sheet
 # and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
 # (.claude/rules/presentation.md), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
@@ -108,6 +108,15 @@ report "showTimePicker in a feature (use CustomTimePickerFormField, lib/core/wid
 
 report "showDialog in a feature (use showAppDialog or showConfirmDialog, lib/core/widgets/overlay/app_dialog.dart)" \
   "$(grep -rnE '(^|[^_A-Za-z0-9])showDialog\b' $feature_dirs --include='*.dart' | no_comments)"
+
+# A screen's side margin comes from ContentBox (16 on a phone, 24 on a tablet,
+# capped past 1040), or TwoPane for list and details; a hand-typed margin
+# stretches edge to edge on a tablet.
+report "screen scrolls without ContentBox or TwoPane (wrap its scroll view: ContentBox(builder: (context, padding) => ListView(padding: padding, ...)), lib/core/widgets/layout/content_box.dart)" \
+  "$(for f in $(find lib/features -path '*/presentation/screens/*.dart' ! -name '*.g.dart' 2>/dev/null); do
+       grep -qE '\b(ListView|GridView|CustomScrollView|SingleChildScrollView|FormBody|ControlledHeightScreen)\b' "$f" \
+         && ! grep -qE '\b(ContentBox|TwoPane)\b' "$f" && echo "$f"
+     done)"
 
 # A reusable (public) widget kind defined inside a feature is hidden from the
 # next feature. It lives in lib/core/widgets (no business words) or

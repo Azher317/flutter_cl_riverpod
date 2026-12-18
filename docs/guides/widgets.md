@@ -18,6 +18,13 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 | [`AccountAvatar`](../../lib/core/widgets/account_avatar.dart) | Circular avatar: `CachedImage` when `imageUrl != null`, camera placeholder otherwise, optional edit badge. | For user avatars. `size` 56, `verifiedSize` 20, `isEditiable` false, `onTap`. |
 | [`SvgPrefixIcon`](../../lib/core/widgets/svg_prefix_icon.dart) | 24×24 SVG sized and directionally padded for use as a field `prefixIcon`. | For `CustomTextFormField(prefixIcon: ...)`. Defaults to `colorScheme.primary`. |
 
+## `layout/`
+
+| Widget | What it is | Notes |
+|---|---|---|
+| [`ContentBox`](../../lib/core/widgets/layout/content_box.dart) | The screen's side margin: 16 on a phone, 24 on a tablet, wider past 1040 so content stays readable. | Every scrolling screen: `ContentBox(builder: (context, padding) => ListView(padding: padding, ...))`; a form or reading column passes `maxWidth: Layout.singleColumnMaxWidth`. Never add the margin again inside. |
+| [`TwoPane`](../../lib/core/widgets/layout/two_pane.dart) | List and details (or form and summary) side by side from 720 wide; below that only `start` shows. | Tablet apps only. Put the phone layout in `start`. |
+
 ## `animation/`
 
 | Widget | What it is | Notes |

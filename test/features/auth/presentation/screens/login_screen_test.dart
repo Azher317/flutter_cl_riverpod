@@ -166,6 +166,6 @@ void main() {
         size: size,
       );
       expect(tester.takeException(), isNull);
-    }, tablets: true);
+    });
   }
 }

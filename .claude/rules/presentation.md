@@ -61,7 +61,7 @@ Snippets section only for a widget you use.
 
 10. **No overflow on small phones.** A new screen gets a widget test with
     `testAtScreenSizes` (`test/helpers/screen_sizes.dart`): 375×667 and 360×640,
-    plus the tablet sizes in apps that support tablets.
+    plus the tablet sizes in apps that support tablets (added by itself).
 
 11. **Widget tests use the real providers with overrides.** Wrap the widget in
     `ProviderScope(overrides: [...])`, overriding the repository or data source

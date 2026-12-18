@@ -184,11 +184,13 @@ fi
 # --- Tablets ----------------------------------------------------------------
 
 if [[ "$TABLETS" == n ]]; then
-  rm -rf lib/core/layout test/core/layout
-  rm -f lib/core/widgets/layout/content_box.dart lib/core/widgets/layout/two_pane.dart .claude/rules/tablets.md
+  # ContentBox and context.window stay: every screen's margin comes from them.
+  rm -rf test/core/layout
+  rm -f lib/core/widgets/layout/two_pane.dart .claude/rules/tablets.md
+  sed -i '' 's/^const appSupportsTablets = true;/const appSupportsTablets = false;/' test/helpers/screen_sizes.dart
   # iPhone only: on an iPad the app runs in iPhone size.
   sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/' ios/Runner.xcodeproj/project.pbxproj
-  echo "✓ Phone only: tablet layer removed, iOS set to iPhone"
+  echo "✓ Phone only: TwoPane and tablet tests removed, iOS set to iPhone"
 else
   echo "✓ Tablets: layer kept (.claude/rules/tablets.md applies)"
 fi
