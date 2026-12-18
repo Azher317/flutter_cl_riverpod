@@ -23,8 +23,10 @@ session itself is core (`core/session/`).
 - Commit locally; push only when asked.
 - Finish the whole task, including what this base's conventions require
   (strings in every language, tests, the routes list). Fix obvious bugs in code
-  you touch. For bigger changes outside the task, name them in one line instead
-  of making them.
+  you touch. A look-only fix found while working is part of the task wherever
+  it is (a shared widget, the sign-in screen, a screen of another phase): make
+  it without asking and list it in the report. Changes outside the task that
+  alter behaviour or meaning: name them in one line instead of making them.
 - A look-only difference from the design, even in a shared widget, is fixed
   to match the design without asking. Ask only when it changes behaviour or
   meaning.
