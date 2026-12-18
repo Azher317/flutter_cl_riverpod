@@ -17,7 +17,7 @@ class KurdishCupertinoLocalizationsDelegate
   bool isSupported(Locale locale) => locale.languageCode == 'ku';
 
   @override
-  Future<CupertinoLocalizations> load(Locale locale) async {
+  Future<CupertinoLocalizations> load(Locale locale) {
     final String localeName = intl.Intl.canonicalizedLocale(locale.toString());
     // The same pattern and symbol tables as the Material delegate: both
     // register the 'ku' locale, and the last one to load wins.

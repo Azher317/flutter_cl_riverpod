@@ -15,7 +15,7 @@ class _KurdishMaterialLocalizationsDelegate
   bool isSupported(Locale locale) => locale.languageCode == 'ku';
 
   @override
-  Future<MaterialLocalizations> load(Locale locale) async {
+  Future<MaterialLocalizations> load(Locale locale) {
     const String localeName = 'ku';
 
     date_symbol_data_custom.initializeDateFormattingCustom(
