@@ -2,6 +2,8 @@ import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:flutter/material.dart';
 
+/// A horizontal rounded pill, [width] wide and [height] tall: a sheet's grab
+/// handle.
 class BreakLine extends StatelessWidget {
   final double width;
   final double height;
@@ -19,8 +21,8 @@ class BreakLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        height: width,
-        width: height,
+        width: width,
+        height: height,
         decoration: BoxDecoration(
           color: color ?? context.colorScheme.outlineVariant,
           borderRadius: BorderRadius.all(
