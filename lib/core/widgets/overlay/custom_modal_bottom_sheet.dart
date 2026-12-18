@@ -57,8 +57,12 @@ Future<T?> customModalBottomSheet<T>(
         width: width ?? context.width,
         child: Column(
           children: [
+            // Inside the sheet, centred, with room above and below.
             if (showDragHandle)
-              BreakLine(width: context.width * 0.5, height: 4),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: Insets.small),
+                child: BreakLine(),
+              ),
             Expanded(child: child),
           ],
         ),

@@ -2,8 +2,8 @@ import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:flutter/material.dart';
 
-/// A horizontal rounded pill, [width] wide and [height] tall: a sheet's grab
-/// handle.
+/// A horizontal rounded pill, [width] wide and [height] tall (36 x 4 by
+/// default): a sheet's grab handle.
 class BreakLine extends StatelessWidget {
   final double width;
   final double height;
@@ -11,8 +11,8 @@ class BreakLine extends StatelessWidget {
   final double? borderRadius;
   const BreakLine({
     super.key,
-    this.width = 120,
-    this.height = 3,
+    this.width = 36,
+    this.height = 4,
     this.color,
     this.borderRadius,
   });
