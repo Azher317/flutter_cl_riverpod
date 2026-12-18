@@ -1,0 +1,8 @@
+# Tests tagged `screenshot` render screens to build/screens/*.png for a person
+# to compare with design/screens/phone/ (test/helpers/render_screen.dart).
+# Plain `flutter test` and bin/gates.sh skip them (they show as skipped). Run:
+#   flutter test --tags screenshot --run-skipped <file>
+# (`exclude_tags` would block `--tags screenshot` too, so the tag skips instead.)
+tags:
+  screenshot:
+    skip: "renders screens to PNG; run with --tags screenshot --run-skipped"

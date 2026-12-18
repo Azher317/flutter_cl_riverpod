@@ -1,11 +1,32 @@
 #!/usr/bin/env bash
-# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens, the haptics and sheet
-# rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
-# (.claude/rules/presentation.md) and logging through AppLogger
-# (.claude/rules/observability.md). Runs on every commit (pre-commit hook) and in CI.
+# Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens, the haptics, sheet
+# and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
+# (.claude/rules/presentation.md), logging through AppLogger
+# (.claude/rules/observability.md), and in lib/features and lib/shared: theme
+# colours and text styles only, go_router instead of Navigator.push, and no
+# Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
+# l10n.md). Comment lines never count. Runs on every commit (pre-commit hook)
+# and in CI.
 set -uo pipefail
 
 fail=0
+# Drops grep -n hits whose line is a comment (// or ///).
+no_comments() { grep -vE '^[^:]+:[0-9]+:\s*///?' || true; }
+
+# The hand-written .dart files of lib/features and lib/shared.
+src_files() {
+  find lib/features lib/shared -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' 2>/dev/null | sort
+}
+
+# Prints "path:line: text" for every non-comment line matching the Perl regex
+# $1 (read as UTF-8, so \x{0600} works) in the files on stdin.
+perl_scan() {
+  xargs -r env RX="$1" perl -CSD -ne '
+    BEGIN { $rx = qr/$ENV{RX}/ }
+    next if m{^\s*//};
+    print "$ARGV:$.: $_" if $_ =~ $rx;
+    close ARGV if eof' || true
+}
 
 report() {
   if [[ -n "$2" ]]; then
@@ -46,24 +67,35 @@ report "shared/ imports a feature or router/ (CLAUDE.md rule 16)" \
 
 report "raw numbers in EdgeInsets (use Insets tokens)" \
   "$(grep -rnE 'EdgeInsets[A-Za-z.]*\(([^)]*[^A-Za-z0-9_.])?[0-9]' lib/features $( [ -d lib/shared ] && echo lib/shared ) --include='*.dart' \
-      | grep -vE '\.(g|freezed)\.dart:' || true)"
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
+
+# The same for a call spread over several lines: read each whole file.
+report "raw numbers in a multi-line EdgeInsets (use Insets tokens)" \
+  "$(src_files | xargs -r perl -0ne '
+      while (/EdgeInsets[A-Za-z.]*\(([^()]*)\)/g) {
+        my ($whole, $args, $at) = ($&, $1, $-[0]);
+        next unless $args =~ /\n/;
+        (my $code = $args) =~ s{//[^\n]*}{}g;
+        next unless $code =~ /(?:^|[^A-Za-z0-9_.])[0-9]/;
+        my $line = 1 + (() = substr($_, 0, $at) =~ /\n/g);
+        (my $one = $whole) =~ s/\s+/ /g;
+        print "$ARGV:$line: $one\n";
+      }' || true)"
 
 report "dio used outside core/network/" \
-  "$(grep -rln 'package:dio/dio.dart' lib --include='*.dart' \
-      | grep -vE 'core/network/|network_error_mapper' || true)"
+  "$(grep -rn 'package:dio/dio.dart' lib --include='*.dart' \
+      | grep -vE '^[^:]*(core/network/|network_error_mapper)' | no_comments)"
 
 report "HapticFeedback used outside AppHaptics (see docs/guides/haptics.md)" \
   "$(grep -rn 'HapticFeedback\.' lib --include='*.dart' \
-      | grep -v 'lib/core/feedback/app_haptics.dart' || true)"
+      | grep -v 'lib/core/feedback/app_haptics.dart' | no_comments)"
 
 report "showModalBottomSheet used directly (use customModalBottomSheet)" \
-  "$(grep -rn 'showModalBottomSheet' lib --include='*.dart' \
-      | grep -vE '^[^:]+:[0-9]+:\s*///?' || true)"
+  "$(grep -rn 'showModalBottomSheet' lib --include='*.dart' | no_comments)"
 
 # Screens and shared business code use the shared widgets instead of building
 # their own. Each message names the widget to use.
 feature_dirs="lib/features $( [ -d lib/shared ] && echo lib/shared )"
-no_comments() { grep -vE '^[^:]+:[0-9]+:\s*///?' || true; }
 
 report "raw TextFormField/TextField in a feature (use CustomTextFormField or PhoneFormField, lib/core/widgets/form_fields)" \
   "$(grep -rnE '\b(TextFormField|TextField)\(' $feature_dirs --include='*.dart' | no_comments)"
@@ -82,7 +114,7 @@ report "showDialog in a feature (use showAppDialog or showConfirmDialog, lib/cor
 # lib/shared. Private `_Something` pieces of one screen are fine.
 report "Field/Button/Dialog/Sheet/Card widget defined in a feature (move it to lib/core/widgets or lib/shared, or improve the existing one)" \
   "$(grep -rnE '^(abstract |final |base |sealed )?class [A-Z][A-Za-z0-9_]*(Field|Button|Dialog|Sheet|Card)\b' lib/features --include='*.dart' \
-      | grep -vE '\.(g|freezed)\.dart:' || true)"
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
 
 # Logging goes through AppLogger; only lib/core/observability/ uses the
 # logger package.
@@ -90,6 +122,43 @@ report "package:logger used directly (use AppLogger, lib/core/observability/app_
   "$(grep -rnE "import 'package:logger/" lib --include='*.dart' \
       | grep -vE '^lib/core/observability/' \
       | no_comments)"
+
+# Looks come from the theme, never typed in (.claude/rules/theming.md).
+report "raw colour in a feature (use the theme's colours: Theme.of(context).colorScheme, context.appStatusColors)" \
+  "$(src_files | perl_scan '\bColors\.[a-z]|\bColor\(0x')"
+
+report "raw fontSize in a feature (use the text theme: Theme.of(context).textTheme)" \
+  "$(src_files | perl_scan 'fontSize:\s*[0-9]')"
+
+# Screens open through go_router; Navigator.pop to close a sheet is fine.
+report "Navigator.push/pushNamed in a feature (use go_router: context.push / context.go with RouteNames)" \
+  "$(src_files | perl_scan 'Navigator\.(?:push|pushNamed)\b|Navigator\.of\([^)]*\)\.push')"
+
+# UI text lives in the strings files. Only UI code is checked: mock data and
+# skeleton placeholders (*_placeholder.dart) hold Arabic sample data on purpose.
+report "Arabic text typed into UI code (use the strings file: context.l10n, add-string skill)" \
+  "$(src_files | grep -E '^lib/features/[^/]+/presentation/|^lib/shared/widgets/|^lib/shared/[^/]+/presentation/' \
+      | grep -v '_placeholder\.dart$' \
+      | perl_scan "['\"][^'\"]*[\\x{0600}-\\x{06FF}]")"
+
+# Entrances: every entering item
+# has its own id as its key, never its position: a list that gains an item
+# at the top would otherwise shift every id. Only the call's own arguments
+# count (nested widgets' keys don't).
+report "StaggeredEnter without a key (give each entering item its id as its key, or use StaggeredEnter.wrapAll on keyed items)" \
+  "$(find lib -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' \
+      ! -path 'lib/core/widgets/animation/staggered_enter.dart' | sort \
+      | xargs -r perl -0777 -ne '
+          while (/StaggeredEnter(\((?:[^()]++|(?1))*\))/g) {
+            my ($args, $at) = ($1, $-[0]);
+            my $line = 1 + (substr($_, 0, $at) =~ tr/\n//);
+            my $top = substr($args, 1, -1);
+            1 while $top =~ s/\((?:[^()]++)*\)//g;
+            next if $top =~ /\bkey\s*:/;
+            my $pre = substr($_, 0, $at);
+            next if $pre =~ m{//[^\n]*\z};
+            print "$ARGV:$line: StaggeredEnter(...) has no key\n";
+          }' || true)"
 
 if [[ "$fail" -eq 0 ]]; then
   echo "OK: all architecture checks hold"
