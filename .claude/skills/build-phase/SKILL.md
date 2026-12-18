@@ -67,6 +67,7 @@ with run_in_background; you are notified when it ends, so don't poll.
      runs at a time: shut down the others first. Tablet layouts are checked on
      an iPad simulator. Before booting, turn on the on-screen keyboard with
      `defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false`.
+     On an Android emulator: `adb shell settings put secure show_ime_with_hard_keyboard 1`.
      Never use AppleScript or System Events (macOS blocks them). On the phone
      simulator CLAUDE.md names, in the app's default language: animations and
      flashes (tab switch, image loading), the keyboard over fields and sheet
@@ -82,7 +83,10 @@ with run_in_background; you are notified when it ends, so don't poll.
         placeholder (`*.invalid`) or the sign-in server isn't ready: then
         `env/fake.json`, and sign in with the test account from
         `docs/guides/building.md` ("Run with no backend"). Never skip this
-        step because there is no backend.
+        step because there is no backend. Wait for the `Dart VM Service` line
+        itself, not for 'error': Android emulators print harmless
+        `EGL Error: Success` lines. Register the `http://127.0.0.1:…` address
+        it prints as-is; flutter run sets up the adb forward itself.
      2. Read the screen as text (`get-interactive-elements`), and again after
         every action: positions move when the keyboard opens.
      3. Act: scroll, open a field and type with the real keyboard open, tap
@@ -94,6 +98,7 @@ with run_in_background; you are notified when it ends, so don't poll.
         runs; `--reset` after.
      6. One screenshot of the end state (`xcrun simctl io <sim> screenshot`,
         `sips -Z 600`) into `docs/reports/screens/phase-N/` (git-ignored).
+        On Android: `adb exec-out screencap -p > <file>.png`, then `sips -Z 600`.
      `xcrun simctl` (`adb` on Android) only to boot, install or open a URL.
 4. When every feature is built and checked, first, for every shared widget you
    changed, run the tests of every folder that uses it
@@ -117,7 +122,9 @@ with run_in_background; you are notified when it ends, so don't poll.
 6. Before reporting, stop every background process this run started: each
    `flutter run` (send `q`, or stop its background task by its id), log
    tails, test or gates runs still going. Shut down the simulator the run
-   booted (`xcrun simctl shutdown <sim>`). Stop only what this run started.
+   booted (`xcrun simctl shutdown <sim>`). Boot an Android emulator with
+   `emulator -avd <name> -no-snapshot-save`, and shut it down with
+   `adb emu kill`. Stop only what this run started.
    The report never ends with a shell still running.
 7. Report in chat: per screen pass, or what failed and what was fixed; a
    separate list "owner decisions" of differences that change content or

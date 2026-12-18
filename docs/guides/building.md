@@ -82,8 +82,8 @@ marionette unregister app                           # when done; then stop the r
 
 - Read the list again after every tap: the keyboard opening moves things, so
   a tap by position from an old list lands on the wrong widget.
-- The list does not show the screen title; the last `ROUTE Open` line in
-  `get-logs` says which screen is open.
+- The screen title is listed as a plain `Text` line; the last `ROUTE Open`
+  line in `get-logs` says which screen is open for certain.
 - To close the keyboard, tap a plain spot outside the field (screens built on
   `FormBody` close it that way).
 - `set-device-config --platform-brightness` follows the app only while its
