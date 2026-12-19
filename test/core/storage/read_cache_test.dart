@@ -253,7 +253,7 @@ void main() {
         await openOffline(tester);
         expect(find.text('Basra'), findsOneWidget);
         expect(find.byType(LastUpdatedLabel), findsOneWidget);
-        expect(find.text(en.updatedHoursAgo(2)), findsOneWidget);
+        expect(find.text(en.updatedAgo(en.timeAgoHours(2))), findsOneWidget);
         expect(find.text(en.retry), findsNothing);
       });
     });

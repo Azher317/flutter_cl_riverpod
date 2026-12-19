@@ -4,6 +4,7 @@ import 'package:app/core/media/image_service.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/column_padded.dart';
+import 'package:app/core/widgets/form_fields/field_validation.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -54,7 +55,9 @@ class ImageFormField extends StatelessWidget {
       child: image == null
           ? FormField(
               initialValue: image,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
+              // Checked on submit; once wrong, again on every change
+              // (FieldValidation). It has no focus of its own to leave.
+              autovalidateMode: FieldValidation.mode,
               validator: (value) {
                 if (value == null) return context.l10n.validatorRequired;
                 return null;

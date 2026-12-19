@@ -316,7 +316,10 @@ void main() {
     expect(find.byType(DefaultErrorWidget), findsNothing);
     expect(find.text(h.l10n.noConnection), findsOneWidget);
     expect(find.byType(LastUpdatedLabel), findsOneWidget);
-    expect(find.text(h.l10n.updatedMinutesAgo(2)), findsOneWidget);
+    expect(
+      find.text(h.l10n.updatedAgo(h.l10n.timeAgoMinutes(2))),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 1));
     final first = tester.widget(find.byType(SnackBar));
     await h.rebuild();

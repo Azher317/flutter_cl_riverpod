@@ -156,7 +156,7 @@
       "    });",
       "",
       "    void submit() {",
-      "      if (formKey.isNotValid()) return;",
+      "      if (!formKey.submit()) return;",
       "      ref",
       "          .read(${2/(.*)/${1:/camelcase}/}Provider.notifier)",
       "          .${5:submit}($4: ${4}Controller.text);",

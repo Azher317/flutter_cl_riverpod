@@ -17,7 +17,6 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timeago/timeago.dart' as timeago;
 
 const String appName = 'Starter';
 
@@ -68,11 +67,6 @@ Future<void> main() async {
       // Ordered: a reinstall must wipe the Keychain before the session is
       // restored from it.
       await FreshInstallGuard.run(sharedPreferences, createSecureStorage());
-
-      timeago.setLocaleMessages(
-        'ar',
-        timeago.ArMessages(),
-      ); // Arabic time labels
 
       // The app's one lifecycle listener (app_lifecycle.dart): background
       // and back, long absences.

@@ -50,14 +50,21 @@ class CustomPaginatedDropdownFormField<T> extends HookConsumerWidget {
         labelBuilder?.call(item) ?? localizedName(item, settings);
 
     final value = useValueListenable(valueNotifier);
-    final textEditingController = useTextEditingController();
+    final textEditingController = useTextEditingController(
+      text: value == null ? '' : labelOf(value),
+    );
 
-    // Keep the field text in sync with the selection. Hook-managed, so the
-    // listener is disposed automatically — no manual addListener leak.
+    // Keep the field text in step with the selection, from the notifier's
+    // own listener: setting it during build would rebuild the Form mid-build.
     useEffect(() {
-      textEditingController.text = value == null ? '' : labelOf(value);
-      return null;
-    }, [value]);
+      void sync() {
+        final selected = valueNotifier.value;
+        textEditingController.text = selected == null ? '' : labelOf(selected);
+      }
+
+      valueNotifier.addListener(sync);
+      return () => valueNotifier.removeListener(sync);
+    }, [valueNotifier]);
 
     return CustomTextFormField(
       fillColor: Colors.transparent,

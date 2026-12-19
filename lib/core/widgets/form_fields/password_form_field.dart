@@ -4,6 +4,9 @@ import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:flutter/material.dart';
 
 /// A password field with a show/hide button, built on [CustomTextFormField].
+/// Password managers fill it ([autofillHints]: a sign-up or change screen
+/// passes `AutofillHints.newPassword`); put it in an `AutofillGroup` with
+/// the account field so they save both.
 class PasswordFormField extends StatefulWidget {
   const PasswordFormField({
     super.key,
@@ -13,6 +16,9 @@ class PasswordFormField extends StatefulWidget {
     this.validator,
     this.focusNode,
     this.onFieldSubmitted,
+    this.errorText,
+    this.textInputAction,
+    this.autofillHints = const [AutofillHints.password],
   });
 
   final TextEditingController controller;
@@ -21,6 +27,11 @@ class PasswordFormField extends StatefulWidget {
   final String? Function(String?)? validator;
   final FocusNode? focusNode;
   final void Function(String)? onFieldSubmitted;
+
+  /// The caller's own error (e.g. the server's 422 for this field).
+  final String? errorText;
+  final TextInputAction? textInputAction;
+  final Iterable<String> autofillHints;
 
   @override
   State<PasswordFormField> createState() => _PasswordFormFieldState();
@@ -35,6 +46,9 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
       controller: widget.controller,
       focusNode: widget.focusNode,
       onFieldSubmitted: widget.onFieldSubmitted,
+      errorText: widget.errorText,
+      textInputAction: widget.textInputAction ?? TextInputAction.done,
+      autofillHints: widget.autofillHints,
       hintText: widget.hint ?? context.l10n.typeYourPasswordHere,
       labelText: widget.label,
       obscureText: isObscure,

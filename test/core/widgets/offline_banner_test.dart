@@ -316,7 +316,7 @@ void main() {
       );
       expect(find.text('rows'), findsOneWidget);
       expect(find.byType(LastUpdatedLabel), findsOneWidget);
-      expect(find.text(_en.updatedMinutesAgo(5)), findsOneWidget);
+      expect(find.text(_en.updatedAgo(_en.timeAgoMinutes(5))), findsOneWidget);
       expect(find.byType(DefaultErrorWidget), findsNothing);
     });
   });

@@ -12,6 +12,7 @@ import 'package:app/features/auth/di/auth_providers.dart';
 import 'package:app/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -149,6 +150,142 @@ void main() {
     expect(repo.calls.single.phone, '07701234567');
     expect(repo.calls.single.password, 'secret1');
     expect(container.read(sessionProvider).value, testSession);
+  });
+
+  testWidgets('a 422 puts the server\'s field messages under their fields; '
+      'an unknown name goes to the general message', (tester) async {
+    final repo = FakeAuthRepository(
+      const Left<Failure, AuthSessionEntity>(
+        ValidationFailure(
+          'invalid',
+          fieldErrors: {
+            'phoneNumber': 'phone is blocked',
+            'deviceId': 'device not allowed',
+          },
+        ),
+      ),
+    );
+    await pumpLogin(tester, repo);
+
+    await fillAndSubmit(tester);
+    await tester.pumpAndSettle();
+
+    // Under the phone field, not in the snackbar.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: phoneField(),
+          matching: find.byType(TextFormField),
+        ),
+        matching: find.text('phone is blocked'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text('device not allowed'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('phone is blocked'), findsOneWidget);
+
+    // Editing the phone clears the server's message.
+    await tester.enterText(phoneField(), '07701234568');
+    await tester.pump();
+    expect(find.text('phone is blocked'), findsNothing);
+  });
+
+  testWidgets('a 422 naming only known fields shows no snackbar', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository(
+      const Left<Failure, AuthSessionEntity>(
+        ValidationFailure('invalid', fieldErrors: {'password': 'too common'}),
+      ),
+    );
+    await pumpLogin(tester, repo);
+    await fillAndSubmit(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: passwordField(),
+          matching: find.byType(TextFormField),
+        ),
+        matching: find.text('too common'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('password managers: both fields in one AutofillGroup, with '
+      'phone and password hints', (tester) async {
+    await pumpLogin(tester, FakeAuthRepository(const Right(testSession)));
+
+    for (final field in [phoneField(), passwordField()]) {
+      expect(
+        find.ancestor(of: field, matching: find.byType(AutofillGroup)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      tester.widget<TextField>(phoneField()).autofillHints,
+      contains(AutofillHints.telephoneNumber),
+    );
+    expect(
+      tester.widget<TextField>(passwordField()).autofillHints,
+      contains(AutofillHints.password),
+    );
+  });
+
+  testWidgets('a successful sign-in tells password managers to save', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.textInput,
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        null,
+      ),
+    );
+    await pumpLogin(tester, FakeAuthRepository(const Right(testSession)));
+    await fillAndSubmit(tester);
+    await tester.pumpAndSettle();
+
+    expect(calls, contains('TextInput.finishAutofillContext'));
+  });
+
+  testWidgets('the keyboard\'s "done" twice while signing in sends once', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final repo = FakeAuthRepository(
+      const Right(testSession),
+      delay: gate.future,
+    );
+    await pumpLogin(tester, repo);
+    await tester.enterText(phoneField(), '07701234567');
+    await tester.enterText(passwordField(), 'secret1');
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.showKeyboard(passwordField());
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(repo.calls, hasLength(1));
+    gate.complete();
+    await tester.pumpAndSettle();
   });
 
   for (final locale in AppLocalizations.supportedLocales) {

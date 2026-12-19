@@ -148,20 +148,47 @@
   "permissionDeniedBody": "You can turn it on in Settings.",
   "permissionOpenSettings": "Open Settings",
   "stillLoading": "Still loading…",
-  "updatedJustNow": "Updated just now",
-  "updatedMinutesAgo": "{n, plural, =1{Updated 1 minute ago} other{Updated {n} minutes ago}}",
-  "@updatedMinutesAgo": {
+  "timeAgoJustNow": "just now",
+  "timeAgoMinutes": "{n, plural, =1{1 minute ago} other{{n} minutes ago}}",
+  "@timeAgoMinutes": {
     "placeholders": {
       "n": {
         "type": "int"
       }
     }
   },
-  "updatedHoursAgo": "{n, plural, =1{Updated 1 hour ago} other{Updated {n} hours ago}}",
-  "@updatedHoursAgo": {
+  "timeAgoHours": "{n, plural, =1{1 hour ago} other{{n} hours ago}}",
+  "@timeAgoHours": {
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "timeAgoYesterday": "yesterday",
+  "timeAgoDays": "{n, plural, =1{1 day ago} other{{n} days ago}}",
+  "@timeAgoDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedAgo": "Updated {ago}",
+  "@updatedAgo": {
+    "description": "Data last loaded {ago}: a timeAgo* text (just now, 5 minutes ago, yesterday).",
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyIqd": "IQD {amount}",
+  "@moneyIqd": {
+    "description": "An amount in Iraqi dinars; {amount} is already grouped (1,500,000).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
       }
     }
   },

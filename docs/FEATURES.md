@@ -50,9 +50,37 @@ forms keep a draft per user (`FormDraft`): saved as the user types,
 deletes drafts, a 401 keeps them. After Android ends the app in the
 background it reopens on the same screen, a draft form filled.
 
+Filling a form (decided 2026-12-19): a field says it is wrong only when the
+user leaves it (opening its own picker, menu or sheet doesn't count) or
+sends; once wrong, it re-checks on every change, so the error goes when
+fixed. Sending with errors scrolls to and focuses the first wrong field and
+reads its error aloud. A 422's field messages show under their fields (other
+names in the snackbar) and clear when that field is edited. Sign-in is one
+autofill group (phone, password) saved by password managers on success, and
+can't be sent twice. Every number field takes Arabic-Indic (٠–٩) and
+Persian (۰–۹) digits; a pasted `+964…` in the international phone format
+keeps one country code.
+
 - **Not built / decided:** no screen uses a draft yet (the base has no long
   form); a draft waits 0.5 s after the last change, so a kill inside that
-  window loses the last keystrokes (2026-12-19).
+  window loses the last keystrokes (2026-12-19). International phone: a
+  pasted number with another country's code than the picked one keeps its
+  digits under the picked code (no picker switch). A picked image takes no
+  focus, so it is checked only when sent (2026-12-19).
+
+## Dates, times and money (app-wide, core)
+
+Decided 2026-12-19. Arabic dates use the Iraqi month names (كانون الثاني,
+شباط … كانون الأول), in the app's own dates and in the date pickers; digits
+are Western in every language. "5 minutes ago" reads in Arabic, English and
+Kurdish with each language's plural forms: just now, minutes, hours, then
+yesterday from 24 hours and N days; "Updated …" says the same words. Money
+is Iraqi dinars, whole, grouped: `1,500,000 د.ع` in Arabic and Kurdish,
+`IQD 1,500,000` in English.
+
+- **Not built / decided:** "yesterday" means 24–47 hours old, not the
+  calendar day before; Kurdish month names stay as the Kurdish delegate has
+  them; no screen shows money yet (2026-12-19).
 
 ## home — first screen
 

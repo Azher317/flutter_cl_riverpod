@@ -54,7 +54,17 @@ Snippets section only for a widget you use.
     [docs/guides/haptics.md](../../docs/guides/haptics.md).
 8. **Phone numbers** are always `PhoneFormField` and sent as
     `PhoneFormField.valueOf(text)`; the format (Iraqi-only or international) is
-    `AppConfig.phoneFormat`, chosen once per app.
+    `AppConfig.phoneFormat`, chosen once per app. Other numbers: a number
+    keyboard with `AsciiDigitsFormatter` or `PriceFormatter`, so Arabic-Indic
+    digits (٠–٩, ۰–۹) count; never `FilteringTextInputFormatter.digitsOnly`
+    (checked). One Iraqi-number check: `IraqiPhone.isValid`.
+    **Forms**: fields check themselves on leaving and, once wrong, on every
+    change (`FieldValidation`); submit with `if (!formKey.submit()) return;`
+    (scrolls to, focuses and announces the first wrong field); a 422's field
+    messages go under their fields with `context.showFailureOnFields` +
+    `useServerFieldErrors`; a notifier ignores a second send while loading;
+    sign-in and sign-up sit in an `AutofillGroup` and call
+    `TextInput.finishAutofillContext()` on success ([widgets.md](../../docs/guides/widgets.md) "Form screen").
 9. **MediaQuery reads are narrow.** `MediaQuery.sizeOf(context)` / `paddingOf` /
     `viewInsetsOf` (or `context.width/height`), never `MediaQuery.of(context).x`: the
     latter rebuilds the widget on every keyboard, inset or text-scale change.
