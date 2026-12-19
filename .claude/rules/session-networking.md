@@ -99,6 +99,31 @@ sources call `_api.get/post/put/delete` and parse models themselves. Opt a call 
 of the 401→logout with `extra: const {'skipAuthLogout': true}` (the login call).
 Inject `apiConsumerProvider`; reach raw Dio via `ref.dio` only if you must.
 
+## Offline
+
+The app knows when it can't reach its server, says so calmly, refuses writes,
+and shows the last good data for reads. No offline writing, no sync queue.
+
+- **Reachability** ([reachability.dart](../../lib/core/network/reachability.dart)),
+  no connectivity package: `DioConsumer` reports each request, a connection
+  error means offline and any answer (even a 4xx) means online. A change shows
+  only after it held 1.5 s. While offline and in the foreground, a HEAD to the
+  API host every 10 s; never while online, never in the background. Only
+  `core/network` reports (checked). Read it with `isOfflineProvider`.
+- **Banner:** `OfflineBanner`, once in `lib/app.dart` (widgets.md). Screens
+  add nothing.
+- **Writes** (POST, PUT, PATCH, DELETE) are refused by `DioConsumer` before
+  sending while offline: `NetworkException`, then `NetworkFailure` and the
+  usual no-connection message. Nothing is queued; a write is never retried by
+  itself.
+- **Retry:** while offline a `NetworkFailure` is not retried (main.dart
+  passes `reachability.isOffline` to `appRetry`). When the connection is
+  back, `AppAsyncView`/`AppPagedList` reload what failed for it.
+- **Reads** keep their last good answer only where a repository opts in
+  (`cachedRead`, [data-layer.md](data-layer.md) "Last good answer").
+- **Simulator:** `--dart-define=SIMULATE_OFFLINE=true` with env/fake.json
+  starts the app offline (debug only; docs/guides/building.md).
+
 [api_document.dart](../../lib/core/network/api_document.dart) has no default server:
 each run and build names one with `--dart-define-from-file=env/<dev|uat|prod>.json`,
 and `ApiDocument.assertConfigured` stops the app at launch when none is named, the

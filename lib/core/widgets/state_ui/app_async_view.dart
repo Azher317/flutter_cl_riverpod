@@ -2,6 +2,7 @@ import 'package:app/core/errors/failures.dart';
 import 'package:app/core/messaging/failure_messenger.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/observability/app_logger.dart';
+import 'package:app/core/usecase/cached.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
@@ -40,7 +41,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// | reloading | the data, a thin bar on top after 300 ms (still with reduced motion) |
 /// | refresh failed | the data, the failure once as a snackbar, "updated X ago" |
 /// | error, no data | [DefaultErrorWidget]: the failure's own message + Retry |
-/// | the connection comes back ([OfflineBanner]) | a load that failed for the connection loads again by itself ([onRetry]) |
+/// | data from the device's cache ([Cached] with `savedAt`: the server could not be reached) | the data, "updated X ago" from the save time; no error |
+/// | the connection comes back ([OfflineBanner]) | a load that failed for the connection, or cached data, loads again by itself ([onRetry]) |
 /// | silent failure (cancelled) | what was there |
 /// | an error that is not a [Failure] | the generic message (+ Retry), logged |
 ///
@@ -135,12 +137,19 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
   }
 
   /// Whether what is shown would change once the server is reachable again:
-  /// a load that failed for the connection.
+  /// a load that failed for the connection, or a copy from the cache.
   bool get _failedForConnection {
     final v = _shown;
     if (v.isLoading) return false;
     final error = v.error;
-    return error is NetworkFailure || error is TimeoutFailure;
+    if (error is NetworkFailure || error is TimeoutFailure) return true;
+    return _savedAt(v) != null;
+  }
+
+  /// The save time of data that came from the device's cache, else `null`.
+  static DateTime? _savedAt(AsyncValue<Object?> v) {
+    final data = v.hasValue ? v.value : null;
+    return data is Cached ? data.savedAt : null;
   }
 
   @override
@@ -261,8 +270,9 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
       content = KeyedSubtree(key: _contentKey, child: content);
     }
 
-    if (v.hasError && _loadedAt != null) {
-      content = _belowLabel(LastUpdatedLabel(_loadedAt!), content);
+    final labelTime = _savedAt(v) ?? (v.hasError ? _loadedAt : null);
+    if (labelTime != null) {
+      content = _belowLabel(LastUpdatedLabel(labelTime), content);
     }
     if (!_barGate.visible) return content;
     return Stack(

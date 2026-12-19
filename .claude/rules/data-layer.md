@@ -42,10 +42,13 @@ in one place:
      `build()` reaches the app retry policy
      ([retry_policy.dart](../../lib/core/errors/retry_policy.dart), on
      `ProviderScope.retry`): transient failures only (`isTransient`), 3 retries
-     after ~1/2/4 s, a 429 only when its Retry-After is ≤ 10 s.
+     after ~1/2/4 s, a 429 only when its Retry-After is ≤ 10 s; no
+     `NetworkFailure` retry while the app knows it is offline.
    - **An action** (submit, delete, any write) sets `AsyncLoading`, then
      `AsyncData`/`AsyncError` itself: never retried automatically. After the
-     `await`, `if (!ref.mounted) return;`.
+     `await`, `if (!ref.mounted) return;`. While offline the write is refused
+     before it is sent (`NetworkFailure`, the no-connection message);
+     nothing is queued.
    Both pass `cancelToken: ref.cancelToken()` to the use case.
 4. Screens render through the **central presenter**: `context.showFailure(failure)`
    / `context.localizeFailure(failure)`
@@ -58,6 +61,26 @@ in one place:
 Adding a `Failure` means its exception, a mapper branch, a `guard()` branch and a
 `localizeFailure()` case (with its string in every ARB); set `isTransient`/`isSilent`
 if they aren't false.
+
+# Last good answer (offline reads)
+
+A read whose screen is worth showing offline (a list, a profile, a
+dashboard) keeps its last good answer: in the repository, swap `guard(...)`
+for `cachedRead(...)` and return `Either<Failure, Cached<T>>`
+([read_cache.dart](../../lib/core/storage/read_cache.dart), example in its
+`CachedReads` doc). The repository adds `with CachedReads` and takes
+`ref.watch(readCacheProvider)` in `di/`. Opt-in per method; never for a
+write, a paged list or a login.
+
+- Saved per signed-in user (`ReadKey(endpoint, params)` + the user id), in
+  shared_preferences, bounded; a guest only ever sees the guest space (rule
+  20); sign-out deletes that user's answers; an answer holding a token or
+  secret is never saved.
+- A transient failure (no connection, timeout, 5xx, 429) with a saved answer
+  returns it with its save time; a 4xx or a cancel is the failure as usual.
+- The screen needs nothing more: `AppAsyncView` shows `Cached` data from the
+  cache with "updated X ago", and reloads it when the connection is back.
+- Only repositories (and `di/`) touch the read cache (checked).
 
 # The backend's shape
 

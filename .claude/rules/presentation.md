@@ -65,6 +65,9 @@ Snippets section only for a widget you use.
 ## Loading states (skeletons)
 
 0. **Screens show async state only through `AppAsyncView`** (no `.when` in screens, checked; [widgets.md](../../docs/guides/widgets.md) "Async screen").
+   It also covers being offline: cached data with "updated X ago", and a reload by
+   itself when the connection is back. The offline banner is app-wide
+   (`OfflineBanner` in `lib/app.dart`); a screen never adds its own.
 1. **A screen that loads data shows a skeleton, not a spinner.** Spinners are for
    actions (a button submitting), not for content.
 2. **The skeleton is the real screen.** `AppAsyncView`'s `skeleton:` returns the

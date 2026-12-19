@@ -7,7 +7,8 @@
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
 # l10n.md), Kurdish strings that are really English, and the test rules (no skip:,
 # no goldens, l10n over Arabic in find.text, overflow-only testAtScreenSizes;
-# .claude/rules/testing.md). Comment lines never count. Runs on every commit (pre-commit hook)
+# .claude/rules/testing.md), and the offline rules (only core/network reports
+# reachability; only repositories touch the read cache). Comment lines never count. Runs on every commit (pre-commit hook)
 # and in CI.
 set -uo pipefail
 
@@ -137,6 +138,24 @@ report "screen scrolls without ContentBox or TwoPane (wrap its scroll view: Cont
 # lib/shared. Private `_Something` pieces of one screen are fine.
 report "Field/Button/Dialog/Sheet/Card widget defined in a feature (move it to lib/core/widgets or lib/shared, or improve the existing one)" \
   "$(grep -rnE '^(abstract |final |base |sealed )?class [A-Z][A-Za-z0-9_]*(Field|Button|Dialog|Sheet|Card)\b' lib/features --include='*.dart' \
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
+
+# Offline (.claude/rules/session-networking.md "Offline"): only the network
+# layer tells Reachability what a request saw, so the banner, the retry
+# policy and the write guard agree with what the app really saw.
+report "Reachability told about a request outside lib/core/network/ (DioConsumer reports every request itself)" \
+  "$(grep -rnE '\.(answered|connectionFailed)\(\)' lib --include='*.dart' \
+      | grep -vE '^lib/core/network/' \
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
+
+# The last good answer of a read is kept only by repositories (cachedRead,
+# lib/core/storage/read_cache.dart): it is keyed by the signed-in user and
+# cleared on sign-out; a screen or data source keeping its own copy is not.
+report "read cache used outside a repository (use cachedRead in data/repositories/, .claude/rules/data-layer.md \"Last good answer\")" \
+  "$(grep -rnE '\b(cachedRead|CachedReads|ReadCache|readCacheProvider)\b' lib --include='*.dart' \
+      | grep -vE '^lib/core/storage/read_cache(\.g)?\.dart:' \
+      | grep -vE '^lib/core/session/session_notifier\.dart:' \
+      | grep -vE '^lib/features/[^/]+/(data/repositories|di)/' \
       | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
 
 # Logging goes through AppLogger; only lib/core/observability/ uses the

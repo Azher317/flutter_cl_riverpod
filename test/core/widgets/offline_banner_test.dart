@@ -2,16 +2,19 @@
 // app_async_view.dart, app_paged_list.dart): a slim "No internet connection"
 // bar shows while offline and goes when back online, is announced to screen
 // readers once, doesn't fade under reduced motion; when the connection comes
-// back, a load that failed because of it loads again by itself, and a load
-// that failed for another reason (a 4xx) does not.
+// back, a load that failed because of it (or data from the cache) loads again
+// by itself, and a load that failed for another reason (a 4xx) does not.
 import 'package:app/core/errors/failures.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/network/paginated.dart';
 import 'package:app/core/pagination/paging_lib.dart';
+import 'package:app/core/usecase/cached.dart';
 import 'package:app/core/utils/either.dart';
 import 'package:app/core/widgets/state_ui/app_async_view.dart';
 import 'package:app/core/widgets/state_ui/default_error_widget.dart';
+import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:app/core/widgets/state_ui/offline_banner.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,10 +176,28 @@ void main() {
       });
     }
 
+    testWidgets('cached data loads again by itself', (tester) async {
+      final (:s, :retries) = await pumpView(
+        tester,
+        AsyncData<Object>(Cached('rows', savedAt: clock.now())),
+      );
+      await s.to(tester, offline: false);
+      expect(retries, hasLength(1));
+    });
+
     testWidgets('a 4xx does not load again by itself', (tester) async {
       final (:s, :retries) = await pumpView(
         tester,
         const AsyncError<Object>(NotFoundFailure(''), StackTrace.empty),
+      );
+      await s.to(tester, offline: false);
+      expect(retries, isEmpty);
+    });
+
+    testWidgets('fresh data does not load again', (tester) async {
+      final (:s, :retries) = await pumpView(
+        tester,
+        const AsyncData<Object>(Cached('rows')),
       );
       await s.to(tester, offline: false);
       expect(retries, isEmpty);
@@ -217,6 +238,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(calls, 2);
       expect(find.text('Basra'), findsOneWidget);
+    });
+  });
+
+  testWidgets('cached data shows with "updated X ago" from its save time, '
+      'and no error', (tester) async {
+    final savedAt = DateTime(2026, 12, 19, 10);
+    await withClock(Clock.fixed(DateTime(2026, 12, 19, 10, 5)), () async {
+      await pumpApp(
+        tester,
+        AppAsyncView<Cached<String>>(
+          value: AsyncData(Cached('rows', savedAt: savedAt)),
+          skeleton: (_) => const Text('bones'),
+          data: (_, c) => Text(c.data),
+          onRetry: () {},
+        ),
+        locale: const Locale('en'),
+      );
+      expect(find.text('rows'), findsOneWidget);
+      expect(find.byType(LastUpdatedLabel), findsOneWidget);
+      expect(find.text(_en.updatedMinutesAgo(5)), findsOneWidget);
+      expect(find.byType(DefaultErrorWidget), findsNothing);
     });
   });
 }
