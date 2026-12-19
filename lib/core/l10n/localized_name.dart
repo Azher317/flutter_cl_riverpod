@@ -10,15 +10,13 @@ String localizedName(dynamic item, String localeCode) {
   final name = item.name as String?;
   if (name != null) return name;
 
-  final localized =
-      switch (localeCode) {
-            // ignore: avoid_dynamic_calls
-            'ar' => item.nameAr,
-            // ignore: avoid_dynamic_calls
-            'ku' => item.nameKu,
-            // ignore: avoid_dynamic_calls
-            _ => item.nameEn,
-          }
-          as String?;
+  final localized = switch (localeCode) {
+    // ignore: avoid_dynamic_calls
+    'ar' => item.nameAr,
+    // ignore: avoid_dynamic_calls
+    'ku' => item.nameKu,
+    // ignore: avoid_dynamic_calls
+    _ => item.nameEn,
+  } as String?;
   return localized ?? '';
 }

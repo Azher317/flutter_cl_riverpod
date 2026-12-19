@@ -39,9 +39,8 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
         ..httpClientAdapter = adapter;
 
-      final result = await DioConsumer(
-        dio,
-      ).patch('/tasks/7', data: {'done': true});
+      final result = await DioConsumer(dio)
+          .patch('/tasks/7', data: {'done': true});
 
       expect(adapter.last?.method, 'PATCH');
       expect(adapter.last?.path, '/tasks/7');

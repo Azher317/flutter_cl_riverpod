@@ -52,9 +52,9 @@ const _bottomInset = 34.0;
 /// `setUpAll`.
 Future<void> loadScreenFonts() async {
   await initializeDateFormatting();
-  final manifest =
-      json.decode(await rootBundle.loadString('FontManifest.json'))
-          as List<dynamic>;
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
   for (final entry in manifest.cast<Map<String, dynamic>>()) {
     final loader = FontLoader(entry['family'] as String);
     for (final font

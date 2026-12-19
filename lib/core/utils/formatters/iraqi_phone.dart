@@ -126,9 +126,8 @@ class IraqiPhoneInputFormatter extends TextInputFormatter {
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(
-        offset: IraqiPhone.formattedOffset(
-          digitsBeforeCaret,
-        ).clamp(0, formatted.length),
+        offset: IraqiPhone.formattedOffset(digitsBeforeCaret)
+            .clamp(0, formatted.length),
       ),
     );
   }

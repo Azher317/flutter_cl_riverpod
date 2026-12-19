@@ -15,10 +15,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('each language\'s fonts have every letter its strings use', () async {
-    final manifest =
-        (json.decode(await rootBundle.loadString('FontManifest.json'))
-                as List<dynamic>)
-            .cast<Map<String, dynamic>>();
+    final manifest = (json.decode(
+      await rootBundle.loadString('FontManifest.json'),
+    ) as List<dynamic>).cast<Map<String, dynamic>>();
     final assetsOf = {
       for (final family in manifest)
         family['family'] as String: [
@@ -29,9 +28,10 @@ void main() {
     final cmaps = <String, _Cmap>{};
     final problems = <String>[];
 
-    final arbs = Directory(
-      'lib/l10n/arb',
-    ).listSync().whereType<File>().where((f) => f.path.endsWith('.arb'));
+    final arbs = Directory('lib/l10n/arb')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.arb'));
     for (final arb in arbs) {
       final strings =
           json.decode(arb.readAsStringSync()) as Map<String, dynamic>;
