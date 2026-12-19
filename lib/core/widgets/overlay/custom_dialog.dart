@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// A dialog with a title, any content, and Add / Cancel buttons. For a plain
-/// message with OK, use `showDialog` + `AlertDialog` from `core/widgets` only.
+/// A dialog with a title, any content, and Cancel / Add buttons. Cancel is a
+/// plain text button (never red: leaving is not destructive); Add, the main
+/// action, sits at the end. For a plain message with OK, use `showAppDialog`.
 class CustomDialog extends HookConsumerWidget {
   const CustomDialog({
     super.key,
@@ -33,25 +34,21 @@ class CustomDialog extends HookConsumerWidget {
           children: [
             CustomText(titleText, style: context.textTheme.displaySmall),
             ...children,
-            // Theme buttons are full width: each takes half the row.
+            // Each button takes half the row; the main action at the end.
             Row(
               children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: context.pop,
+                    child: Text(context.l10n.cancel),
+                  ),
+                ),
+                const SizedBox(width: Insets.small),
                 Expanded(
                   child: FilledLoadingButton(
                     isLoading: isLoading,
                     onPressed: onAdd,
                     child: Text(context.l10n.add),
-                  ),
-                ),
-                const SizedBox(width: Insets.small),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: context.pop,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.colorScheme.error,
-                      foregroundColor: context.colorScheme.onError,
-                    ),
-                    child: Text(context.l10n.cancel),
                   ),
                 ),
               ],

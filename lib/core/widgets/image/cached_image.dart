@@ -25,7 +25,7 @@ class CachedImage extends StatefulWidget {
     this.height,
     this.aspectRatio,
     this.fit = BoxFit.cover,
-    this.radius = BorderSize.small,
+    this.radius = BorderSize.large,
     this.devicePixelRatioCap = 2.0,
     this.cacheKey,
     this.semanticLabel,

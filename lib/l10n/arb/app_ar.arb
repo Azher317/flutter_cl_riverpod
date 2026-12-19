@@ -102,7 +102,6 @@
   "permissionTitle": "السماح بالوصول؟",
   "permissionRequiredTitle": "هذه الميزة تحتاج إلى إذن",
   "permissionContinue": "متابعة",
-  "permissionNotNow": "ليس الآن",
   "permissionDeniedTitle": "الإذن متوقف",
   "permissionDeniedBody": "يمكنك تفعيله من الإعدادات.",
   "permissionOpenSettings": "فتح الإعدادات",
@@ -127,5 +126,16 @@
   "keepEditing": "متابعة التعديل",
   "discard": "تجاهل",
   "restoreDraftTitle": "استعادة المسودة؟",
-  "restoreDraft": "استعادة"
+  "restoreDraft": "استعادة",
+  "undo": "تراجع",
+  "vibration": "الاهتزاز",
+  "vibrationHint": "اهتزاز قصير عند الاختيار أو الإتمام أو الخطأ",
+  "previewItemRemoved": "تم حذف العنصر",
+  "ok": "حسنًا",
+  "permissionNoThanks": "لا، شكرًا",
+  "permissionRestrictedTitle": "غير متاح على هذا الجهاز",
+  "permissionRestrictedBody": "قيود على هذا الجهاز تمنع ذلك (مدة استخدام الجهاز أو إعدادات مؤسستك). لا يمكن تغييرها من هذا التطبيق.",
+  "done": "تم",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور"
 }

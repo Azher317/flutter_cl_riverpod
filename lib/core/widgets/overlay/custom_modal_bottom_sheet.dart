@@ -197,7 +197,7 @@ class SheetBackdropLean extends StatelessWidget {
               ..setEntry(3, 2, Motion.sheetLeanPerspective)
               ..rotateX(Motion.sheetLeanTilt * t),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(BorderSize.small * t),
+              borderRadius: BorderRadius.circular(BorderSize.large * t),
               child: child,
             ),
           ),

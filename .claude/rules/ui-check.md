@@ -24,7 +24,7 @@ the same scale as the render. Never judge sizes from a scaled-down view of the
 whole image.
 
 Match the design exactly only at the design's own size. At other phone sizes,
-with text at 1.3× and on tablets without their own design, check only that
+with large text (2.0×; 3.1× on the main screens) and on tablets without their own design, check only that
 nothing breaks: no overflow, no cut-off text, tap targets of at least 48 pt,
 nothing hidden behind the bottom bar. Never squeeze a layout to copy the
 picture at another size.
@@ -39,8 +39,9 @@ picture at another size.
 6. **Navigation is never a skeleton**: while loading, back, title, bottom bar
    and header actions stay real; only content is skeletonized.
 7. **No debug clutter** over content.
-8. Text scale 1.3 and a 360-wide phone don't clip (the "no overflow" widget
-   test, [testing.md](testing.md)).
+8. Text scale 2.0 (3.1 on the main screens) and a 360-wide phone don't clip,
+   and the screen passes the tap-target, label and contrast guidelines (the
+   accessibility sweep, [testing.md](testing.md) "Accessibility").
 
 ## On the simulator (only what a picture can't show)
 

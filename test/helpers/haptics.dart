@@ -7,7 +7,6 @@ typedef HapticLog = List<HapticKind>;
 
 const _types = {
   'HapticFeedbackType.selectionClick': HapticKind.selection,
-  'HapticFeedbackType.lightImpact': HapticKind.light,
   'HapticFeedbackType.successNotification': HapticKind.success,
   'HapticFeedbackType.errorNotification': HapticKind.error,
 };

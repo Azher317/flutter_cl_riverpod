@@ -24,7 +24,8 @@ Helpers live in [test/helpers/](../../test/helpers/): `pumpApp` (with `textScale
 | Repository | Success (model → entity), and ONE failure proving it goes through `guard()`. | The exception → `Failure` table: core tests it once (`test/core/errors/safe_repository_call_test.dart`). |
 | Notifier | Each action: loading, then data or the `Failure`. | — |
 | Screen | Loading, error + retry, empty, data, each its own test; the main interaction and what it sends. Once, at the default phone size. | Text copied from the .arb files: find text with `l10n.*`. |
-| Layout | One test per screen named "… no overflow": every state at every size (`testAtScreenSizes`) in every shipped language. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 1.3). | Behaviour inside `testAtScreenSizes`. |
+| Layout | One test per screen named "… no overflow": every state at every size (`testAtScreenSizes`) in every shipped language. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 2.0). | Behaviour inside `testAtScreenSizes`. |
+| Accessibility | Every screen in [test/accessibility/screen_sweep_test.dart](../../test/accessibility/screen_sweep_test.dart): `guidelineSweep` (Android and iOS tap targets, labelled tap targets, text contrast; ar and en, light and dark) and `textScaleSweep` (text scale 2.0 at every phone size; 3.1, iOS's largest, for the main screens). Helpers: [screen_checks.dart](../../test/helpers/screen_checks.dart). A new shared state widget joins [state_matrix_test.dart](../../test/accessibility/state_matrix_test.dart). | Loosening a guideline: fix the screen. |
 | Theme | Screens with their own colours or images: once with `ThemeMode.dark` (`pumpApp(..., themeMode:)`). | — |
 | Generated code | Nothing (Freezed, json_serializable, riverpod codegen, the l10n classes). | — |
 

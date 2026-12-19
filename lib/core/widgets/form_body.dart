@@ -81,7 +81,10 @@ class FormBody extends StatelessWidget {
     // Vertically center the scroll content when asked.
     current = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      // Tap-outside dismisses the keyboard.
+      // Tap-outside dismisses the keyboard. Not a control: hidden from
+      // screen readers, which would otherwise announce the whole form as
+      // one unlabelled button.
+      excludeFromSemantics: true,
       onTap: FocusScope.of(context).unfocus,
       child: Form(
         key: formKey,

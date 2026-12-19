@@ -1,0 +1,4 @@
+/* Purpose strings iOS shows in its permission prompts. Keep every key in
+   en, ar and ckb (test/platform/declared_permissions_test.dart). */
+"NSCameraUsageDescription" = "To take a photo to upload, when you choose the camera.";
+"NSPhotoLibraryUsageDescription" = "To choose a photo from your library to upload.";

@@ -20,13 +20,25 @@ enum AppPermission {
 
 /// The OS answer, collapsed to what the UI branches on.
 enum AppPermissionStatus {
+  /// Allowed (also Android's and iOS's "only this time", and iOS's quiet
+  /// "provisional" notifications).
   granted,
 
-  /// Denied, but the OS will still show its prompt next time.
+  /// Partly allowed and enough for the feature: iOS photos limited to the
+  /// ones the user picked.
+  limited,
+
+  /// Not decided yet, or refused while the OS will still prompt. On Android
+  /// a "don't ask again" also reads as this until the next request;
+  /// `ensurePermission` tells them apart.
   denied,
 
   /// The OS won't prompt again; only the Settings app can change it.
   permanentlyDenied,
+
+  /// Blocked by parental controls or a managed device (iOS): neither a
+  /// prompt nor Settings can change it.
+  restricted,
 }
 
 /// The app's only doorway to the permission plugin. Screens never call it
@@ -42,6 +54,11 @@ abstract interface class PermissionService {
   /// Shows the OS prompt when it still can; otherwise returns the current
   /// status unchanged.
   Future<AppPermissionStatus> request(AppPermission permission);
+
+  /// Android only: whether Android wants the app to explain before asking
+  /// (the user said no once, without "don't ask again"). Always `false` on
+  /// iOS.
+  Future<bool> shouldShowRationale(AppPermission permission);
 
   /// Opens this app's page in the system Settings. `false` if it couldn't.
   Future<bool> openSettings();
@@ -63,6 +80,9 @@ class UnconfiguredPermissionService implements PermissionService {
 
   @override
   Future<AppPermissionStatus> request(AppPermission permission) => _fail();
+
+  @override
+  Future<bool> shouldShowRationale(AppPermission permission) => _fail();
 
   @override
   Future<bool> openSettings() => _fail();

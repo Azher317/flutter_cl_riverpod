@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'pump_app.dart';
 
-/// The widths every shared widget is checked at (360 and 412 wide phones) and the text scales (the default and 130%).
+/// The widths every shared widget is checked at (360 and 412 wide phones) and the text scales (the default and 200%, the large-text bar).
 const widgetWidths = <double>[360, 412];
-const widgetTextScales = <double>[1.0, 1.3];
+const widgetTextScales = <double>[1.0, 2.0];
 
 /// Runs [body] for [builder]'s widget in RTL at every width in
 /// [widgetWidths] and every scale in [widgetTextScales], one test per

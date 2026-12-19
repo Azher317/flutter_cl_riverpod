@@ -1,6 +1,7 @@
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/date_time_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
+import 'package:app/core/widgets/form_fields/adaptive_pickers.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:app/core/widgets/image/image_svg.dart';
 import 'package:flutter/material.dart';
@@ -51,17 +52,17 @@ class CustomDatePickerFormField extends HookConsumerWidget {
             ),
           ),
           onTap: () async {
-            final pickedDate = await showDatePicker(
-              context: context,
-              initialDate: selectedDate ?? DateTime.now(),
-              firstDate:
+            final pickedDate = await showAppDatePicker(
+              context,
+              initial: selectedDate ?? DateTime.now(),
+              first:
                   firstDate ??
                   DateTime(
                     DateTime.now().year - 10,
                     DateTime.now().month,
                     DateTime.now().day,
                   ),
-              lastDate:
+              last:
                   lastDate ??
                   DateTime(
                     DateTime.now().year + 10,

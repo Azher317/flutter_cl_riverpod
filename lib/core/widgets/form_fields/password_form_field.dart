@@ -54,6 +54,10 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
       obscureText: isObscure,
       validator: widget.validator,
       suffixIcon: IconButton(
+        // Read out and shown on long press: an icon alone says nothing.
+        tooltip: isObscure
+            ? context.l10n.showPassword
+            : context.l10n.hidePassword,
         onPressed: () => setState(() => isObscure = !isObscure),
         icon: Icon(
           isObscure ? Icons.visibility_off : Icons.visibility,

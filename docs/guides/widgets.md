@@ -16,6 +16,7 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 | [`DirectionalIcon`](../../lib/core/widgets/directional_icon.dart) | Mirrors an `IconData` **or** an SVG horizontally: `Matrix4.rotationY(π)` in **LTR**, identity in RTL. | For arrows/chevrons authored RTL-first. Pass exactly one of `icon:` / `img:`; `iconSize` is required (nullable). Prefer Flutter's `*Directional` icons where they exist. |
 | [`BreakLine`](../../lib/core/widgets/break_line.dart) | Rounded pill used as a bottom-sheet grab handle, 36 × 4 by default. | For a sheet handle; use `Divider` for separators (already themed).|
 | [`AppListTile`](../../lib/core/widgets/app_list_tile.dart) | The list row: a `ListTile` (styled by `listTileTheme`) that shows an end-side chevron when it has `onTap` and no `trailing`. | Use it for every list row. The chevron mirrors in RTL. `chevron: false` for a row whose tap opens nothing further (a picker option, as in `PaginatedBottomSheet`). Its ripple shows on a coloured parent. One push per tap (`PushGuard`): a quick double tap opens one screen. |
+| [`AppSwitch`](../../lib/core/widgets/app_switch.dart) | The on/off switch: the platform's own control (iOS switch on iPhone/iPad, M3 elsewhere), a `selection` haptic on change. With `label:` (and `subtitle:`) it is a whole tappable row. | The only switch in features (`check_arch.sh` blocks a raw `Switch`/`SwitchListTile`). |
 | [`PushGuard`](../../lib/core/widgets/push_guard.dart) | Ignores a second tap until the first one's page has landed (or 500 ms passed). | `AppListTile` uses it. Any other tappable that opens a screen: `onTap: () => PushGuard.run(context, () => context.push(...))`. |
 | [`UnsavedChangesScope`](../../lib/core/widgets/unsaved_changes_scope.dart) | Back never loses work: with `hasChanges`, system back, app-bar back, the iOS edge swipe and a tap outside a sheet ask "Discard changes?" (Keep editing / Discard); without, back works at once. | Wrap every form screen (or a form sheet's content). `onStepBack` for a multi-step form past its first step; `onDiscard: draft.clear`. A raw `PopScope` in features is blocked (`check_arch.sh`). Snippet: "Form with a draft". |
 | [`FormDraftScope` / `DraftRestoreBanner`](../../lib/core/widgets/form_draft_scope.dart) | A long form's draft ([`FormDraft`](../../lib/core/forms/form_draft.dart), `useFormDraft`): saved 0.5 s after the last change, "Restore draft?" (Restore / Discard) when reopened, restored by itself after Android ended the app. | Long forms only (a short one uses `useFormChanges` for `hasChanges`). Fields: `DraftField.text` / `.value` / `.file` (by path, up to 10 MB). Call `draft.clear()` when the server accepted it. |
@@ -26,8 +27,8 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 
 | Widget | What it is | Notes |
 |---|---|---|
-| [`ContentBox`](../../lib/core/widgets/layout/content_box.dart) | The screen's side margin: 16 on a phone, 24 on a tablet, wider past 1040 so content stays readable. | Every scrolling screen: `ContentBox(builder: (context, padding) => ListView(padding: padding, ...))`; a form or reading column passes `maxWidth: Layout.singleColumnMaxWidth`. Never add the margin again inside. |
-| [`TwoPane`](../../lib/core/widgets/layout/two_pane.dart) | List and details (or form and summary) side by side from 720 wide; below that only `start` shows. | Tablet apps only. Put the phone layout in `start`. |
+| [`ContentBox`](../../lib/core/widgets/layout/content_box.dart) | The screen's side margin: 16 on a phone, 24 on a tablet, wider past 1040 so content stays readable; plus the bottom safe area (home indicator, gesture bar), which a scroll view with its own `padding:` no longer adds. | Every scrolling screen: `ContentBox(builder: (context, padding) => ListView(padding: padding + const EdgeInsets.symmetric(vertical: Insets.medium), ...))`. **Add** to `padding`, never `copyWith(bottom: …)` (the last row would sit under the bar); only `FormBody`, which has its own `SafeArea`, replaces it. A form or reading column passes `maxWidth: Layout.singleColumnMaxWidth`. Never add the margin again inside. |
+| [`TwoPane`](../../lib/core/widgets/layout/two_pane.dart) | List and details (or form and summary) side by side from 840 wide (M3 "expanded"); below that only `start` shows (a portrait iPad is one pane with the rail). | Tablet apps only. Put the phone layout in `start`. |
 
 ## `animation/`
 
@@ -50,7 +51,7 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 
 | Widget | What it is | Notes |
 |---|---|---|
-| [`FilledLoadingButton`](../../lib/core/widgets/buttons/filled_loading_button.dart) | `FilledButton` for an action that takes time: while `isLoading` it ignores taps at once; its spinner shows only after 300 ms and then stays at least 500 ms (`LoadingGate`). | Drive `isLoading` from `asyncValue.isLoading`. `onPressed` is non-nullable — use `isLoading` to disable. |
+| [`FilledLoadingButton`](../../lib/core/widgets/buttons/filled_loading_button.dart) | `FilledButton` for an action that takes time: while `isLoading` it ignores taps at once; its spinner (the platform's own: iOS activity indicator on Apple platforms) shows only after 300 ms and then stays at least 500 ms (`LoadingGate`). Grows with large text (min height 52, no max). | Drive `isLoading` from `asyncValue.isLoading`. `onPressed` is non-nullable — use `isLoading` to disable. |
 | [`RoundedButton`](../../lib/core/widgets/buttons/rounded_button.dart) | Circular icon button on a `Material` fill, optional badge/count. | For FAB-like circular affordances. ⚠️ Takes a full `svgPath` and calls `SvgPicture.asset` directly, unlike every other SVG site. |
 
 ## `form_fields/`
@@ -68,8 +69,8 @@ supplies fill, borders, hint style and content padding for **all** of these.
 | [`PasswordFormField`](../../lib/core/widgets/form_fields/password_form_field.dart) | Password field with a show/hide button. | Built on `CustomTextFormField`. `autofillHints` (password; `newPassword` on sign-up), `errorText` for the server's message. |
 | [`CustomDropdownButtonFormField<T>`](../../lib/core/widgets/form_fields/custom_drop_down_button.dart) | Themed `DropdownButtonFormField`. | For a small static option list. |
 | [`CustomPaginatedDropdownFormField<T>`](../../lib/core/widgets/form_fields/custom_paginated_drop_down_form_fied.dart) | Read-only field that opens a searchable paged picker sheet and writes the choice into a `ValueNotifier<T?>`. | For server-backed lookups. Required `pagingController`, `hintText`, `valueNotifier`. Pass `labelBuilder` for type safety — the fallback is the `dynamic` [`localizedName`](../../lib/core/l10n/localized_name.dart). |
-| [`CustomDatePickerFormField`](../../lib/core/widgets/form_fields/custom_date_picker_form_field.dart) | Read-only field opening `showDatePicker`, bound to a `ValueNotifier<DateTime?>`. | Required `labelText` (localized). `check_arch.sh` blocks a raw `showDatePicker` in features. |
-| [`CustomTimePickerFormField`](../../lib/core/widgets/form_fields/custom_time_picker_form_field.dart) | Same, for `TimeOfDay` via `showTimePicker`. | `labelText` is required — pass a localized string. |
+| [`CustomDatePickerFormField`](../../lib/core/widgets/form_fields/custom_date_picker_form_field.dart) | Read-only field opening the platform's date picker ([adaptive_pickers.dart](../../lib/core/widgets/form_fields/adaptive_pickers.dart): the iOS wheel in a sheet with Done on iPhone/iPad, Material's calendar elsewhere), bound to a `ValueNotifier<DateTime?>`. | Required `labelText` (localized). `check_arch.sh` blocks `showDatePicker`/`CupertinoDatePicker` outside adaptive_pickers.dart. |
+| [`CustomTimePickerFormField`](../../lib/core/widgets/form_fields/custom_time_picker_form_field.dart) | Same, for `TimeOfDay` (iOS wheel, 12/24 h as the phone is set; Material clock elsewhere). | `labelText` is required — pass a localized string. |
 | [`ImageFormField`](../../lib/core/widgets/form_fields/image_form_field.dart) | Pick + crop an image (`cropImage` from [image_service.dart](../../lib/core/media/image_service.dart)) with `FormField` validation. | `ImageFormField.notifier(myNotifier, ...)` binds a `ValueNotifier<CroppedFile?>` directly. |
 | [`LabeledField`](../../lib/core/widgets/form_fields/labeled_field.dart) | Bold label above a group of widgets. | For a field group needing a caption that `labelText` can't express. |
 
@@ -97,8 +98,11 @@ interpolate `assets/images/svg/$img.svg` / `assets/images/png/$img.png` themselv
 |---|---|---|
 | [`customModalBottomSheet(...)`](../../lib/core/widgets/overlay/custom_modal_bottom_sheet.dart) | `showModalBottomSheet` with root navigator, safe area, 75%-height default, optional drag handle. | Surface/shape/clip come from `bottomSheetTheme`; only sizing and behaviour are arguments. While a form inside has unsaved changes (`UnsavedChangesScope`) it can't be dragged closed; a tap outside asks. |
 | [`PaginatedBottomSheet<T>`](../../lib/core/widgets/overlay/paginated_bottom_sheet.dart) | Searchable, paginated picker list (`AppSearchField` + debounced search + `AppPagedList`; "No results for ‹query›" + Clear when a search finds nothing). | Pass as the `child:` of `customModalBottomSheet`. It does **not** create the controller — the caller owns it (an `AppPagingController` from the paging hooks). |
-| [`showAppDialog` / `showConfirmDialog` / `showDiscardChangesDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog; `showConfirmDialog` returns `true` only on confirm (`cancelLabel`, `destructive`); `showDiscardChangesDialog` is the shared "Discard changes?". | `check_arch.sh` blocks a raw `showDialog` in features. `UnsavedChangesScope` opens the discard dialog itself. |
-| [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Add / Cancel row. | For a form inside a dialog. Open it with `showAppDialog`. |
+| [`showAppDialog` / `showConfirmDialog` / `showInfoDialog` / `showDiscardChangesDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog. `showConfirmDialog` (returns `true` only on confirm; `cancelLabel`, `destructive`) and `showInfoDialog` (one button, can't be skipped) are drawn the platform's way: the iOS alert on Apple platforms, Material elsewhere. `showDiscardChangesDialog` is the shared "Discard changes?". `showAppDialog` is for a custom dialog body (brand look). | `check_arch.sh` blocks a raw `showDialog` in features. `UnsavedChangesScope` opens the discard dialog itself. |
+| [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Cancel / Add row (Cancel a plain text button, Add at the end). | For a form inside a dialog. Open it with `showAppDialog`. |
+
+Dialog buttons: Cancel / Keep is always a plain text button; only a destructive
+confirm (Delete, Discard) is drawn in the error colour (`destructive: true`).
 
 `AlertDialog` is themed via `dialogTheme`:
 
@@ -181,6 +185,30 @@ the skeleton for a fast answer and spin in silence on a slow one.
 The error and empty states and the "still loading" line are announced to screen
 readers once; with reduced motion the bar stands still. `data` should be
 scrollable when `onRefresh` is set.
+
+**Snackbars** ([snackbar.dart](../../lib/core/messaging/snackbar.dart)): text only,
+at most 2 lines, one at a time. Without an action: 4 s (up to 10 s for long
+text). With an action (Retry, Open, Undo): stays, with a close button, until
+the user acts or dismisses it; never put a decision in a snackbar that hides.
+
+**Undo (soft delete)**: for an action the user can take back, do it in the UI at
+once and send it only when the snackbar closes without Undo:
+
+```dart
+final removed = items.removeAt(index);            // gone from the list now
+setState(() {});
+await showUndoSnackbar(
+  context.l10n.itemRemoved,
+  onUndo: () => setState(() => items.insert(index, removed)),   // nothing sent
+  onCommit: () => ref.read(removeItemProvider.notifier).remove(removed.id),
+);
+```
+
+The notifier keeps the item out of its state while the snackbar shows; a commit
+that fails puts it back with `context.showFailure`. If the app is closed while
+the snackbar is up, nothing was sent: the item is still there next time (the
+safe side). Never use Undo for what can't be taken back (a payment, a message
+sent): ask first with `showConfirmDialog(destructive: true)`.
 
 **Transient action failure — snackbar, not a full-screen error**
 (from [login_screen.dart](../../lib/features/auth/presentation/screens/login_screen.dart))

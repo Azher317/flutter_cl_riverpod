@@ -72,7 +72,9 @@ class _FilledLoadingButtonState extends State<FilledLoadingButton> {
           ? SizedBox(
               height: IconSize.medium,
               width: IconSize.medium,
-              child: CircularProgressIndicator(
+              // The platform's own spinner (iOS activity indicator on
+              // Apple platforms), in the button's label colour.
+              child: CircularProgressIndicator.adaptive(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(
                   Theme.of(context).colorScheme.onPrimary,

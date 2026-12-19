@@ -25,14 +25,12 @@ void main() {
     AppHaptics.reset();
 
     AppHaptics.selection();
-    AppHaptics.light();
     AppHaptics.success();
     AppHaptics.error();
     await tester.pump();
 
     expect(sent, [
       'HapticFeedback.vibrate HapticFeedbackType.selectionClick',
-      'HapticFeedback.vibrate HapticFeedbackType.lightImpact',
       'HapticFeedback.vibrate HapticFeedbackType.successNotification',
       'HapticFeedback.vibrate HapticFeedbackType.errorNotification',
     ]);
@@ -59,9 +57,9 @@ void main() {
 
     AppHaptics.selection();
     AppHaptics.error();
-    AppHaptics.light();
+    AppHaptics.success();
 
-    expect(log, [HapticKind.selection, HapticKind.error, HapticKind.light]);
+    expect(log, [HapticKind.selection, HapticKind.error, HapticKind.success]);
   });
 
   testWidgets('a failing platform call never reaches the caller', (

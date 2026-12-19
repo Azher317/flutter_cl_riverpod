@@ -16,7 +16,7 @@ paths:
 - **Decide from the window width, never the device:** `context.window.isTablet`,
   `context.window.twoPane`, `context.window.columns(...)`.
 - **Side margins:** `ContentBox`, as in the home and login screens (checked).
-- **List and details, form and summary:** `TwoPane`. Below 720 only `start`
+- **List and details, form and summary:** `TwoPane`. Below 840 only `start`
   shows, so put the phone layout there.
 - **Bottom navigation:** `AppShell` already switches to a side rail from 600.
 - **Test overflow at every size:** as [testing.md](testing.md) says;

@@ -191,7 +191,7 @@ void main() {
   testWidgets('changes: the app-bar back asks', (tester) async {
     await _pump(tester);
     await _type(tester);
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.adaptive.arrow_back));
     await tester.pumpAndSettle();
     expect(_question, findsOneWidget);
     expect(find.text('half-written'), findsOneWidget);

@@ -22,7 +22,7 @@ class AccountAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderSize.extraLargeRadius,
+      borderRadius: BorderSize.extraExtraLargeRadius,
       onTap: onTap,
       child: Stack(
         alignment: AlignmentDirectional.bottomEnd,

@@ -11,12 +11,14 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
       ThemeMode.system,
   localeCode: json['localeCode'] as String? ?? null,
+  hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$AppSettingsToJson(_AppSettings instance) =>
     <String, dynamic>{
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
       'localeCode': instance.localeCode,
+      'hapticsEnabled': instance.hapticsEnabled,
     };
 
 const _$ThemeModeEnumMap = {
@@ -63,7 +65,7 @@ final class SettingsProvider extends $NotifierProvider<Settings, AppSettings> {
   }
 }
 
-String _$settingsHash() => r'3cc410b059ce4ed06bdf1caba89e981a353ee1b5';
+String _$settingsHash() => r'1629c310638c47dbab27ed08213ac88405d21231';
 
 abstract class _$Settings extends $Notifier<AppSettings> {
   AppSettings build();

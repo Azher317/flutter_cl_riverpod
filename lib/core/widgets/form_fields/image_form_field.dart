@@ -78,7 +78,7 @@ class ImageFormField extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 11),
                         decoration: BoxDecoration(
                           border: Border.all(color: theme.colorScheme.outline),
-                          borderRadius: BorderSize.smallRadius,
+                          borderRadius: BorderSize.largeRadius,
                         ),
                         child: Row(
                           mainAxisAlignment: hintText != null
@@ -132,7 +132,7 @@ class ImageFormField extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderSize.smallRadius,
+                      borderRadius: BorderSize.largeRadius,
                       child: Image.file(File(image!.path), fit: BoxFit.cover),
                     ),
                   ),

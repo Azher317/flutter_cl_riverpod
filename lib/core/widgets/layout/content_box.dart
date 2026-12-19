@@ -12,6 +12,12 @@ import 'package:flutter/widgets.dart';
 ///
 /// On a phone every cap is wider than the window, so the padding is the
 /// phone margin (16), as before.
+///
+/// The padding's bottom is the screen's bottom safe area (the home
+/// indicator, Android's gesture bar under edge-to-edge): a scroll view with
+/// its own `padding:` no longer adds it by itself, so the last row would
+/// sit under the bar. Add to the padding, never replace its bottom:
+/// `padding + const EdgeInsets.symmetric(vertical: Insets.medium)`.
 class ContentBox extends StatelessWidget {
   const ContentBox({
     super.key,
@@ -22,6 +28,7 @@ class ContentBox extends StatelessWidget {
   /// [Layout.contentMaxWidth] or [Layout.singleColumnMaxWidth].
   final double maxWidth;
 
+  /// Gets the side margins plus the bottom safe area.
   final Widget Function(BuildContext context, EdgeInsets padding) builder;
 
   /// The side padding for [available] width: the window's margin, or more
@@ -35,17 +42,16 @@ class ContentBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inset = context.screenInset;
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return LayoutBuilder(
-      builder: (context, constraints) => builder(
-        context,
-        EdgeInsets.symmetric(
-          horizontal: sidePadding(
-            constraints.maxWidth,
-            inset: inset,
-            maxWidth: maxWidth,
-          ),
-        ),
-      ),
+      builder: (context, constraints) {
+        final side = sidePadding(
+          constraints.maxWidth,
+          inset: inset,
+          maxWidth: maxWidth,
+        );
+        return builder(context, EdgeInsets.fromLTRB(side, 0, side, bottom));
+      },
     );
   }
 }

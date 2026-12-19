@@ -16,6 +16,15 @@ void main() {
     expect(const WindowLayout(834).columns(786, minItemWidth: 240), 3);
   });
 
+  test('the rail from 600, two panes from 840 (M3 window classes)', () {
+    expect(const WindowLayout(599).isTablet, isFalse);
+    expect(const WindowLayout(600).isTablet, isTrue);
+    // A portrait iPad (744–834) is one pane with the rail.
+    expect(const WindowLayout(834).twoPane, isFalse);
+    expect(const WindowLayout(839).twoPane, isFalse);
+    expect(const WindowLayout(840).twoPane, isTrue);
+  });
+
   test('content is capped by padding, never narrower than the margin', () {
     expect(ContentBox.sidePadding(375, inset: 16), 16);
     expect(ContentBox.sidePadding(1194, inset: 24), (1194 - 1040) / 2);

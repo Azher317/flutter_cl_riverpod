@@ -40,7 +40,7 @@ needs the session, watch `currentUserProvider` / `isSignedInProvider` from
 | 12 | **Screen** | `presentation/screens/login_screen.dart` | `ConsumerWidget`, or `HookConsumerWidget`/`StatefulHookConsumerWidget` if you need hooks. A **load** is shown only through `AppAsyncView` (`clr-pres-screen`; skeleton from the real widgets fed placeholders, `empty:`, `onRetry:`, `onRefresh:`), never `.when` (`bin/check_arch.sh`). An **action**: `ref.listen` the notifier and call `context.showFailure(failure)` on `AsyncError`. A **form**: wrap the screen (or a form sheet's content) in `UnsavedChangesScope(hasChanges:)` (never a raw `PopScope`, checked); a long form keeps a draft (`useFormDraft` + `FormDraftScope` + `DraftRestoreBanner`, `draft.clear()` when the server accepted it), a short one uses `useFormChanges`; a multi-step form passes `onStepBack` ([widgets.md](../../../docs/guides/widgets.md) "Form with a draft"). |
 | 13 | **Route** | [route_names.dart](../../../lib/core/utils/constants/route_names.dart) + [app_router.dart](../../../lib/router/app_router.dart) | Add a `static const` path to `RouteNames`, then a `GoRoute` in `app_router.dart` with `pageBuilder: (context, state) => appPage(context, state, const XScreen())` (`fullscreenDialog: true` for a screen closed with ✕). A row that opens it is an `AppListTile`, or wraps its tap in `PushGuard.run`. |
 | 14 | **Strings** | `lib/l10n/arb/app_*.arb` | Use the `add-string` skill: every ARB the app ships. |
-| 15 | **Tests** | `test/features/<name>/` | What [testing.md](../../rules/testing.md) "What" lists, layer by layer. A bug fixed while building gets a test that fails without the fix (testing.md "Rules for every test"); put its two result lines in the report. |
+| 15 | **Tests** | `test/features/<name>/` | What [testing.md](../../rules/testing.md) "What" lists, layer by layer. Every new screen joins the accessibility sweep (template below).  A bug fixed while building gets a test that fails without the fix (testing.md "Rules for every test"); put its two result lines in the report. |
 | 16 | **Verify** | — | Run the `verify` skill (`bin/gates.sh`); stop only when it passes. |
 | 17 | **Clean up, report** | — | Stop every background process you started (`flutter run`: send `q` or stop its task; test, gates or log runs still going) and shut down a simulator you booted; never another's. Then report, ending with the output of `bin/session_usage.sh` as it is. |
 
@@ -66,3 +66,38 @@ send-only body with no serializer), and a new `Failure` kind is a core change:
 its exception, mapper branch, `guard()` branch and `localizeFailure()` case
 (data-layer.md). Show errors with `context.showFailure`, which already stays
 quiet for a cancelled call (`failure.isSilent`).
+
+## Accessibility template (every new screen)
+
+Add the screen to
+[test/accessibility/screen_sweep_test.dart](../../../test/accessibility/screen_sweep_test.dart):
+a pump function in its data state, with its fakes, then one entry in
+`screens`. A main screen (one the app opens on, or a tab) also gets the 3.1
+line.
+
+```dart
+Future<void> _orders(
+  WidgetTester tester, {
+  required Locale locale,
+  required ThemeMode themeMode,
+  required Size size,
+  required double textScale,
+}) => pumpApp(
+  tester,
+  const OrdersScreen(),
+  locale: locale,
+  themeMode: themeMode,
+  size: size,
+  textScale: textScale,
+  overrides: [ordersRepositoryProvider.overrideWithValue(FakeOrdersRepository())],
+);
+
+// in main():
+//   'orders': _orders,                        → guidelines + text scale 2.0
+//   textScaleSweep('orders', _orders, scale: 3.1);   (main screens only)
+```
+
+A failure is a bug in the screen: an unlabelled tap target (give the icon
+button a `tooltip`, or `MergeSemantics` a checkbox with its row), a target
+under 48 × 48, faint text, or a fixed height that clips large text. Fix the
+screen; never loosen the sweep.

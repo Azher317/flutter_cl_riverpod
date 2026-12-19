@@ -26,7 +26,7 @@ class BreakLine extends StatelessWidget {
         decoration: BoxDecoration(
           color: color ?? context.colorScheme.outlineVariant,
           borderRadius: BorderRadius.all(
-            Radius.circular(borderRadius ?? BorderSize.medium),
+            Radius.circular(borderRadius ?? BorderSize.full),
           ),
         ),
       ),

@@ -1,7 +1,10 @@
 // "5 minutes ago" reads naturally in Arabic, English and Kurdish (decided
 // 2026-12-19): each language's own words and plural forms (Arabic: one, two,
-// few 3–10, many 11–99), never upper-cased, and from 24 hours on yesterday,
-// then N days. The expected texts are the spec, written out by hand.
+// few 3–10, many 11–99), never upper-cased. Under 24 hours: minutes and
+// hours; from 24 hours on, calendar days between the two dates on the
+// phone's clock (UX step 9): 1 is yesterday, N is N days, so 47 hours seen
+// at noon is two calendar days back. The expected texts are the spec,
+// written out by hand.
 import 'package:app/core/utils/time/relative_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +39,7 @@ const _expected = {
     'قبل ساعتين',
     'قبل 3 ساعات',
     'أمس',
-    'أمس',
+    'قبل يومين',
     'قبل يومين',
     'قبل 3 أيام',
     'قبل 11 يومًا',
@@ -52,7 +55,7 @@ const _expected = {
     '2 hours ago',
     '3 hours ago',
     'yesterday',
-    'yesterday',
+    '2 days ago',
     '2 days ago',
     '3 days ago',
     '11 days ago',
@@ -68,7 +71,7 @@ const _expected = {
     '2 کاتژمێر لەمەوبەر',
     '3 کاتژمێر لەمەوبەر',
     'دوێنێ',
-    'دوێنێ',
+    '2 ڕۆژ لەمەوبەر',
     '2 ڕۆژ لەمەوبەر',
     '3 ڕۆژ لەمەوبەر',
     '11 ڕۆژ لەمەوبەر',
@@ -80,7 +83,7 @@ void main() {
   final now = DateTime(2026, 12, 19, 12);
 
   for (final MapEntry(key: lang, value: texts) in _expected.entries) {
-    testWidgets('$lang at 20 s, 1–11 min, 1–3 h, 24–47 h and 2–100 days', (
+    testWidgets('$lang at 20 s, 1–11 min, 1–3 h, 24 h, 47 h and 2–100 days, seen at noon', (
       tester,
     ) async {
       late BuildContext context;

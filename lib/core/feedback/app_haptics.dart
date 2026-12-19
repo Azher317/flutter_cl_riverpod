@@ -12,9 +12,6 @@ enum HapticKind {
   /// theme / language picked.
   selection,
 
-  /// Something was added or saved: favourite, add to cart, item saved.
-  light,
-
   /// An important success that ends a flow: order placed, signed in,
   /// payment done.
   success,
@@ -25,36 +22,43 @@ enum HapticKind {
 }
 
 /// The app's only way to play a haptic; widgets never call
-/// [HapticFeedback] directly. Every haptic comes with something visible,
-/// and plain buttons don't vibrate (their pressed state is the feedback).
+/// [HapticFeedback] directly. Sparing: only a selection change, the success
+/// of a main action, and the user's own input rejected. Every haptic comes
+/// with something visible, and plain buttons don't vibrate (their pressed
+/// state is the feedback).
 ///
 /// - success / error are iOS's notification patterns; on Android 11+ they
 ///   map to `CONFIRM` / `REJECT`, and play nothing on older Android.
-/// - The phone's own setting (System Haptics / Touch feedback) decides
-///   whether they play. There's no in-app switch, and reduce motion doesn't
-///   turn them off.
+/// - Two switches must both be on: the phone's own (System Haptics / Touch
+///   feedback) and the app's "Vibration" setting ([enabled], kept in step by
+///   `settingsProvider`, default on). Reduce motion doesn't turn them off.
 /// - The same kind within [Time.hapticGap] is dropped, so fast taps don't
 ///   stack. Fire-and-forget: never throws, never blocks.
 abstract final class AppHaptics {
   static final Map<HapticKind, DateTime> _last = {};
 
+  /// The app's "Vibration" setting. Set only by `settingsProvider`.
+  static bool enabled = true;
+
   static void selection() => _play(HapticKind.selection);
-  static void light() => _play(HapticKind.light);
   static void success() => _play(HapticKind.success);
   static void error() => _play(HapticKind.error);
 
   /// Forgets the throttle (between tests).
   @visibleForTesting
-  static void reset() => _last.clear();
+  static void reset() {
+    _last.clear();
+    enabled = true;
+  }
 
   static void _play(HapticKind kind) {
+    if (!enabled) return;
     final now = clock.now();
     final last = _last[kind];
     if (last != null && now.difference(last) < Time.hapticGap) return;
     _last[kind] = now;
     final Future<void> Function() call = switch (kind) {
       HapticKind.selection => HapticFeedback.selectionClick,
-      HapticKind.light => HapticFeedback.lightImpact,
       HapticKind.success => HapticFeedback.successNotification,
       HapticKind.error => HapticFeedback.errorNotification,
     };

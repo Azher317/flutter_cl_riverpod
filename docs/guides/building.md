@@ -102,7 +102,7 @@ marionette -i app enter-text --focused --input "0770 123 4567"   # after tapping
 marionette -i app scroll-to --text "Last row"
 marionette -i app press-back-button
 marionette -i app get-logs                          # the app's log lines: ROUTE (which screen), HTTP, ❌ errors, Flutter's error reports
-marionette -i app set-device-config --platform-brightness dark --text-scale 1.3   # --reset to undo
+marionette -i app set-device-config --platform-brightness dark --text-scale 2.0   # --reset to undo
 marionette unregister app                           # when done; then stop the run
 ```
 

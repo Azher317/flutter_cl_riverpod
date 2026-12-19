@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/session/session_notifier.dart';
+import 'package:app/core/settings/app_settings_provider.dart';
 import 'package:app/core/settings/appearance_actions.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:app/core/widgets/app_list_tile.dart';
+import 'package:app/core/widgets/app_switch.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:app/core/widgets/layout/content_box.dart';
 import 'package:app/core/widgets/overlay/app_dialog.dart';
@@ -79,7 +81,8 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: ContentBox(
         builder: (context, padding) => ListView(
-          padding: padding.copyWith(top: Insets.medium, bottom: Insets.medium),
+          // Added to ContentBox's padding, which carries the bottom safe area.
+          padding: padding + const EdgeInsets.symmetric(vertical: Insets.medium),
           children: const <Widget>[
             _TodaySection(),
             SizedBox(height: Insets.large),
@@ -112,7 +115,7 @@ class _TodaySection extends StatelessWidget {
             padding: Insets.mediumAll,
             decoration: BoxDecoration(
               color: context.colorScheme.secondaryContainer,
-              borderRadius: BorderSize.smallRadius,
+              borderRadius: BorderSize.largeRadius,
             ),
             child: Row(
               children: <Widget>[
@@ -177,23 +180,32 @@ class _RoomCard extends StatelessWidget {
             ),
             const SizedBox(height: Insets.small),
             for (final (action, plant) in tasks)
-              Row(
-                children: <Widget>[
-                  Checkbox(value: true, onChanged: (_) {}),
-                  const SizedBox(width: Insets.small),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      CustomText(action, style: context.textTheme.bodyLarge),
-                      CustomText(
-                        plant,
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
+              // One node for screen readers: the checkbox is read with its
+              // task, not as an unlabelled box.
+              MergeSemantics(
+                child: Row(
+                  children: <Widget>[
+                    Checkbox(value: true, onChanged: (_) {}),
+                    const SizedBox(width: Insets.small),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          CustomText(
+                            action,
+                            style: context.textTheme.bodyLarge,
+                          ),
+                          CustomText(
+                            plant,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -235,7 +247,7 @@ class _DetailPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderSize.mediumRadius,
+                borderRadius: BorderSize.extraLargeRadius,
                 child: Image.asset(
                   'assets/images/jpeg/monstera.jpeg',
                   width: context.width * 0.5,
@@ -265,37 +277,45 @@ class _DetailPreview extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Insets.medium),
-          SizedBox(
-            height: 110,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: facts.length,
-              separatorBuilder: (_, _) => const SizedBox(width: Insets.small),
-              itemBuilder: (context, i) {
-                final (icon, title, body) = facts[i];
-
-                return Container(
-                  width: 180,
-                  padding: Insets.mediumAll,
-                  decoration: BoxDecoration(
-                    color: context.colorScheme.secondaryContainer,
-                    borderRadius: BorderSize.smallRadius,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(
-                        icon,
-                        size: IconSize.small,
-                        color: context.colorScheme.onSecondaryContainer,
+          // A few cards: as tall as their text needs (Arabic's taller
+          // lines, large text), all the same height.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Insets.small,
+                children: <Widget>[
+                  for (final (icon, title, body) in facts)
+                    Container(
+                      width: 180,
+                      padding: Insets.mediumAll,
+                      decoration: BoxDecoration(
+                        color: context.colorScheme.secondaryContainer,
+                        borderRadius: BorderSize.largeRadius,
                       ),
-                      const SizedBox(height: Insets.extraSmall),
-                      CustomText(title, style: context.textTheme.titleSmall),
-                      CustomText(body, style: context.textTheme.bodySmall),
-                    ],
-                  ),
-                );
-              },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Icon(
+                            icon,
+                            size: IconSize.small,
+                            color: context.colorScheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(height: Insets.extraSmall),
+                          CustomText(
+                            title,
+                            style: context.textTheme.titleSmall,
+                          ),
+                          CustomText(
+                            body,
+                            style: context.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -305,11 +325,11 @@ class _DetailPreview extends StatelessWidget {
 }
 
 /// Every themed component in one place, all callbacks inert.
-class _ComponentGallery extends StatelessWidget {
+class _ComponentGallery extends ConsumerWidget {
   const _ComponentGallery();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return _Section(
       title: context.l10n.previewComponentsTitle,
       subtitle: context.l10n.previewComponentsSubtitle,
@@ -366,7 +386,18 @@ class _ComponentGallery extends StatelessWidget {
             selected: const <int>{0},
             onSelectionChanged: (_) {},
           ),
-          const SizedBox(height: Insets.medium),
+          const SizedBox(height: Insets.small),
+          AppSwitch(
+            label: context.l10n.vibration,
+            subtitle: context.l10n.vibrationHint,
+            value: ref.watch(
+              settingsProvider.select((s) => s.hapticsEnabled),
+            ),
+            onChanged: (on) => unawaited(
+              ref.read(settingsProvider.notifier).setHapticsEnabled(on),
+            ),
+          ),
+          const SizedBox(height: Insets.small),
           const LinearProgressIndicator(value: 0.4),
           const SizedBox(height: Insets.medium),
           Align(
@@ -419,6 +450,16 @@ class _OverlayGallery extends StatelessWidget {
                     type: type,
                   ),
                 ),
+              // A snackbar with an action: it stays until Undo or close.
+              ActionChip(
+                label: Text(context.l10n.undo),
+                onPressed: () => unawaited(
+                  showUndoSnackbar(
+                    context.l10n.previewItemRemoved,
+                    onUndo: () {},
+                  ),
+                ),
+              ),
             ],
           ),
         ],
