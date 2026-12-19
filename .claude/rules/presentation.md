@@ -64,10 +64,11 @@ Snippets section only for a widget you use.
 
 ## Loading states (skeletons)
 
+0. **Screens show async state only through `AppAsyncView`** (no `.when` in screens, checked; [widgets.md](../../docs/guides/widgets.md) "Async screen").
 1. **A screen that loads data shows a skeleton, not a spinner.** Spinners are for
    actions (a button submitting), not for content.
-2. **The skeleton is the real screen.** Wrap the real widgets in
-   `AppSkeleton(enabled: …)` and feed them placeholder data
+2. **The skeleton is the real screen.** `AppAsyncView`'s `skeleton:` returns the
+   real widgets (it wraps them in `AppSkeleton`) fed placeholder data
    (`Entity.placeholder()` / `Entity.placeholders(n)`, defined next to the entity in
    the feature's `presentation/` layer, never in `domain/`). Never hand-draw a second
    layout of grey boxes: it drifts from the real one, and the screen jumps when data
@@ -77,8 +78,9 @@ Snippets section only for a widget you use.
    images keep their real aspect ratio. When data arrives, nothing moves; the bones
    simply turn into content.
 4. **Only the part that loads.** App bar, tabs, filters and already-known content stay
-   real; only the region waiting for data is skeletonized. Pull-to-refresh and
-   pagination keep the old data on screen (`enabled: state.isLoading && !state.hasValue`).
+   real; only the region waiting for data is skeletonized (`AppAsyncView` wraps
+   only that region). Pull-to-refresh, reloads and pagination keep the old data
+   on screen.
 5. **Hand-made bones only when placeholder data can't produce the layout** (a map, a
    chart). Then use `Bone` widgets from `skeletonizer` sized from the same constants as
    the real widget, and add a widget test comparing the two sizes.
@@ -89,7 +91,8 @@ Snippets section only for a widget you use.
 |---|---|---|
 | `SvgPicture.asset('assets/images/svg/x.svg')` | Bypasses the one place the path is built | `ImageSvg(img: SvgAssets.x)` |
 | `Image.network(...)` | No cache, no placeholder, no error/retry | `CachedImage(url)` |
-| `CircularProgressIndicator` as a screen's loading state | Layout jumps when data arrives | `AppSkeleton` around the real widgets with placeholder data |
+| `CircularProgressIndicator` as a screen's loading state | Layout jumps when data arrives | `AppAsyncView`'s `skeleton:`: the real widgets with placeholder data |
+| `state.when(...)` in a screen | A failed refresh wipes the data; skeleton flashes; silent long waits | `AppAsyncView` |
 | Hardcoded colour / font / radius in a widget | Breaks dark mode and rebranding | `context.colorScheme.*`, `context.textTheme.*`, `Insets`/`BorderSize` |
 | String literal shown to a user | Untranslatable | `context.l10n.<key>`, added to every ARB the app ships |
 

@@ -87,9 +87,8 @@ void main() {
     expect(repo.calls, isEmpty);
   });
 
-  testWidgets('loading: the button shows a spinner and is disabled', (
-    tester,
-  ) async {
+  testWidgets('loading: taps are ignored at once; from 300 ms the button '
+      'shows a spinner and is disabled', (tester) async {
     final gate = Completer<void>();
     final repo = FakeAuthRepository(
       const Right(testSession),
@@ -99,6 +98,13 @@ void main() {
 
     await fillAndSubmit(tester);
 
+    // Before the 300 ms delay: no spinner yet, but a second tap sends nothing.
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    await tester.pump();
+    expect(repo.calls, hasLength(1));
+
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text(l10n.login), findsNothing);
     expect(

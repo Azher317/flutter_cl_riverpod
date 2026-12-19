@@ -145,5 +145,23 @@
   "permissionNotNow": "Not now",
   "permissionDeniedTitle": "Access is turned off",
   "permissionDeniedBody": "You can turn it on in Settings.",
-  "permissionOpenSettings": "Open Settings"
+  "permissionOpenSettings": "Open Settings",
+  "stillLoading": "Still loading…",
+  "updatedJustNow": "Updated just now",
+  "updatedMinutesAgo": "{n, plural, =1{Updated 1 minute ago} other{Updated {n} minutes ago}}",
+  "@updatedMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedHoursAgo": "{n, plural, =1{Updated 1 hour ago} other{Updated {n} hours ago}}",
+  "@updatedHoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

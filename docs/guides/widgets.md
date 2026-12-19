@@ -47,7 +47,7 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 
 | Widget | What it is | Notes |
 |---|---|---|
-| [`FilledLoadingButton`](../../lib/core/widgets/buttons/filled_loading_button.dart) | `FilledButton` that swaps its child for a spinner and disables itself while `isLoading`. | Drive `isLoading` from `asyncValue.isLoading`. `onPressed` is non-nullable — use `isLoading` to disable. |
+| [`FilledLoadingButton`](../../lib/core/widgets/buttons/filled_loading_button.dart) | `FilledButton` for an action that takes time: while `isLoading` it ignores taps at once; its spinner shows only after 300 ms and then stays at least 500 ms (`LoadingGate`). | Drive `isLoading` from `asyncValue.isLoading`. `onPressed` is non-nullable — use `isLoading` to disable. |
 | [`RoundedButton`](../../lib/core/widgets/buttons/rounded_button.dart) | Circular icon button on a `Material` fill, optional badge/count. | For FAB-like circular affordances. ⚠️ Takes a full `svgPath` and calls `SvgPicture.asset` directly, unlike every other SVG site. |
 
 ## `form_fields/`
@@ -113,14 +113,16 @@ showAppDialog<void>(
 
 | Widget | What it is | Notes |
 |---|---|---|
+| [`AppAsyncView`](../../lib/core/widgets/state_ui/app_async_view.dart) | **The one way a screen shows data it loads**: loading (skeleton after 300 ms, held 500 ms, "still loading" at 5 s), data, empty, reload bar, pull-to-refresh, failed refresh (data stays + one snackbar + "updated X ago"), full error with the failure's own message + Retry. | Pass `ref.watch(provider)`; see "Async screen" below. `bin/check_arch.sh` rejects `.when`/`.whenData`/`.maybeWhen` in feature screens and widgets. |
+| [`LastUpdatedLabel`](../../lib/core/widgets/state_ui/last_updated_label.dart) | "Updated just now / N minutes / N hours ago" for a `DateTime`, in every language's plural forms; redraws each minute. | `AppAsyncView` shows it after a failed refresh; cached data can pass its save time. |
 | [`AppSkeleton`](../../lib/core/widgets/state_ui/app_skeleton.dart) | The loading look: the real widgets drawn as shimmering bones while `enabled`. | Feed the real widgets placeholder data; see "Loading states" in presentation.md. |
 | [`StateMessage`](../../lib/core/widgets/state_ui/state_message.dart) | Base layout: centred icon + title (+ optional message + action). | Use directly for a state the two presets don't cover. |
 | [`EmptyState`](../../lib/core/widgets/state_ui/empty_state.dart) | Preset: `Icons.inbox_outlined` + title. | The empty-list state. Required `title` — e.g. `context.l10n.noItemsFoundError`. |
-| [`DefaultErrorWidget`](../../lib/core/widgets/state_ui/default_error_widget.dart) | Preset: error icon in `colorScheme.error` + localized generic message + optional retry. | The whole-screen error state. Takes `(error, stackTrace)` positionally so it drops straight into `AsyncValue.when`; shows the localized generic message rather than `error.toString()`. A screen with its own wording passes `title:` and `retryLabel:`. |
+| [`DefaultErrorWidget`](../../lib/core/widgets/state_ui/default_error_widget.dart) | Preset: error icon in `colorScheme.error` + the error's message + optional retry. | The whole-screen error state (`AppAsyncView` uses it). Takes `(error, stackTrace)` positionally. A `Failure` shows its own message (`localizeFailure`: offline reads differently from a server error); anything else the generic one, never `error.toString()`. A screen with its own wording passes `title:` and `retryLabel:`. |
 
 ## Snippets (the non-obvious ones)
 
-**Async screen — loading / error / empty pattern**
+**Async screen — `AppAsyncView`, the only way**
 
 The provider loads in `build()` and throws its Failure, so the app retry
 policy can retry a transient one (data-layer.md):
@@ -136,24 +138,38 @@ Future<List<ItemEntity>> items(Ref ref) async {
 ```
 
 ```dart
-final state = ref.watch(itemsProvider);
-
-return state.when(
+AppAsyncView(
+  value: ref.watch(itemsProvider),
   // The real list, fed placeholders, drawn as bones (presentation.md).
-  loading: () => AppSkeleton(
-    enabled: true,
-    child: ItemsList(items: ItemEntity.placeholders(6)),
-  ),
-  error: (error, stackTrace) => DefaultErrorWidget(
-    error,
-    stackTrace,
-    onRetry: () => ref.invalidate(itemsProvider),
-  ),
-  data: (items) => items.isEmpty
-      ? EmptyState(title: context.l10n.noItemsFoundError)
-      : ItemsList(items: items),
-);
+  skeleton: (context) => ItemsList(items: ItemEntity.placeholders(6)),
+  data: (context, items) => ItemsList(items: items),
+  isEmpty: (items) => items.isEmpty,
+  empty: (context) => EmptyState(title: context.l10n.noItemsFoundError),
+  onRetry: () => ref.invalidate(itemsProvider),
+  onRefresh: () => ref.refresh(itemsProvider.future), // optional
+)
 ```
+
+Never `state.when(...)` (`bin/check_arch.sh` fails on it in a screen): its
+defaults replace the data on screen with an error when a refresh fails, flash
+the skeleton for a fast answer and spin in silence on a slow one.
+`AppAsyncView` handles every state the same way:
+
+| State | Shown |
+|---|---|
+| Loading, no data (also while Riverpod retries) | Nothing for 300 ms, then the skeleton, kept ≥ 500 ms; at 5 s a "still loading" line |
+| Data | `data` |
+| Data, `isEmpty` | `empty` (never while loading or on error) |
+| Pull-to-refresh | The data; only the refresh indicator moves |
+| Reloading (a watched value changed) | The data + a thin bar on top after 300 ms |
+| Refresh failed | The data + the failure once as a snackbar + "updated X ago" |
+| Error, no data | The failure's own message + Retry |
+| Silent failure (cancelled) | What was there |
+| Not a `Failure` | The generic message + Retry; logged |
+
+The error and empty states and the "still loading" line are announced to screen
+readers once; with reduced motion the bar stands still. `data` should be
+scrollable when `onRefresh` is set.
 
 **Transient action failure — snackbar, not a full-screen error**
 (from [login_screen.dart](../../lib/features/auth/presentation/screens/login_screen.dart))
@@ -171,7 +187,7 @@ ref.listen<AsyncValue<void>>(loginProvider, (previous, next) {
 });
 ```
 
-`DefaultErrorWidget` when the screen's *content* failed to load; `context.showFailure(failure)`
+`AppAsyncView` (which uses `DefaultErrorWidget`) when the screen's *content* failed to load; `context.showFailure(failure)`
 when an *action* failed on a screen that still renders. `AppMessenger.show(String, type:, action:)` is
 the escape hatch for non-`Failure` messages.
 

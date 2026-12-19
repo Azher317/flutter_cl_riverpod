@@ -147,6 +147,37 @@ report "Navigator.push/pushNamed in a feature (use go_router: context.push / con
 
 # UI text lives in the strings files. Only UI code is checked: mock data and
 # skeleton placeholders (*_placeholder.dart) hold Arabic sample data on purpose.
+# Screens show async state only through AppAsyncView (.claude/rules/presentation.md,
+# "Loading states"): .when/.whenData/.maybeWhen in a screen or widget wipes the data
+# on a failed refresh and skips the loading timing. Inside ref.listen(...) (an
+# action's AsyncError → snackbar) they stay allowed.
+report "AsyncValue .when/.whenData/.maybeWhen in a feature screen or widget (use AppAsyncView, lib/core/widgets/state_ui/app_async_view.dart; ref.listen callbacks are fine)" \
+  "$(find lib/features -path '*/presentation/screens/*' -name '*.dart' -o -path '*/presentation/widgets/*' -name '*.dart' 2>/dev/null \
+      | grep -vE '\.(g|freezed)\.dart$' | sort | xargs -r perl -0777 -ne '
+      # Blank out every ref.listen(...) / ref.listenManual(...) call, keeping the lines.
+      my $src = $_;
+      while ($src =~ /\bref\.listen(?:Manual)?\s*(?:<[^()]*>)?\s*\(/g) {
+        my ($start, $i, $depth) = ($-[0], pos($src), 1);
+        while ($depth && $i < length $src) {
+          my $c = substr($src, $i++, 1);
+          $depth++ if $c eq "(";
+          $depth-- if $c eq ")";
+        }
+        my $call = substr($src, $start, $i - $start);
+        $call =~ s/[^\n]/ /g;
+        substr($src, $start, $i - $start) = $call;
+        pos($src) = $i;
+      }
+      while ($src =~ /\.(?:when|whenData|maybeWhen)\s*(?:<[^()]*>)?\s*\(/g) {
+        my $at = $-[0];
+        my $pre = substr($src, 0, $at);
+        next if $pre =~ m{//[^\n]*\z};
+        my $line = 1 + ($pre =~ tr/\n//);
+        my ($text) = (split /\n/, $_)[$line - 1];
+        $text =~ s/^\s+//;
+        print "$ARGV:$line: $text\n";
+      }' || true)"
+
 report "Arabic text typed into UI code (use the strings file: context.l10n, add-string skill)" \
   "$(src_files | grep -E '^lib/features/[^/]+/presentation/|^lib/shared/widgets/|^lib/shared/[^/]+/presentation/' \
       | grep -v '_placeholder\.dart$' \

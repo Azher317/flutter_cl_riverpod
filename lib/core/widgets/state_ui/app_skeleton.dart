@@ -12,12 +12,16 @@ import 'package:skeletonizer/skeletonizer.dart';
 /// has exactly the shape the screen will have when data arrives:
 ///
 /// ```dart
-/// final orders = ref.watch(ordersProvider);
-/// return AppSkeleton(
-///   enabled: orders.isLoading && !orders.hasValue,
-///   child: OrdersList(orders: orders.value ?? OrderEntity.placeholders(6)),
-/// );
+/// AppAsyncView(
+///   value: ref.watch(ordersProvider),
+///   skeleton: (context) => OrdersList(orders: OrderEntity.placeholders(6)),
+///   data: (context, orders) => OrdersList(orders: orders),
+///   onRetry: () => ref.invalidate(ordersProvider),
+/// )
 /// ```
+///
+/// Screens get it through `AppAsyncView` (which adds the timing); use it
+/// directly only for a part that is not an `AsyncValue`.
 ///
 /// Rules: .claude/rules/presentation.md ("Loading states").
 class AppSkeleton extends StatelessWidget {
