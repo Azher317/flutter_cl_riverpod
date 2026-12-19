@@ -10,7 +10,7 @@ part of 'permission_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(permissionService)
-const permissionServiceProvider = PermissionServiceProvider._();
+final permissionServiceProvider = PermissionServiceProvider._();
 
 final class PermissionServiceProvider
     extends
@@ -20,7 +20,7 @@ final class PermissionServiceProvider
           PermissionService
         >
     with $Provider<PermissionService> {
-  const PermissionServiceProvider._()
+  PermissionServiceProvider._()
     : super(
         from: null,
         argument: null,

@@ -10,12 +10,12 @@ part of 'api_consumer.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(apiConsumer)
-const apiConsumerProvider = ApiConsumerProvider._();
+final apiConsumerProvider = ApiConsumerProvider._();
 
 final class ApiConsumerProvider
     extends $FunctionalProvider<ApiConsumer, ApiConsumer, ApiConsumer>
     with $Provider<ApiConsumer> {
-  const ApiConsumerProvider._()
+  ApiConsumerProvider._()
     : super(
         from: null,
         argument: null,

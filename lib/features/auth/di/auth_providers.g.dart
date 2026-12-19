@@ -10,12 +10,12 @@ part of 'auth_providers.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(authRepository)
-const authRepositoryProvider = AuthRepositoryProvider._();
+final authRepositoryProvider = AuthRepositoryProvider._();
 
 final class AuthRepositoryProvider
     extends $FunctionalProvider<AuthRepository, AuthRepository, AuthRepository>
     with $Provider<AuthRepository> {
-  const AuthRepositoryProvider._()
+  AuthRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -51,12 +51,12 @@ final class AuthRepositoryProvider
 String _$authRepositoryHash() => r'550d6bcc5db7baf746959842e8c18b67150f6701';
 
 @ProviderFor(loginUseCase)
-const loginUseCaseProvider = LoginUseCaseProvider._();
+final loginUseCaseProvider = LoginUseCaseProvider._();
 
 final class LoginUseCaseProvider
     extends $FunctionalProvider<LoginUseCase, LoginUseCase, LoginUseCase>
     with $Provider<LoginUseCase> {
-  const LoginUseCaseProvider._()
+  LoginUseCaseProvider._()
     : super(
         from: null,
         argument: null,

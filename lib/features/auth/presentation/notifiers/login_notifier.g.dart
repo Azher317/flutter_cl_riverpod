@@ -10,11 +10,11 @@ part of 'login_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(LoginNotifier)
-const loginProvider = LoginNotifierProvider._();
+final loginProvider = LoginNotifierProvider._();
 
 final class LoginNotifierProvider
     extends $AsyncNotifierProvider<LoginNotifier, void> {
-  const LoginNotifierProvider._()
+  LoginNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -39,8 +39,7 @@ abstract class _$LoginNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -50,6 +49,6 @@ abstract class _$LoginNotifier extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, null);
+    return element.handleCreate(ref, build);
   }
 }

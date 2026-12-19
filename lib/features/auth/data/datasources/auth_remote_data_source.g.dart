@@ -12,7 +12,7 @@ part of 'auth_remote_data_source.dart';
 /// (env/fake.json, debug only).
 
 @ProviderFor(authRemoteDataSource)
-const authRemoteDataSourceProvider = AuthRemoteDataSourceProvider._();
+final authRemoteDataSourceProvider = AuthRemoteDataSourceProvider._();
 
 /// The server's sign-in, or the test account when the run has no server
 /// (env/fake.json, debug only).
@@ -27,7 +27,7 @@ final class AuthRemoteDataSourceProvider
     with $Provider<AuthRemoteDataSource> {
   /// The server's sign-in, or the test account when the run has no server
   /// (env/fake.json, debug only).
-  const AuthRemoteDataSourceProvider._()
+  AuthRemoteDataSourceProvider._()
     : super(
         from: null,
         argument: null,

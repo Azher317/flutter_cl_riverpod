@@ -10,7 +10,7 @@ part of 'secure_storage_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(flutterSecureStorage)
-const flutterSecureStorageProvider = FlutterSecureStorageProvider._();
+final flutterSecureStorageProvider = FlutterSecureStorageProvider._();
 
 final class FlutterSecureStorageProvider
     extends
@@ -20,7 +20,7 @@ final class FlutterSecureStorageProvider
           FlutterSecureStorage
         >
     with $Provider<FlutterSecureStorage> {
-  const FlutterSecureStorageProvider._()
+  FlutterSecureStorageProvider._()
     : super(
         from: null,
         argument: null,

@@ -10,12 +10,12 @@ part of 'push_providers.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(pushMessaging)
-const pushMessagingProvider = PushMessagingProvider._();
+final pushMessagingProvider = PushMessagingProvider._();
 
 final class PushMessagingProvider
     extends $FunctionalProvider<PushMessaging, PushMessaging, PushMessaging>
     with $Provider<PushMessaging> {
-  const PushMessagingProvider._()
+  PushMessagingProvider._()
     : super(
         from: null,
         argument: null,
@@ -51,7 +51,7 @@ final class PushMessagingProvider
 String _$pushMessagingHash() => r'6b23dc75eefdd211f71c20728c5c0bfe12077fdb';
 
 @ProviderFor(pushTokenRegistrar)
-const pushTokenRegistrarProvider = PushTokenRegistrarProvider._();
+final pushTokenRegistrarProvider = PushTokenRegistrarProvider._();
 
 final class PushTokenRegistrarProvider
     extends
@@ -61,7 +61,7 @@ final class PushTokenRegistrarProvider
           PushTokenRegistrar
         >
     with $Provider<PushTokenRegistrar> {
-  const PushTokenRegistrarProvider._()
+  PushTokenRegistrarProvider._()
     : super(
         from: null,
         argument: null,
@@ -103,7 +103,7 @@ String _$pushTokenRegistrarHash() =>
 // keepAlive: App-lifetime service: push.
 
 @ProviderFor(PendingPushRoute)
-const pendingPushRouteProvider = PendingPushRouteProvider._();
+final pendingPushRouteProvider = PendingPushRouteProvider._();
 
 /// Where a tapped notification wants to go, until the router can take it
 /// (it waits while the splash is up). `PushHost` opens it and clears it.
@@ -113,7 +113,7 @@ final class PendingPushRouteProvider
   /// Where a tapped notification wants to go, until the router can take it
   /// (it waits while the splash is up). `PushHost` opens it and clears it.
   // keepAlive: App-lifetime service: push.
-  const PendingPushRouteProvider._()
+  PendingPushRouteProvider._()
     : super(
         from: null,
         argument: null,
@@ -150,8 +150,7 @@ abstract class _$PendingPushRoute extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -161,7 +160,7 @@ abstract class _$PendingPushRoute extends $Notifier<String?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -178,7 +177,7 @@ abstract class _$PendingPushRoute extends $Notifier<String?> {
 // keepAlive: App-lifetime service: push.
 
 @ProviderFor(PushController)
-const pushControllerProvider = PushControllerProvider._();
+final pushControllerProvider = PushControllerProvider._();
 
 /// The push plumbing every app needs, whatever the provider:
 ///
@@ -204,7 +203,7 @@ final class PushControllerProvider
   /// Started by `PushHost`. With the default [NoPushMessaging] it does
   /// nothing.
   // keepAlive: App-lifetime service: push.
-  const PushControllerProvider._()
+  PushControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -249,8 +248,7 @@ abstract class _$PushController extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -260,6 +258,6 @@ abstract class _$PushController extends $Notifier<void> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, null);
+    return element.handleCreate(ref, build);
   }
 }

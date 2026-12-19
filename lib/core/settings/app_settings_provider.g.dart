@@ -33,10 +33,10 @@ const _$ThemeModeEnumMap = {
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(Settings)
-const settingsProvider = SettingsProvider._();
+final settingsProvider = SettingsProvider._();
 
 final class SettingsProvider extends $NotifierProvider<Settings, AppSettings> {
-  const SettingsProvider._()
+  SettingsProvider._()
     : super(
         from: null,
         argument: null,
@@ -69,8 +69,7 @@ abstract class _$Settings extends $Notifier<AppSettings> {
   AppSettings build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AppSettings, AppSettings>;
     final element =
         ref.element
@@ -80,6 +79,6 @@ abstract class _$Settings extends $Notifier<AppSettings> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

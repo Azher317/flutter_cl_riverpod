@@ -6,6 +6,9 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - build/**
+    - android/**
+    - ios/**
 
   language:
     strict-casts: true        # no silent dynamic -> T downcasts

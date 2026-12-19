@@ -7,8 +7,7 @@ import 'package:app/features/auth/domain/params/login_params.dart';
 import 'package:app/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl with SafeRepositoryCall implements AuthRepository {
-  const AuthRepositoryImpl({required AuthRemoteDataSource remoteDataSource})
-    : _remoteDataSource = remoteDataSource;
+  const AuthRepositoryImpl({required this._remoteDataSource});
 
   final AuthRemoteDataSource _remoteDataSource;
 

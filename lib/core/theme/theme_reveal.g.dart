@@ -14,7 +14,7 @@ part of 'theme_reveal.dart';
 // keepAlive: App-lifetime: read by MaterialApp for the whole run.
 
 @ProviderFor(ThemeRevealActive)
-const themeRevealActiveProvider = ThemeRevealActiveProvider._();
+final themeRevealActiveProvider = ThemeRevealActiveProvider._();
 
 /// `true` while a circular reveal runs. The app then switches the theme with
 /// no blend (`ThemeX.changeAnimation`), so the circle uncovers the final
@@ -26,7 +26,7 @@ final class ThemeRevealActiveProvider
   /// no blend (`ThemeX.changeAnimation`), so the circle uncovers the final
   /// colours, never a half-blended mix.
   // keepAlive: App-lifetime: read by MaterialApp for the whole run.
-  const ThemeRevealActiveProvider._()
+  ThemeRevealActiveProvider._()
     : super(
         from: null,
         argument: null,
@@ -64,8 +64,7 @@ abstract class _$ThemeRevealActive extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -75,6 +74,6 @@ abstract class _$ThemeRevealActive extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

@@ -14,7 +14,7 @@ part of 'sign_in_gate.dart';
 // keepAlive: lives across the push to the sign-in screen and back.
 
 @ProviderFor(SignInHandBack)
-const signInHandBackProvider = SignInHandBackProvider._();
+final signInHandBackProvider = SignInHandBackProvider._();
 
 /// True while a screen is waiting for the user to sign in so it can finish
 /// what it started (see [RequireSignIn.requireSignIn]). The router keeps
@@ -26,7 +26,7 @@ final class SignInHandBackProvider
   /// what it started (see [RequireSignIn.requireSignIn]). The router keeps
   /// the sign-in screen open while this is set, and closes it on success.
   // keepAlive: lives across the push to the sign-in screen and back.
-  const SignInHandBackProvider._()
+  SignInHandBackProvider._()
     : super(
         from: null,
         argument: null,
@@ -64,8 +64,7 @@ abstract class _$SignInHandBack extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -75,6 +74,6 @@ abstract class _$SignInHandBack extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
