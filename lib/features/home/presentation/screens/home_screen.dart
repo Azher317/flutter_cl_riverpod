@@ -180,23 +180,32 @@ class _RoomCard extends StatelessWidget {
             ),
             const SizedBox(height: Insets.small),
             for (final (action, plant) in tasks)
-              Row(
-                children: <Widget>[
-                  Checkbox(value: true, onChanged: (_) {}),
-                  const SizedBox(width: Insets.small),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      CustomText(action, style: context.textTheme.bodyLarge),
-                      CustomText(
-                        plant,
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
+              // One node for screen readers: the checkbox is read with its
+              // task, not as an unlabelled box.
+              MergeSemantics(
+                child: Row(
+                  children: <Widget>[
+                    Checkbox(value: true, onChanged: (_) {}),
+                    const SizedBox(width: Insets.small),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          CustomText(
+                            action,
+                            style: context.textTheme.bodyLarge,
+                          ),
+                          CustomText(
+                            plant,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
           ],
         ),

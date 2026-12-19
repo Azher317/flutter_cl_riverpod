@@ -12,7 +12,7 @@ The pieces:
 | Concern | File | Notes |
 |---|---|---|
 | Raw hexes | [colors/app_colors.dart](../../lib/core/theme/colors/app_colors.dart) | Brand + success/warning/info seeds. **Placeholder values** — the only file to edit when rebranding. |
-| `ColorScheme`s | [colors/color_schemes.dart](../../lib/core/theme/colors/color_schemes.dart) | `ColorScheme.fromSeed` + pinned `primary`. Light/dark from one call. |
+| `ColorScheme`s | [colors/color_schemes.dart](../../lib/core/theme/colors/color_schemes.dart) | `ColorScheme.fromSeed` + pinned `primary`. Light/dark from one call. `primary` is text too: where the brand hex reads under 4.5:1 on the mode's surfaces (a mid-tone brand in dark mode), that mode keeps Material's own tone of the brand ([color_contrast_test.dart](../../test/core/theme/color_contrast_test.dart)). |
 | Non-M3 status colours | [extra_colors.dart](../../lib/core/theme/extra_colors.dart) | `AppStatusColors` theme extension; read via `Theme.of(context).appStatusColors`. |
 | Per-component styling | [component_themes.dart](../../lib/core/theme/component_themes.dart) | One builder per Material component. Radii come from the private `_AppShapes` tiers, never ad-hoc numbers; overlays from `AppStateLayers`. |
 | Type scale | [app_text_theme.dart](../../lib/core/theme/app_text_theme.dart) | `display*`/`headline*`/`title*` get the display face; `body*`/`label*` the body face. |

@@ -21,6 +21,26 @@ void main() {
       });
     }
   }
+  brandPrimaryReadsOnSurfaces();
+}
+
+/// The brand's primary is text too (text buttons, accents on cards): it
+/// reads on its own mode's surfaces at 4.5:1 (UX step 9: in dark mode the
+/// pinned brand green was 2.65:1 on a card, found by the contrast sweep).
+void brandPrimaryReadsOnSurfaces() {
+  for (final b in Brightness.values) {
+    test('brand, ${b.name}: primary reads on every surface', () {
+      final s = AppColorSchemes.brand(b);
+      for (final surface in [
+        s.surface,
+        s.surfaceContainerLowest,
+        s.surfaceContainerLow,
+        s.surfaceContainer,
+      ]) {
+        expect(_ratio(s.primary, surface), greaterThanOrEqualTo(4.5));
+      }
+    });
+  }
 }
 
 double _ratio(Color a, Color b) {

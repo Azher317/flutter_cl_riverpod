@@ -98,7 +98,7 @@ with run_in_background; you are notified when it ends, so don't poll.
         widget tests cover those.
      4. Check `get-logs` for errors (❌ lines, `EXCEPTION CAUGHT`) and for the
         `ROUTE` line of the screen you expect.
-     5. Dark mode and 1.3× text: `set-device-config` on the same run, not new
+     5. Dark mode and large text (2.0×; 3.1× on a main screen): `set-device-config` on the same run, not new
         runs; `--reset` after.
      6. One screenshot of the end state (`xcrun simctl io "Dev iPhone" screenshot`,
         `sips -Z 600`) into `docs/reports/screens/phase-N/` (git-ignored).

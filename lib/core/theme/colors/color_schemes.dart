@@ -21,7 +21,21 @@ class AppColorSchemes {
   const AppColorSchemes._();
 
   /// The app-wide scheme consumed by `AppTheme._build`.
-  static ColorScheme brand(Brightness b) => _pinned(AppColors.brand, b);
+  ///
+  /// `primary` is also text (text buttons, links, accents on cards), so it
+  /// must read on the mode's surfaces (WCAG 4.5:1). The brand hex stays
+  /// pinned where it does; where it doesn't (a mid-tone brand in dark mode),
+  /// the mode keeps Material's own tone of the brand, as M3 intends.
+  static ColorScheme brand(Brightness b) {
+    final pinned = _pinned(AppColors.brand, b);
+    if (contrastRatio(pinned.primary, pinned.surface) >= textContrast) {
+      return pinned;
+    }
+    return ColorScheme.fromSeed(seedColor: AppColors.brand, brightness: b);
+  }
+
+  /// WCAG AA for body-size text.
+  static const double textContrast = 4.5;
 
   /// Dedicated, brightness-aware status palettes. Seeded from fixed green /
   /// amber / blue so success/warning/info stay recognizable regardless of the

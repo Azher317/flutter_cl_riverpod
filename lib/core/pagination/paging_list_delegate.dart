@@ -119,7 +119,9 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
         child: CustomText(
           context.l10n.listEnd,
           textAlign: TextAlign.center,
-          style: context.textTheme.bodySmall?.copyWith(
+          // bodyMedium: at 12 px, Arabic's thin strokes in a muted colour
+          // fell under 4.5:1 on screen (contrast sweep, UX step 9).
+          style: context.textTheme.bodyMedium?.copyWith(
             color: context.colorScheme.onSurfaceVariant,
           ),
         ),
