@@ -20,6 +20,11 @@ Arguments: `$ARGUMENTS` (the feature, then the method and path).
    `ApiEnvelope.page(payload, Model.fromJson)`.
    User-only data makes no call for a guest (rule 20).
 5. **Repository method** wrapped in `guard()`; add it to the domain contract.
+   A read worth showing offline (not a write, not a paged list) keeps its last
+   good answer instead: `cachedRead(ReadKey(Endpoints.x, params), call,
+   codec: ..., toEntity: ...)`, returning `Either<Failure, Cached<T>>`; the
+   repository adds `with CachedReads` and gets `ref.watch(readCacheProvider)`
+   in `di/` (.claude/rules/data-layer.md "Last good answer").
 6. **Usecase** (one per operation) and its provider in `di/`.
 7. **Notifier**: a load throws its Failure from `build()` (retried when
    transient); an action sets `AsyncLoading`, then `.fold()`s the `Either`

@@ -3,6 +3,21 @@ import 'package:app/core/network/convertors/nullable_date_time_convertor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  // A search query goes to the server as typed (trimmed): a backend that
+  // doesn't normalise its own data would match less if "مدرسة" went out as
+  // "مدرسه". The switch is for a backend that asks for normalised queries.
+  group('ApiEnvelope.searchQuery', () {
+    test('is off by default: the query is sent as typed, trimmed', () {
+      expect(ApiEnvelope.normalizeSearchQuery, isFalse);
+      expect(ApiEnvelope.searchQuery(' مدرسة '), 'مدرسة');
+      expect(ApiEnvelope.searchQuery('أحمد'), 'أحمد');
+    });
+    test('with the switch on, Arabic spelling is normalised', () {
+      expect(ApiEnvelope.searchQuery(' مدرسة ', normalize: true), 'مدرسه');
+      expect(ApiEnvelope.searchQuery('أحمد', normalize: true), 'احمد');
+    });
+  });
+
   group('ApiEnvelope.data', () {
     test('unwraps {data}', () {
       expect(ApiEnvelope.data({'data': 1, 'message': ''}), 1);

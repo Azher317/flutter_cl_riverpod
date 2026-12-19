@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/session/data/session_repository.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
 import 'package:app/core/session/entities/user_entity.dart';
+import 'package:app/core/storage/read_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -36,11 +38,22 @@ class Session extends _$Session {
 
   /// End the session. The router watches this state and redirects to login
   /// on its own.
+  ///
+  /// Also deletes the answers this user's reads left on the device
+  /// (read_cache.dart), so the next person on the phone never sees them.
   Future<void> logout() async {
+    final userId = state.value?.user.id;
     // Best-effort: clear in-memory state regardless of whether the disk clear
     // succeeds — "signed out" shouldn't depend on that.
     await ref.read(sessionRepositoryProvider).clear();
     state = const AsyncData(null);
+    if (userId != null) {
+      try {
+        await ref.read(readCacheProvider).clear(userId);
+      } on Object catch (e, stack) {
+        AppLogger.handle(e, stack, 'Sign-out: read cache not cleared');
+      }
+    }
     // Core cannot import feature providers to invalidate them here (that would
     // invert the dependency rule). Any user-scoped provider must watch
     // `currentUserProvider` (or be autoDispose) so it rebuilds/clears when the

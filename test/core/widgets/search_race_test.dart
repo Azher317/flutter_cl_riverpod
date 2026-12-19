@@ -1,5 +1,7 @@
 // Rules for search (.claude/rules/pagination.md): a query is sent 300 ms after
-// typing stops, normalised; a new query cancels the request before it, so an
+// typing stops, trimmed but otherwise as typed (Arabic spelling is normalised
+// only on the device, or when ApiEnvelope.normalizeSearchQuery is on); a new
+// query cancels the request before it, so an
 // old answer can never replace a newer one; a search that finds nothing says
 // what was searched and offers Clear (no Retry: nothing failed).
 import 'dart:async';
@@ -82,7 +84,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('a query is sent 300 ms after typing stops, normalised', (
+  testWidgets('a query is sent 300 ms after typing stops, as typed', (
     tester,
   ) async {
     await pumpSheet(tester);
@@ -94,8 +96,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 299));
     expect(sent, isEmpty);
     await tester.pump(const Duration(milliseconds: 1));
-    expect(sent, ['مدرسه']);
-    expect(requests.last.query, 'مدرسه');
+    expect(sent, ['مدرسة']);
+    expect(requests.last.query, 'مدرسة');
     requests.last.answer.complete(_Page(const ['x']));
     await settle(tester);
   });

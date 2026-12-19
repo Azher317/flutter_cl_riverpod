@@ -40,6 +40,7 @@
   "login": "Login",
   "loginSuccess": "Logged in successfully",
   "noConnection": "No internet connection, please check your network",
+  "offlineBanner": "No internet connection",
   "noItemsFoundError": "No items found",
   "notifications": "Notifications",
   "password": "Password",

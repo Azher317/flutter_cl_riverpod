@@ -1,6 +1,6 @@
+import 'package:app/core/network/api_envelope.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/hooks/use_debounce.dart';
-import 'package:app/core/utils/text/normalize_arabic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -19,10 +19,13 @@ class DebouncedSearch {
     required this.debounced,
   });
 
-  /// What to send and filter with: [debounced], trimmed and with Arabic
-  /// spelling normalised ([normalizeArabic]). A new value starts a new
-  /// request; the paging controller cancels the one before it.
-  String get query => normalizeArabic(debounced).trim();
+  /// What to send: [debounced], trimmed, otherwise exactly as typed
+  /// ([ApiEnvelope.searchQuery]; a backend that wants Arabic spelling
+  /// normalised turns on [ApiEnvelope.normalizeSearchQuery]). A list filtered
+  /// on the device matches it with `matchesSearch`, which normalises both
+  /// sides. A new value starts a new request; the paging controller cancels
+  /// the one before it.
+  String get query => ApiEnvelope.searchQuery(debounced);
 }
 
 DebouncedSearch useDebouncedSearch({Duration delay = Time.searchDebounce}) {

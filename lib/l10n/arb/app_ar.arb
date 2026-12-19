@@ -26,6 +26,7 @@
   "login": "تسجيل الدخول",
   "loginSuccess": "تم تسجيل الدخول بنجاح",
   "noConnection": "لا يوجد اتصال بالإنترنت، يرجى التحقق من الشبكة",
+  "offlineBanner": "لا يوجد اتصال بالإنترنت",
   "noItemsFoundError": "لا يوجد عناصر",
   "notifications": "الإشعارات",
   "password": "كلمة المرور",

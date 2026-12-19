@@ -4,6 +4,7 @@ import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/l10n/l10n.dart';
 import 'package:app/core/messaging/snackbar.dart';
+import 'package:app/core/network/reachability.dart';
 import 'package:app/core/push/push_host.dart';
 import 'package:app/core/settings/app_settings_provider.dart';
 import 'package:app/core/theme/app_fonts.dart';
@@ -13,6 +14,7 @@ import 'package:app/core/theme/theme_reveal.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/animation/reduce_motion_scope.dart';
 import 'package:app/core/widgets/branding/splash_host.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:app/main.dart';
 import 'package:app/router/app_router.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +79,14 @@ class App extends ConsumerWidget {
                   value: Theme.of(context).brightness == Brightness.dark
                       ? SystemUiOverlayStyle.light
                       : SystemUiOverlayStyle.dark,
-                  child: child ?? const SizedBox.shrink(),
+                  // "No internet connection" over every route, once
+                  // (offline_banner.dart).
+                  child: Consumer(
+                    builder: (context, ref, _) => OfflineBanner(
+                      offline: ref.watch(isOfflineProvider),
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
               ),
             ),

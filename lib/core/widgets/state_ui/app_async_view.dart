@@ -2,6 +2,7 @@ import 'package:app/core/errors/failures.dart';
 import 'package:app/core/messaging/failure_messenger.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/observability/app_logger.dart';
+import 'package:app/core/usecase/cached.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
@@ -10,6 +11,7 @@ import 'package:app/core/widgets/state_ui/default_error_widget.dart';
 import 'package:app/core/widgets/state_ui/empty_state.dart';
 import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:app/core/widgets/state_ui/loading_gate.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +41,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// | reloading | the data, a thin bar on top after 300 ms (still with reduced motion) |
 /// | refresh failed | the data, the failure once as a snackbar, "updated X ago" |
 /// | error, no data | [DefaultErrorWidget]: the failure's own message + Retry |
+/// | data from the device's cache ([Cached] with `savedAt`: the server could not be reached) | the data, "updated X ago" from the save time; no error |
+/// | the connection comes back ([OfflineBanner]) | a load that failed for the connection, or cached data, loads again by itself ([onRetry]) |
 /// | silent failure (cancelled) | what was there |
 /// | an error that is not a [Failure] | the generic message (+ Retry), logged |
 ///
@@ -101,6 +105,9 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
 
   /// The state last announced to screen readers ('error', 'empty', 'slow').
   String? _announced;
+
+  /// Whether the app was offline at the last look ([OfflineBanner.offlineOf]).
+  bool? _offline;
   bool _pulling = false;
 
   /// Keeps the data's widgets (and their scroll position) when the bar or
@@ -114,6 +121,35 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
     _sync();
     _skeletonGate.addListener(_redraw);
     _barGate.addListener(_redraw);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final offline = OfflineBanner.offlineOf(context);
+    final backOnline = _offline == true && offline == false;
+    _offline = offline;
+    if (backOnline && _failedForConnection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRetry();
+      });
+    }
+  }
+
+  /// Whether what is shown would change once the server is reachable again:
+  /// a load that failed for the connection, or a copy from the cache.
+  bool get _failedForConnection {
+    final v = _shown;
+    if (v.isLoading) return false;
+    final error = v.error;
+    if (error is NetworkFailure || error is TimeoutFailure) return true;
+    return _savedAt(v) != null;
+  }
+
+  /// The save time of data that came from the device's cache, else `null`.
+  static DateTime? _savedAt(AsyncValue<Object?> v) {
+    final data = v.hasValue ? v.value : null;
+    return data is Cached ? data.savedAt : null;
   }
 
   @override
@@ -234,8 +270,9 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
       content = KeyedSubtree(key: _contentKey, child: content);
     }
 
-    if (v.hasError && _loadedAt != null) {
-      content = _belowLabel(LastUpdatedLabel(_loadedAt!), content);
+    final labelTime = _savedAt(v) ?? (v.hasError ? _loadedAt : null);
+    if (labelTime != null) {
+      content = _belowLabel(LastUpdatedLabel(labelTime), content);
     }
     if (!_barGate.visible) return content;
     return Stack(

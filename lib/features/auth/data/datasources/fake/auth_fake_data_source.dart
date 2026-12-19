@@ -12,8 +12,18 @@ import 'package:app/features/auth/domain/params/login_params.dart';
 /// One test account, also in docs/guides/building.md "Run with no backend":
 /// phone 0770 123 4567 (international format: +964 770 123 4567), password
 /// test1234. Anything else is "wrong phone or password", as the server says.
+///
+/// [isOffline]: like the real transport, a sign-in is refused at once while
+/// the app is offline (the debug-only SIMULATE_OFFLINE switch).
 class AuthFakeDataSource implements AuthRemoteDataSource {
-  const AuthFakeDataSource({this.delay = const Duration(milliseconds: 600)});
+  const AuthFakeDataSource({
+    this.delay = const Duration(milliseconds: 600),
+    this.isOffline = _online,
+  });
+
+  static bool _online() => false;
+
+  final bool Function() isOffline;
 
   /// The test account's phone, as the Iraqi format sends it.
   static const String testPhone = '07701234567';
@@ -27,6 +37,7 @@ class AuthFakeDataSource implements AuthRemoteDataSource {
     LoginParams params, {
     Cancellation? cancelToken,
   }) async {
+    if (isOffline()) throw const NetworkException('Fake backend: offline');
     await Future<void>.delayed(delay);
     if (cancelToken?.isCancelled ?? false) throw const CancelledException();
     // Both phone formats end in the same ten digits (770 123 4567).

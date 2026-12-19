@@ -1,14 +1,16 @@
 import 'package:app/core/network/paginated.dart';
+import 'package:app/core/utils/text/normalize_arabic.dart';
 
 /// How this app's backend wraps its answers: the ONE file to rewrite for a
 /// new backend.
 ///
 /// At the start of a project, read the backend's API docs (Swagger or its
-/// guide) and make these three functions match how it answers. Nothing else
+/// guide) and make these functions match how it answers. Nothing else
 /// in `core/` knows the backend's shape: [DioConsumer] unwraps every success
 /// with [data], [NetworkErrorMapper] reads error text with [errorMessage] and
 /// [fieldErrors], paged data sources parse pages with [page], and
-/// `LanguageHeader` names the language with [languageTag].
+/// `LanguageHeader` names the language with [languageTag], and search boxes
+/// send their text through [searchQuery].
 ///
 /// The defaults below fit a backend that answers
 /// - success: `{"data": <payload>, "message": "..."}`, or the bare payload;
@@ -71,6 +73,20 @@ abstract final class ApiEnvelope {
   /// `en`, `ku`). Default: the code as is. A backend that wants another tag
   /// (`ckb` for Sorani Kurdish, say) changes only this.
   static String languageTag(String appCode) => appCode;
+
+  /// Whether a search query goes to the server with its Arabic spelling
+  /// normalised ([normalizeArabic]: أ→ا, ة→ه, …). Default off: the query is
+  /// sent as typed (trimmed), because a backend that doesn't normalise its own
+  /// data would match less ("مدرسة" sent as "مدرسه" misses "مدرسة"). Turn it
+  /// on only when the backend's docs say it normalises both sides the same way.
+  static const normalizeSearchQuery = false;
+
+  /// The search text to send for what the user typed ([typed]). [normalize]
+  /// is only for tests; the app always uses [normalizeSearchQuery].
+  static String searchQuery(
+    String typed, {
+    bool normalize = normalizeSearchQuery,
+  }) => (normalize ? normalizeArabic(typed) : typed).trim();
 
   /// Longer than this, a "message" is a dump, not a sentence for a user.
   static const maxMessageLength = 200;

@@ -6,9 +6,11 @@
 /// - tatweel (ـ) and diacritics (harakat, shadda, sukun, superscript alef)
 ///   are removed.
 ///
-/// Pure; Latin text and digits pass through unchanged. Used on the query
-/// before it is sent (`DebouncedSearch.query`) and by any client-side filter
-/// ([matchesSearch]). The backend must normalise its side the same way.
+/// Pure; Latin text and digits pass through unchanged. Used by any filter on
+/// the device ([matchesSearch]). A query sent to the server goes as typed,
+/// unless the backend asks for it normalised
+/// (`ApiEnvelope.normalizeSearchQuery`): a backend that doesn't normalise its
+/// own data would otherwise match less ("مدرسة" sent as "مدرسه").
 String normalizeArabic(String text) {
   final out = StringBuffer();
   for (final rune in text.runes) {

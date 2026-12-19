@@ -32,8 +32,8 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
   final void Function(T) onSelect;
   final String titleText;
 
-  /// Notified with the search query to send (debounced, trimmed, Arabic
-  /// letters normalised: `DebouncedSearch.query`) whenever it settles.
+  /// Notified with the search query to send (debounced, trimmed, otherwise
+  /// as typed: `DebouncedSearch.query`) whenever it settles.
   final void Function(String)? onSearch;
 
   /// Type-safe row label. Falls back to [localizedName] when omitted.
@@ -48,7 +48,7 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
     final search = useDebouncedSearch();
     final isFirstRun = useRef(true);
 
-    // Start again from page 1 whenever the normalised query settles; the
+    // Start again from page 1 whenever the query settles; the
     // controller cancels the request still running, so an older answer never
     // replaces this one. Skip the initial run: the list already loads the
     // first page on mount.

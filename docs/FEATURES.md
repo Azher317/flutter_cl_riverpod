@@ -4,6 +4,18 @@ What each feature does today, its screens and what was left out. Updated when
 a phase is done (build-phase step 5) or a small edit changes a feature. One
 section per feature, in this shape:
 
+## Offline (app-wide, core)
+
+Level 1, decided 2026-12-19: the app knows when it can't reach the server
+(no package; its own requests, settled over 1.5 s, a HEAD every 10 s while
+offline), shows "No internet connection" under the status bar on every
+screen, refuses writes at once with the no-connection message, and shows a
+read's last good answer with "updated X ago" where its repository opted in
+(`cachedRead`). Back online, what failed for the connection reloads by itself.
+
+- **Not built / decided:** no offline writing, no sync queue, no cached
+  paged lists (2026-12-19).
+
 ## home — first screen
 
 The app's first screen. Replace this section when the real Home is built.

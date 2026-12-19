@@ -49,6 +49,25 @@ this file, and `bin/build_release.sh` refuses it. The sign-in it uses
 (`lib/features/auth/data/datasources/fake/`) stays in the app; it is not
 a feature's fake data and does not block a release.
 
+### Start offline (simulator only)
+
+To see the offline banner and the refused writes without pulling a cable,
+add one switch to the fake run:
+
+```bash
+bin/flutter_quiet.sh run --dart-define-from-file=env/fake.json --dart-define=SIMULATE_OFFLINE=true
+```
+
+The app starts offline and stays offline for the whole run: the "No internet
+connection" bar shows on every screen, and sign-in (a write) is refused at
+once with the no-connection message. Sign in first in a normal fake run; the
+restored session then opens Home offline. It works only in debug builds with
+env/fake.json (`simulateOffline`, lib/core/config/debug_tools.dart); there is
+no setting for it in the app, and `bin/build_release.sh` refuses a build that
+names it. Cached data on a screen is covered by the tests
+(test/core/storage/read_cache_test.dart): fake-data features don't go through
+the network, so they never fail.
+
 ## Drive the simulator
 
 The simulator check (build-phase step 3) drives the running app with the

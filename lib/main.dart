@@ -5,6 +5,7 @@ import 'package:app/core/config/debug_tools.dart';
 import 'package:app/core/config/marionette_setup.dart';
 import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/network/api_document.dart';
+import 'package:app/core/network/reachability.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/storage/fresh_install_guard.dart';
 import 'package:app/core/storage/secure_storage_provider.dart';
@@ -72,13 +73,20 @@ Future<void> main() async {
         timeago.ArMessages(),
       ); // Arabic time labels
 
+      // Offline or online, as the app's own requests show it. The retry
+      // policy reads the same one the app shows (reachability.dart).
+      final reachability = Reachability.forApp()..followAppLifecycle();
+
       runApp(
         ProviderScope(
           // One retry policy for every provider whose load fails
-          // (retry_policy.dart): only transient failures, 3 times, quickly.
-          retry: appRetry,
+          // (retry_policy.dart): only transient failures, 3 times, quickly;
+          // no NetworkFailure retry while offline.
+          retry: (count, error) =>
+              appRetry(count, error, offline: reachability.isOffline),
           overrides: [
             sharedPreferencesProvider.overrideWith((ref) => sharedPreferences),
+            reachabilityProvider.overrideWithValue(reachability),
           ],
           // Marionette's dark-mode and text-size switches (set-device-config).
           child: marionetteEnabled

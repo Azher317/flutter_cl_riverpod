@@ -66,7 +66,7 @@ final class SessionProvider
   Session create() => Session();
 }
 
-String _$sessionHash() => r'6496fc1e8e6df6c54e6d9db6fbe0a23d130d7525';
+String _$sessionHash() => r'7fb6670920cd55ab53d06262861619ac0383010a';
 
 /// The single source of truth for the current session — a **core** concern,
 /// not owned by any feature. Holds `AsyncValue<AuthSessionEntity?>`:
