@@ -53,6 +53,19 @@ void main() {
       expect(go(RouteNames.home, mode: SignInMode.guest), isNull);
       expect(go(RouteNames.splash, mode: SignInMode.guest), RouteNames.home);
     });
+    test('guest mode: a signed-out user opening a signed-in-only screen '
+        'goes to sign-in', () {
+      const orders = '/orders';
+      String? guest(String loc, {bool signedIn = false}) => appRedirect(
+        location: loc,
+        restoring: false,
+        signedIn: signedIn,
+        mode: SignInMode.guest,
+        signedInOnly: const {orders},
+      );
+      expect(guest(orders), RouteNames.login);
+      expect(guest(orders, signedIn: true), isNull);
+    });
     test('no sign-in: everyone goes straight in', () {
       expect(go(RouteNames.splash, mode: SignInMode.none), RouteNames.home);
       expect(go(RouteNames.home, mode: SignInMode.none), isNull);
