@@ -103,7 +103,7 @@ void main() {
     await _loadNext(tester, c);
     expect(c.value.error, isA<PageLoadError>());
     expect((c.value.error! as PageLoadError).cause, failure);
-    expect(c.value.items, isNull);
+    expect(c.value.items, isEmpty);
     expect(c.value.hasNextPage, isTrue);
 
     fail = false;
@@ -146,7 +146,7 @@ void main() {
     c.refresh();
     answer.complete(_Page([], 0));
     await tester.pump();
-    expect(c.value.pages, isNull);
+    expect(c.value.pages, isEmpty);
     expect(c.value.hasNextPage, isTrue);
 
     await _loadNext(tester, c);

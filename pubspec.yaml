@@ -58,7 +58,7 @@ dependencies:
   # Utils
   clock: ^1.1.2 # AppHaptics' throttle; fake-able in tests (withClock)
   form_validator: ^2.1.1
-  infinite_scroll_pagination: ^5.2.0
+  infinite_scroll_pagination: ^6.0.0
   image_picker: ^1.0.4
   image_cropper: ^14.0.0
   url_launcher: ^6.1.10

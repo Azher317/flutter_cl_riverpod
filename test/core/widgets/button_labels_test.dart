@@ -69,7 +69,10 @@ void main() {
                   itemBuilder: (_, _, _) => const SizedBox(),
                 );
                 return state == 'error'
-                    ? delegate.firstPageErrorIndicatorBuilder!(context)
+                    ? delegate.firstPageErrorIndicatorBuilder!(
+                        context,
+                        Exception(),
+                      )
                     : delegate.noItemsFoundIndicatorBuilder!(context);
               },
             ),
@@ -99,7 +102,10 @@ void main() {
               return Column(
                 children: [
                   delegate.firstPageProgressIndicatorBuilder!(context),
-                  delegate.firstPageErrorIndicatorBuilder!(context),
+                  delegate.firstPageErrorIndicatorBuilder!(
+                    context,
+                    Exception(),
+                  ),
                   delegate.noItemsFoundIndicatorBuilder!(context),
                 ],
               );
