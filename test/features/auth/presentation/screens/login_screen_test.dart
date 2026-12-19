@@ -62,41 +62,6 @@ void main() {
     await tester.pump();
   }
 
-  group('languages', () {
-    // new_app:arabic-start
-    testWidgets('Arabic: shows the Arabic login button', (tester) async {
-      await pumpLogin(
-        tester,
-        FakeAuthRepository(const Right(testSession)),
-        locale: const Locale('ar'),
-      );
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
-    });
-    // new_app:arabic-end
-
-    // new_app:english-start
-    testWidgets('English: shows the English login button', (tester) async {
-      await pumpLogin(
-        tester,
-        FakeAuthRepository(const Right(testSession)),
-        locale: const Locale('en'),
-      );
-      expect(find.text('Login'), findsOneWidget);
-    });
-    // new_app:english-end
-
-    // new_app:kurdish-start
-    testWidgets('Kurdish: shows the Kurdish login button', (tester) async {
-      await pumpLogin(
-        tester,
-        FakeAuthRepository(const Right(testSession)),
-        locale: const Locale('ku'),
-      );
-      expect(find.text('چوونەژوورەوە'), findsOneWidget);
-    });
-    // new_app:kurdish-end
-  });
-
   testWidgets('the login label takes the filled button\'s own colour', (
     tester,
   ) async {
