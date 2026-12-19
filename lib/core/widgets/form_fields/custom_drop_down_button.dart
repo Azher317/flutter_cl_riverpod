@@ -29,7 +29,7 @@ class CustomDropdownButtonFormField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField(
       alignment: alignment ?? AlignmentDirectional.centerStart,
-      value: value,
+      initialValue: value,
       items: items,
       decoration: InputDecoration(
         fillColor: fillColor,
