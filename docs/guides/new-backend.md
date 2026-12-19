@@ -9,10 +9,12 @@ their guide); the backend fills in nothing.
 2. **Set the servers.** Fill `API_HOST` in `env/dev.json`, `env/uat.json` and
    `env/prod.json`. Leave a server you don't have yet as `*.invalid`: a build
    pointing at it stops at launch.
-3. **Match the wrapper.** Rewrite the three functions in
+3. **Match the wrapper.** Rewrite the functions in
    [api_envelope.dart](../../lib/core/network/api_envelope.dart) to match how
    this backend answers: where the payload sits on success, where the error
-   text sits, and how a page of items looks. This is the only file that knows
+   text sits, where per-field errors sit (`fieldErrors`, for 422), how a page
+   of items looks, and which `Accept-Language` tag it wants per app language
+   (`languageTag`; e.g. `ckb` instead of `ku`). This is the only file that knows
    the backend's shape. Add a test for each with a real response copied from
    the docs (saved in `test/fixtures/`, as
    [testing.md](../../.claude/rules/testing.md) says).
