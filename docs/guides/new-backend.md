@@ -15,7 +15,10 @@ their guide); the backend fills in nothing.
    text sits, where per-field errors sit (`fieldErrors`, for 422), how a page
    of items looks, and which `Accept-Language` tag it wants per app language
    (`languageTag`; e.g. `ckb` instead of `ku`). This is the only file that knows
-   the backend's shape. Add a test for each with a real response copied from
+   the backend's shape. Search: a query is sent as typed (trimmed). Only if
+   the docs say the backend normalises Arabic spelling on both sides (أ→ا,
+   ة→ه, …), set `normalizeSearchQuery = true`; otherwise "مدرسة" would go out
+   as "مدرسه" and miss what the server stores. Add a test for each with a real response copied from
    the docs (saved in `test/fixtures/`, as
    [testing.md](../../.claude/rules/testing.md) says).
 4. **Check the base path.** `ApiDocument.baseUrl` is `$host/api/user`; change

@@ -47,10 +47,13 @@ pull-to-refresh, and every state from
 | no more pages | "That's everything" |
 | pull failed | the rows stay, the failure once as a snackbar |
 
-Search: `useDebouncedSearch()` waits 300 ms; send `search.query` (normalised
-with `normalizeArabic`, lib/core/utils/text/), key the controller on it or call
-`refresh()` when it changes, and show `EmptyState.noResults` when it finds
-nothing. The backend must normalise its side the same way.
+Search: `useDebouncedSearch()` waits 300 ms; send `search.query` (trimmed,
+otherwise as typed), key the controller on it or call `refresh()` when it
+changes, and show `EmptyState.noResults` when it finds nothing. Arabic spelling
+(أ→ا, ة→ه, …) is normalised only on the device: a list filtered there uses
+`matchesSearch` (lib/core/utils/text/normalize_arabic.dart). A backend that
+wants the query normalised too turns on `ApiEnvelope.normalizeSearchQuery`
+(docs/guides/new-backend.md).
 
 Features never use `PagedListView`/`PagingListener` themselves (checked); a grid
 or sliver layout passes `controller.defaultListDelegate(...)` to its paged widget.
