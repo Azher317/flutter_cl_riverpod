@@ -5,6 +5,7 @@ import 'package:app/core/utils/constants/route_names.dart';
 import 'package:app/features/auth/presentation/screens/login_screen.dart'; // new_app:sign-in
 import 'package:app/features/home/presentation/screens/home_screen.dart';
 import 'package:app/features/splash/presentation/screens/splash_screen.dart';
+import 'package:app/router/not_found_page.dart';
 import 'package:app/router/page_transitions.dart';
 import 'package:app/router/redirect.dart';
 import 'package:app/router/route_log_observer.dart';
@@ -31,6 +32,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     refreshListenable: refreshNotifier,
     observers: [if (showDebugTools) RouteLogObserver()],
+    errorPageBuilder: notFoundPage,
     redirect: (context, state) {
       final session = ref.read(sessionProvider);
       return appRedirect(
