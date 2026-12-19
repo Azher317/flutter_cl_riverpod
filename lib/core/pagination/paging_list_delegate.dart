@@ -45,7 +45,7 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
           },
       newPageErrorIndicatorBuilder: (context) {
         return InkWell(
-          onTap: retryLastFailedRequest,
+          onTap: fetchNextPage,
           child: Padding(
             padding: Insets.smallAll,
             child: ColumnPadded(

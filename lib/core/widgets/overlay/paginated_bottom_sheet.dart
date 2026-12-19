@@ -120,39 +120,47 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
                               if (customItems != null) const Divider(),
                               // Then show the regular list
                               Expanded(
-                                child: PagedListView.separated(
-                                  pagingController: pagingController,
-                                  builderDelegate: pagingController
-                                      .defaultListDelegate(
-                                        context: context,
-                                        itemBuilder: (context, item, index) {
-                                          // RepaintBoundary isolates each row so
-                                          // scrolling doesn't force siblings to
-                                          // repaint. itemExtent is intentionally
-                                          // not used here: subtitle/leading are
-                                          // optional per item, so row height isn't
-                                          // uniform and a fixed extent would clip
-                                          // taller rows.
-                                          return RepaintBoundary(
-                                            // Picking closes the sheet; no
-                                            // further page, so no chevron.
-                                            child: AppListTile(
-                                              title: CustomText(labelOf(item)),
-                                              subtitle: subtitleBuilder?.call(
-                                                item,
-                                              ),
-                                              leading: leadingBuilder?.call(
-                                                item,
-                                              ),
-                                              onTap: () => onSelect(item),
-                                              chevron: false,
+                                child: PagingListener(
+                                  controller: pagingController,
+                                  builder: (context, state, fetchNextPage) =>
+                                      PagedListView.separated(
+                                        state: state,
+                                        fetchNextPage: fetchNextPage,
+                                        builderDelegate: pagingController
+                                            .defaultListDelegate(
+                                              context: context,
+                                              itemBuilder:
+                                                  (context, item, index) {
+                                                    // RepaintBoundary isolates each row so
+                                                    // scrolling doesn't force siblings to
+                                                    // repaint. itemExtent is intentionally
+                                                    // not used here: subtitle/leading are
+                                                    // optional per item, so row height isn't
+                                                    // uniform and a fixed extent would clip
+                                                    // taller rows.
+                                                    return RepaintBoundary(
+                                                      // Picking closes the sheet; no
+                                                      // further page, so no chevron.
+                                                      child: AppListTile(
+                                                        title: CustomText(
+                                                          labelOf(item),
+                                                        ),
+                                                        subtitle:
+                                                            subtitleBuilder
+                                                                ?.call(item),
+                                                        leading: leadingBuilder
+                                                            ?.call(item),
+                                                        onTap: () =>
+                                                            onSelect(item),
+                                                        chevron: false,
+                                                      ),
+                                                    );
+                                                  },
                                             ),
-                                          );
+                                        separatorBuilder: (context, index) {
+                                          return const Divider();
                                         },
                                       ),
-                                  separatorBuilder: (context, index) {
-                                    return const Divider();
-                                  },
                                 ),
                               ),
                             ],

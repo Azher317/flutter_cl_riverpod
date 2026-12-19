@@ -18,7 +18,10 @@ import '../helpers/render_screen.dart';
 void main() {
   setUpAll(loadScreenFonts);
 
-  final controller = PagingController<int, int>(firstPageKey: 1);
+  final controller = PagingController<int, int>(
+    getNextPageKey: (state) => state.nextIntPageKey,
+    fetchPage: (_) => const [],
+  );
   tearDownAll(controller.dispose);
 
   final views = <String, Widget>{

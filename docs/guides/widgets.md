@@ -176,8 +176,11 @@ class ItemsScreen extends HookConsumerWidget {
       keys: [search.debounced],          // recreate + reset when the query changes
     );
 
-    return PagedListView<int, ItemEntity>(
-      pagingController: controller,
+    return PagingListener(
+      controller: controller,
+      builder: (context, state, fetchNextPage) => PagedListView<int, ItemEntity>(
+      state: state,
+      fetchNextPage: fetchNextPage,
       builderDelegate: controller.defaultListDelegate(
         context: context,
         itemBuilder: (context, item, index) => ItemTile(item),
@@ -189,6 +192,7 @@ class ItemsScreen extends HookConsumerWidget {
           title: context.l10n.itemsLoadFailed, onRetry: controller.refresh),
         noItemsFoundIndicatorBuilder: (_) =>
             EmptyState(title: context.l10n.noItemsYet),
+      ),
       ),
     );
   }

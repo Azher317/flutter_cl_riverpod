@@ -57,7 +57,7 @@ abstract final class ApiEnvelope {
   }
 }
 
-/// A parsed page, ready for `PagingController.addItems`.
+/// A parsed page, ready for `PagingController.takePage`.
 final class ApiPage<T> implements Paginated<T> {
   const ApiPage(this.result, this.total);
 
