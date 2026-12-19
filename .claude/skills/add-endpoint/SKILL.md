@@ -21,7 +21,11 @@ Arguments: `$ARGUMENTS` (the feature, then the method and path).
    User-only data makes no call for a guest (rule 20).
 5. **Repository method** wrapped in `guard()`; add it to the domain contract.
 6. **Usecase** (one per operation) and its provider in `di/`.
-7. **Notifier action**: `AsyncLoading`, then `.fold()` the `Either`.
+7. **Notifier**: a load throws its Failure from `build()` (retried when
+   transient); an action sets `AsyncLoading`, then `.fold()`s the `Either`
+   (never retried), `if (!ref.mounted) return;` after the await. Both pass
+   `cancelToken: ref.cancelToken()`; every layer down to the `ApiConsumer`
+   call takes and passes an optional `Cancellation? cancelToken`.
 8. **Tests**: as [testing.md](../../rules/testing.md) "What" says for the
    data source, repository and notifier.
 9. Run the `verify` skill.

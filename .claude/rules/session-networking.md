@@ -78,6 +78,18 @@ attaching the bearer token, and a
 401 interceptor that triggers **exactly one** logout across concurrent requests
 (guarded by a `Completer`). Not a refresh-token flow — a 401 ends the session.
 Error kinds and what users see: [data-layer.md](data-layer.md) "Error handling".
+
+**Timeouts** ([network_timeouts.dart](../../lib/core/network/network_timeouts.dart), set by
+`appDioOptions`): connect 15 s, send 30 s, receive 30 s. An upload (multipart
+`FormData`) passes `extra: NetworkTimeouts.upload()` and gets 120 s to send.
+
+**Cancel when the screen is gone.** Every `ApiConsumer` verb takes an optional
+`cancelToken` (a pure-Dart `Cancellation`, core/usecase/, so use cases and
+repositories can pass it on). A provider gets one in one line, `ref.cancelToken()`
+([ref_cancel.dart](../../lib/core/network/ref_cancel.dart)): it is cancelled in
+`ref.onDispose`, so leaving the screen or a rebuild (a watched value changed) stops
+the request. It ends as the silent `CancelledFailure`: no error, no snackbar, no
+error-level log. Paged lists get theirs from the paging hook.
 Debug and UAT builds add `NetworkLogger`
 ([network_logger.dart](../../lib/core/network/network_logger.dart)): one console line per
 call, bodies masked by [redact.dart](../../lib/core/network/redact.dart).

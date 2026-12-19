@@ -122,6 +122,19 @@ showAppDialog<void>(
 
 **Async screen — loading / error / empty pattern**
 
+The provider loads in `build()` and throws its Failure, so the app retry
+policy can retry a transient one (data-layer.md):
+
+```dart
+@riverpod
+Future<List<ItemEntity>> items(Ref ref) async {
+  final result = await ref
+      .read(getItemsUseCaseProvider)
+      .call(cancelToken: ref.cancelToken());
+  return result.fold((failure) => throw failure, (items) => items);
+}
+```
+
 ```dart
 final state = ref.watch(itemsProvider);
 
@@ -170,8 +183,9 @@ class ItemsScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final search = useDebouncedSearch();
     final controller = usePagingControllerEither<ItemEntity>(
-      listen: (page) => ref.read(getItemsUseCaseProvider).call(
+      listen: (page, cancelToken) => ref.read(getItemsUseCaseProvider).call(
         ItemsParams(page: page, query: search.debounced, limit: defaultLimitSize),
+        cancelToken: cancelToken,        // cancelled when the list leaves
       ),
       keys: [search.debounced],          // recreate + reset when the query changes
     );

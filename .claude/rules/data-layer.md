@@ -36,7 +36,17 @@ in one place:
    `e.toString()` ever reaches a failure. `failure.isTransient` (offline,
    timeout, 5xx, 429) is what a retry may fix; `failure.isSilent` (a cancel)
    is never shown.
-3. Notifiers `.fold()` into `AsyncData`/`AsyncError`.
+3. Notifiers `.fold()` the `Either`, two ways:
+   - **A load** (data a screen shows) happens in `build()` and **throws** the
+     Failure: `return result.fold((f) => throw f, (v) => v);`. Only a throw from
+     `build()` reaches the app retry policy
+     ([retry_policy.dart](../../lib/core/errors/retry_policy.dart), on
+     `ProviderScope.retry`): transient failures only (`isTransient`), 3 retries
+     after ~1/2/4 s, a 429 only when its Retry-After is ≤ 10 s.
+   - **An action** (submit, delete, any write) sets `AsyncLoading`, then
+     `AsyncData`/`AsyncError` itself: never retried automatically. After the
+     `await`, `if (!ref.mounted) return;`.
+   Both pass `cancelToken: ref.cancelToken()` to the use case.
 4. Screens render through the **central presenter**: `context.showFailure(failure)`
    / `context.localizeFailure(failure)`
    ([failure_messenger.dart](../../lib/core/messaging/failure_messenger.dart)) — one

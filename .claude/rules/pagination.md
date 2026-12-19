@@ -9,8 +9,11 @@ paths:
 behind two hooks in
 [pagination_controller.dart](../../lib/core/pagination/pagination_controller.dart):
 
-- `usePagingController` — fetch signature `Future<Paginated<T>> Function(int page)`, throws on failure.
+- `usePagingController` — fetch signature `Future<Paginated<T>> Function(int page, Cancellation cancelToken)`, throws on failure.
 - `usePagingControllerEither` — fetch returns `Future<Either<Failure, Paginated<T>>>`; `Left` lands on `controller.value.error` as a `PageLoadError` (its `cause` is the `Failure`).
+
+Pass the `cancelToken` on to the use case: the hook cancels it when the list leaves
+the screen (or `keys` change), and a cancelled page is not logged.
 
 Both must be called from a `HookWidget`/`HookConsumerWidget`. Each page request is
 routed through the *current* hook, so the fetch closure (and any state it captures,
