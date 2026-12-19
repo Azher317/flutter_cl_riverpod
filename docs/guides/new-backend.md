@@ -14,7 +14,8 @@ their guide); the backend fills in nothing.
    this backend answers: where the payload sits on success, where the error
    text sits, and how a page of items looks. This is the only file that knows
    the backend's shape. Add a test for each with a real response copied from
-   the docs.
+   the docs (saved in `test/fixtures/`, as
+   [testing.md](../../.claude/rules/testing.md) says).
 4. **Check the base path.** `ApiDocument.baseUrl` is `$host/api/user`; change
    the path if this backend uses another.
 5. **Check dates.** Look at one date in the docs. A date-time with no time

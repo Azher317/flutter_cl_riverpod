@@ -22,7 +22,8 @@ Arguments: `$ARGUMENTS` (the feature, then the method and path).
 5. **Repository method** wrapped in `guard()`; add it to the domain contract.
 6. **Usecase** (one per operation) and its provider in `di/`.
 7. **Notifier action**: `AsyncLoading`, then `.fold()` the `Either`.
-8. **Tests**: the repository's failure paths, and the notifier.
+8. **Tests**: as [testing.md](../../rules/testing.md) "What" says for the
+   data source, repository and notifier.
 9. Run the `verify` skill.
 
 Copy the shape of the matching `auth` file for each step.

@@ -59,14 +59,8 @@ Snippets section only for a widget you use.
     `viewInsetsOf` (or `context.width/height`), never `MediaQuery.of(context).x`: the
     latter rebuilds the widget on every keyboard, inset or text-scale change.
 
-10. **No overflow on small phones.** A new screen gets a widget test with
-    `testAtScreenSizes` (`test/helpers/screen_sizes.dart`): 375×667 and 360×640,
-    plus the tablet sizes in apps that support tablets (added by itself).
-
-11. **Widget tests use the real providers with overrides.** Wrap the widget in
-    `ProviderScope(overrides: [...])`, overriding the repository or data source
-    provider with a fake, never the notifier itself. `pumpApp` from
-    `test/helpers/pump_app.dart` supplies theme and localizations.
+10. **Tests** (overflow at every size, provider overrides): see
+    [testing.md](testing.md).
 
 ## Loading states (skeletons)
 

@@ -19,5 +19,6 @@ paths:
 - **List and details, form and summary:** `TwoPane`. Below 720 only `start`
   shows, so put the phone layout there.
 - **Bottom navigation:** `AppShell` already switches to a side rail from 600.
-- **Test overflow at every size:** `testAtScreenSizes` already includes the
-  tablet sizes in this app (`appSupportsTablets`).
+- **Test overflow at every size:** as [testing.md](testing.md) says;
+  `testAtScreenSizes` already includes the tablet sizes in this app
+  (`appSupportsTablets`).

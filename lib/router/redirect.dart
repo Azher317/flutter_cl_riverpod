@@ -9,7 +9,8 @@ import 'package:go_router/go_router.dart'; // new_app:guest
 /// tested on its own (test/router/redirect_test.dart).
 ///
 /// [start] (debug builds only, see `debugStartRoute`) replaces the home route
-/// as the place the splash and a fresh sign-in lead to.
+/// as the place the splash and a fresh sign-in lead to. [signedInOnly] is
+/// [RouteNames.signedInOnly]; tests pass their own.
 String? appRedirect({
   required String location,
   required bool restoring,
@@ -17,6 +18,7 @@ String? appRedirect({
   bool handBack = false,
   String? start,
   SignInMode mode = AppConfig.signIn,
+  Set<String> signedInOnly = RouteNames.signedInOnly,
 }) {
   // Session still restoring from cache: hold on the splash screen.
   if (restoring) {
@@ -35,7 +37,7 @@ String? appRedirect({
     }
     // Guest mode: browse freely, except screens that need an account.
     if (location == RouteNames.splash) return home;
-    if (RouteNames.signedInOnly.contains(location)) return RouteNames.login;
+    if (signedInOnly.contains(location)) return RouteNames.login;
     return null;
   }
 

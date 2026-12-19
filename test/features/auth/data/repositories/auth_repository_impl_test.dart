@@ -60,55 +60,20 @@ void main() {
     );
   });
 
-  // Every exception the data source can let through, and the Failure the
-  // repository must turn it into (with the message carried over).
-  final cases = <String, (Object, TypeMatcher<Failure>)>{
-    'InvalidCredentialsException': (
-      const InvalidCredentialsException('m'),
-      isA<InvalidCredentialsFailure>(),
-    ),
-    'NetworkException': (const NetworkException('m'), isA<NetworkFailure>()),
-    'BadRequestException': (
-      const BadRequestException('m'),
-      isA<BadRequestFailure>(),
-    ),
-    'UnauthorizedException': (
-      const UnauthorizedException('m'),
-      isA<UnauthorizedFailure>(),
-    ),
-    'ForbiddenException': (
-      const ForbiddenException('m'),
-      isA<ForbiddenFailure>(),
-    ),
-    'NotFoundException': (const NotFoundException('m'), isA<NotFoundFailure>()),
-    'ConflictException': (const ConflictException('m'), isA<ConflictFailure>()),
-    'ServerException': (const ServerException('m'), isA<ServerFailure>()),
-    'CacheException': (const CacheException('m'), isA<CacheFailure>()),
-  };
-
-  for (final MapEntry(key: name, value: (error, matcher)) in cases.entries) {
-    test('$name maps to its Failure', () async {
-      final repo = AuthRepositoryImpl(
-        remoteDataSource: _FakeAuthRemoteDataSource(error: error),
-      );
-
-      final result = await repo.login(params);
-
-      final failure = result.fold((f) => f, (_) => null);
-      expect(failure, matcher);
-      expect(failure!.message, 'm');
-    });
-  }
-
-  test('a non-app error (e.g. a parse error) -> ServerFailure', () async {
+  // One failure is enough here: it proves login goes through guard(). The
+  // full exception -> Failure table is tested once in
+  // test/core/errors/safe_repository_call_test.dart.
+  test('a network error becomes a NetworkFailure with its message', () async {
     final repo = AuthRepositoryImpl(
       remoteDataSource: _FakeAuthRemoteDataSource(
-        error: const FormatException('bad json'),
+        error: const NetworkException('offline'),
       ),
     );
 
     final result = await repo.login(params);
 
-    expect(result.fold((f) => f, (_) => null), isA<ServerFailure>());
+    final failure = result.fold((f) => f, (_) => null);
+    expect(failure, isA<NetworkFailure>());
+    expect(failure!.message, 'offline');
   });
 }

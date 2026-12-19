@@ -5,7 +5,9 @@
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
 # colours and text styles only, go_router instead of Navigator.push, and no
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
-# l10n.md), and Kurdish strings that are really English. Comment lines never count. Runs on every commit (pre-commit hook)
+# l10n.md), Kurdish strings that are really English, and the test rules (no skip:,
+# no goldens, l10n over Arabic in find.text, overflow-only testAtScreenSizes;
+# .claude/rules/testing.md). Comment lines never count. Runs on every commit (pre-commit hook)
 # and in CI.
 set -uo pipefail
 
@@ -219,6 +221,38 @@ if [[ -f lib/l10n/arb/app_ku.arb && -f lib/l10n/arb/app_en.arb ]]; then
           print "$k: \"$ku->{$k}\"\n";
         }' 2>&1)"
 fi
+
+# Tests (.claude/rules/testing.md). A skipped test protects nothing; the
+# screenshot tag's skip lives in dart_test.yaml, not in a test file.
+report "skip: in a test (make it pass, fix the code, or let bin/new_app.sh drop it with a // new_app: marker; .claude/rules/testing.md)" \
+  "$(find test -name '*.dart' | sort | perl_scan '\bskip\s*:')"
+
+report "Arabic-script text in find.text( in a feature test (find it with l10n.*, as login_screen_test.dart does; .claude/rules/testing.md)" \
+  "$(find test/features -name '*.dart' 2>/dev/null | sort | xargs -r perl -CSD -0777 -ne '
+      while (/find\.(?:text|textContaining)\(\s*(?:const\s+)?(?:r?(?:\x27[^\x27]*\x27|\x22[^\x22]*\x22)\s*)+/g) {
+        my ($call, $at) = ($&, $-[0]);
+        next unless $call =~ /[\x{0600}-\x{06FF}\x{0750}-\x{077F}\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFF}]/;
+        my $pre = substr($_, 0, $at);
+        next if $pre =~ m{//[^\n]*\z};
+        my $line = 1 + ($pre =~ tr/\n//);
+        (my $one = $call) =~ s/\s+/ /g;
+        print "$ARGV:$line: $one\n";
+      }' || true)"
+
+report "testAtScreenSizes test not named \"... no overflow\" in a feature test (one overflow test per screen; behaviour goes in its own testWidgets at the default size; .claude/rules/testing.md)" \
+  "$(find test/features -name '*.dart' 2>/dev/null | sort | xargs -r perl -0777 -ne '
+      while (/testAtScreenSizes\(\s*(.*?),\s*\(/sg) {
+        my ($name, $at) = ($1, $-[0]);
+        next if $name =~ /overflow/i;
+        my $pre = substr($_, 0, $at);
+        next if $pre =~ m{//[^\n]*\z};
+        my $line = 1 + ($pre =~ tr/\n//);
+        (my $one = $name) =~ s/\s+/ /g;
+        print "$ARGV:$line: $one\n";
+      }' || true)"
+
+report "matchesGoldenFile in a test (whole-screen goldens break on font rendering; use renderScreen PNGs, test/helpers/render_screen.dart)" \
+  "$(grep -rn 'matchesGoldenFile' test --include='*.dart' | no_comments)"
 
 if [[ "$fail" -eq 0 ]]; then
   echo "OK: all architecture checks hold"

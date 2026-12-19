@@ -1,0 +1,12 @@
+{
+  "message": "Logged in successfully",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiJ9.fixture.token",
+    "phoneNumber": "07701234567",
+    "image": null,
+    "id": "6f1c2a9e-4b7d-4e1a-9c3f-2d5e8b7a1c40",
+    "fullName": "Ahmed Kareem",
+    "role": 1,
+    "creationDate": "2026-03-01T09:30:00Z"
+  }
+}
