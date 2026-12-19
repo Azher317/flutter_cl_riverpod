@@ -7,6 +7,7 @@
 import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -103,4 +104,42 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     expect(_shown(tester), 'Updated 2 minutes ago');
   });
+
+  // Readable everywhere (CI, 2026-12-19): at 10 px the label's Arabic glyphs
+  // are mostly blended edge pixels, which Linux measured at 3.8:1 though the
+  // colour itself is far above 4.5. It is at least the theme's smallest body
+  // size, in a colour at least 4.5:1 on the page, in light and dark.
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('ar, ${mode.name}: body size or larger, 4.5:1 on the page', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        Scaffold(body: LastUpdatedLabel(clock.now())),
+        locale: const Locale('ar'),
+        themeMode: mode,
+      );
+      final context = tester.element(find.byType(LastUpdatedLabel));
+      final theme = Theme.of(context);
+      final style = tester
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byType(LastUpdatedLabel),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!;
+      expect(
+        style.fontSize,
+        greaterThanOrEqualTo(theme.textTheme.bodySmall!.fontSize!),
+      );
+      final page = theme.scaffoldBackgroundColor;
+      final fg = style.color!.computeLuminance();
+      final bg = page.computeLuminance();
+      final ratio =
+          (fg > bg ? fg + 0.05 : bg + 0.05) / (fg > bg ? bg + 0.05 : fg + 0.05);
+      expect(ratio, greaterThanOrEqualTo(4.5));
+    });
+  }
 }

@@ -32,6 +32,10 @@ The pieces:
   28 / 32 / 48 / full. The brand's containers, overlays and buttons are 16.
 - **Arabic and Kurdish text** (`AppFontScheme.arabic` / `.kurdish`):
   letter-spacing 0 on every role, body line height 1.7, display roles 1.9.
+- **Smallest text is `bodySmall` (12).** Never `labelSmall` (10) for text
+  (`check_arch.sh`): thin glyphs, Arabic most of all, are mostly blended
+  edge pixels and measure under 4.5:1 on screen even in a colour that passes
+  on paper (Linux CI caught 3.8:1 on `onSurfaceVariant`).
 - **Touch targets** at least 48 × 48 (`MaterialTapTargetSize.padded`; draw
   smaller, never tap smaller, `check_arch.sh` blocks `shrinkWrap`); buttons
   have a minimum height, never a maximum; icon-only buttons have a `tooltip`.

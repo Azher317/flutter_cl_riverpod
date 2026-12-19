@@ -46,7 +46,11 @@ class _LastUpdatedLabelState extends State<LastUpdatedLabel> {
   Widget build(BuildContext context) {
     return CustomText(
       LastUpdatedLabel.textFor(context, widget.time, clock.now()),
-      style: context.textTheme.labelSmall?.copyWith(
+      // bodySmall (12), the theme's smallest text size, never labelSmall
+      // (10): onSurfaceVariant is 8.9:1 (light) and 10.9:1 (dark) on the
+      // surface, but 10 px Arabic glyphs are mostly blended edge pixels, which
+      // measured 3.8:1 on Linux.
+      style: context.textTheme.bodySmall?.copyWith(
         color: context.colorScheme.onSurfaceVariant,
       ),
       textAlign: TextAlign.center,

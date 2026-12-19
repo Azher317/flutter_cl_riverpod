@@ -127,6 +127,9 @@ report "non-adaptive spinner (use CircularProgressIndicator.adaptive(): the iOS 
 report "shrink-wrapped tap target (keep 48 x 48 dp: MaterialTapTargetSize.padded; draw smaller, never tap smaller)" \
   "$(grep -rn 'MaterialTapTargetSize.shrinkWrap' lib --include='*.dart' | no_comments)"
 
+report "labelSmall (10 px) for text: thin glyphs, Arabic most of all, fall under 4.5:1 on screen; bodySmall (12) is the smallest" \
+  "$(grep -rn 'textTheme.labelSmall' lib --include='*.dart' | no_comments)"
+
 report "SnackBar built outside snackbar.dart (use AppMessenger.show / showUndoSnackbar: text only, 2 lines, an action stays)" \
   "$(grep -rnE '\bSnackBar\(' lib --include='*.dart' | grep -v 'lib/core/messaging/snackbar.dart' | no_comments)"
 
