@@ -1,25 +1,41 @@
+import 'dart:async';
+
+import 'package:app/core/config/app_config.dart';
+import 'package:app/core/messaging/snackbar.dart';
+import 'package:app/core/push/push_messaging.dart';
 import 'package:app/core/push/push_providers.dart';
+import 'package:app/core/session/session_notifier.dart';
 import 'package:app/core/utils/constants/route_names.dart';
-import 'package:flutter/widgets.dart';
+import 'package:app/core/utils/extensions/common_extensions.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Starts the push plumbing ([PushController]) and hands a tapped
 /// notification's route to the router, which `core/` can't import: [open]
-/// is given by app.dart. A tap during the splash waits until the router has
-/// left it (and the redirect has run, so a signed-out user lands on login
-/// first). Never asks for the notification permission.
+/// is given by app.dart. Never asks for the notification permission.
+///
+/// - A tap waits while the splash is up, and while the user is signed out:
+///   the route is kept, sign-in shows (the redirect in a sign-in-required
+///   app; opened here in a guest app), and it opens after sign-in.
+/// - A push that arrives while the app is open shows as the app's own
+///   snackbar ([AppMessenger]) with "Open" when it has a route, never as a
+///   system banner (the adapter's part, push_messaging.dart).
 class PushHost extends ConsumerStatefulWidget {
   const PushHost({
     super.key,
     required this.routeChanges,
     required this.location,
     required this.open,
+    this.mode = AppConfig.signIn,
     required this.child,
   });
 
   final Listenable routeChanges;
   final String Function() location;
   final void Function(String route) open;
+
+  /// The app's sign-in mode ([AppConfig.signIn]); tests pass their own.
+  final SignInMode mode;
   final Widget child;
 
   @override
@@ -27,24 +43,67 @@ class PushHost extends ConsumerStatefulWidget {
 }
 
 class _PushHostState extends ConsumerState<PushHost> {
+  StreamSubscription<PushMessage>? _foreground;
+
+  /// A guest app opened sign-in for the queued route already.
+  bool _askedToSignIn = false;
+
   @override
   void initState() {
     super.initState();
     widget.routeChanges.addListener(_flush);
-    ref.listenManual(pendingPushRouteProvider, (_, _) => _flush());
+    ref
+      ..listenManual(pendingPushRouteProvider, (_, _) => _flush())
+      ..listenManual(isSignedInProvider, (_, _) => _flush());
+    _foreground = ref.read(foregroundPushesProvider).stream.listen(_show);
   }
 
   @override
   void dispose() {
     widget.routeChanges.removeListener(_flush);
+    unawaited(_foreground?.cancel());
     super.dispose();
   }
 
   void _flush() {
-    if (widget.location() == RouteNames.splash) return;
+    final here = widget.location();
+    if (here == RouteNames.splash) return;
     if (ref.read(pendingPushRouteProvider) == null) return;
+    final signedIn = ref.read(isSignedInProvider);
+    if (!signedIn && widget.mode != SignInMode.none) {
+      // Keep it for after sign-in. A guest app shows sign-in once; a
+      // sign-in-required app is already there.
+      if (widget.mode == SignInMode.guest &&
+          !_askedToSignIn &&
+          here != RouteNames.login) {
+        _askedToSignIn = true;
+        widget.open(RouteNames.login);
+      }
+      return;
+    }
+    _askedToSignIn = false;
     final route = ref.read(pendingPushRouteProvider.notifier).take();
     if (route != null) widget.open(route);
+  }
+
+  void _show(PushMessage message) {
+    final text = [
+      message.title,
+      message.body,
+    ].where((t) => t.trim().isNotEmpty).join('\n');
+    final route = message.route;
+    final l10n = AppMessenger.key.currentContext?.l10n ?? context.l10n;
+    AppMessenger.show(
+      text,
+      action: route == null
+          ? null
+          : SnackBarAction(
+              label: l10n.pushOpen,
+              onPressed: () => ref
+                  .read(pendingPushRouteProvider.notifier)
+                  .open(route, forUser: message.userId),
+            ),
+    );
   }
 
   @override
