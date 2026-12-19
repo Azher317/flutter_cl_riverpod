@@ -3,9 +3,9 @@ PODS:
   - flutter_secure_storage_darwin (10.0.0):
     - Flutter
     - FlutterMacOS
-  - image_cropper (0.0.4):
+  - image_cropper (0.0.5):
     - Flutter
-    - TOCropViewController (~> 2.7.4)
+    - TOCropViewController (~> 3.2.0)
   - image_picker_ios (0.0.1):
     - Flutter
   - shared_preferences_foundation (0.0.1):
@@ -14,7 +14,7 @@ PODS:
   - sqflite_darwin (0.0.4):
     - Flutter
     - FlutterMacOS
-  - TOCropViewController (2.7.4)
+  - TOCropViewController (3.2.0)
   - url_launcher_ios (0.0.1):
     - Flutter
 
@@ -49,12 +49,12 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
-  flutter_secure_storage_darwin: acdb3f316ed05a3e68f856e0353b133eec373a23
-  image_cropper: c4326ea50132b1e1564499e5d32a84f01fb03537
+  flutter_secure_storage_darwin: 46e401699982ee74142909676535e0f6a7321e58
+  image_cropper: cef56455944b9f4220f636635d477adc34072aa8
   image_picker_ios: 872ad7b7cb44bf470e7324191b51ee0e26f45cb9
   shared_preferences_foundation: a7c3904f2dedb3701dd1903cb152ef5e7df92422
   sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
-  TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
+  TOCropViewController: 38189148d7014abafbb2914112fd767262d22659
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
 
 PODFILE CHECKSUM: 33a6d1d1667710f79b4363f64bfb26819a55d0d2
