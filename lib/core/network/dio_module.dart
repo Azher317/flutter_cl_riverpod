@@ -5,6 +5,7 @@ import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/api_headers.dart';
 import 'package:app/core/network/authenticator.dart';
 import 'package:app/core/network/clients_lib.dart';
+import 'package:app/core/network/language_header.dart';
 import 'package:app/core/network/network_logger.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/session/session_notifier.dart';
@@ -27,6 +28,7 @@ Dio dio(Ref ref) {
       ApiHeaders.accept: ApiHeaders.applicationJson,
       ApiHeaders.contentType: ApiHeaders.applicationJson,
     }
+    ..interceptors.add(LanguageHeader(ref))
     ..interceptors.add(Authenticator(ref))
     ..interceptors.add(
       InterceptorsWrapper(

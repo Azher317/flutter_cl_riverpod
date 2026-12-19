@@ -13,6 +13,55 @@ void main() {
     });
   });
 
+  group('ApiEnvelope.fieldErrors', () {
+    test(
+      'reads {errors: {field: text | [text, ...]}}, top level or in error',
+      () {
+        expect(
+          ApiEnvelope.fieldErrors({
+            'errors': {
+              'phone': 'Already used',
+              'name': ['Too short', 'Second'],
+            },
+          }),
+          {'phone': 'Already used', 'name': 'Too short'},
+        );
+        expect(
+          ApiEnvelope.fieldErrors({
+            'error': {
+              'errors': {'email': 'Taken'},
+            },
+          }),
+          {'email': 'Taken'},
+        );
+      },
+    );
+
+    test('same filters as errorMessage: no markup, no dumps, JSON only', () {
+      expect(
+        ApiEnvelope.fieldErrors({
+          'errors': {
+            'a': '<b>x</b>',
+            'b': 'x' * 201,
+            'c': '  ',
+            'd': 3,
+            'e': ['<i>', 'Readable'],
+            'f': 'Fine',
+          },
+        }),
+        {'e': 'Readable', 'f': 'Fine'},
+      );
+      expect(ApiEnvelope.fieldErrors('errors: phone'), isEmpty);
+      expect(ApiEnvelope.fieldErrors({'errors': 'phone bad'}), isEmpty);
+      expect(ApiEnvelope.fieldErrors(null), isEmpty);
+    });
+  });
+
+  test('ApiEnvelope.languageTag: the app code as is by default', () {
+    expect(ApiEnvelope.languageTag('ar'), 'ar');
+    expect(ApiEnvelope.languageTag('ku'), 'ku');
+  });
+
   test('ApiEnvelope.page reads items and the total', () {
     final page = ApiEnvelope.page<int>({
       'items': [

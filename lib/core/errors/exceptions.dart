@@ -5,10 +5,22 @@
 
 // --- Transport ---------------------------------------------------------------
 
-/// Couldn't complete the round-trip (offline, timeout, DNS, socket error).
+/// Couldn't reach the server at all (offline, DNS, socket error).
 class NetworkException implements Exception {
   const NetworkException(this.message);
   final String message;
+}
+
+/// Reached the server, but connecting, sending or receiving took too long.
+/// Named apart from `dart:async`'s `TimeoutException`.
+class RequestTimeoutException implements Exception {
+  const RequestTimeoutException();
+}
+
+/// The request was cancelled on purpose (a superseded page, a closed screen).
+/// Never shown to a user.
+class CancelledException implements Exception {
+  const CancelledException();
 }
 
 // --- HTTP status ------------------------------------------------------------
@@ -47,7 +59,34 @@ class ConflictException implements Exception {
   final String message;
 }
 
-/// 5xx, unclassified 4xx, or a non-Dio failure (e.g. a JSON parse error).
+/// 422, or a 400 whose body names the fields at fault. [fieldErrors] maps a
+/// field name to a short message (`ApiEnvelope.fieldErrors`); may be empty.
+class ValidationException implements Exception {
+  const ValidationException(this.message, {this.fieldErrors = const {}});
+  final String message;
+  final Map<String, String> fieldErrors;
+}
+
+/// 426 — this app version is too old for the server.
+class UpdateRequiredException implements Exception {
+  const UpdateRequiredException();
+}
+
+/// 429 — too many requests. [retryAfter] comes from the `Retry-After` header
+/// (`NetworkErrorMapper.parseRetryAfter`); `null` when unknown.
+class RateLimitedException implements Exception {
+  const RateLimitedException({this.retryAfter});
+  final Duration? retryAfter;
+}
+
+/// 503 — the server is under maintenance. [retryAfter] as for 429.
+class MaintenanceException implements Exception {
+  const MaintenanceException({this.retryAfter});
+  final Duration? retryAfter;
+}
+
+/// Any other 5xx, or a transport failure that is none of the above. Its
+/// message is never shown (a 5xx body can hold a stack trace or a token).
 class ServerException implements Exception {
   const ServerException(this.message);
   final String message;

@@ -6,13 +6,17 @@ import 'package:app/core/network/paginated.dart';
 /// At the start of a project, read the backend's API docs (Swagger or its
 /// guide) and make these three functions match how it answers. Nothing else
 /// in `core/` knows the backend's shape: [DioConsumer] unwraps every success
-/// with [data], [NetworkErrorMapper] reads error text with [errorMessage],
-/// and paged data sources parse pages with [page].
+/// with [data], [NetworkErrorMapper] reads error text with [errorMessage] and
+/// [fieldErrors], paged data sources parse pages with [page], and
+/// `LanguageHeader` names the language with [languageTag].
 ///
 /// The defaults below fit a backend that answers
 /// - success: `{"data": <payload>, "message": "..."}`, or the bare payload;
 /// - error: `{"message": "..."}` or `{"error": {"message": "..."}}`;
-/// - page: `{"items": [...], "totalCount": 42}`.
+/// - field errors: `{"errors": {"phone": "...", "name": ["...", "..."]}}`
+///   (also inside `"error"`);
+/// - page: `{"items": [...], "totalCount": 42}`;
+/// - language: `Accept-Language: ar` / `en` / `ku`.
 abstract final class ApiEnvelope {
   /// The payload of a successful response, with any wrapper removed.
   ///
@@ -30,13 +34,43 @@ abstract final class ApiEnvelope {
   static String? errorMessage(Object? body) {
     if (body is! Map) return null;
     final error = body['error'];
-    final raw = body['message'] ?? (error is Map ? error['message'] : null);
+    return _userText(
+      body['message'] ?? (error is Map ? error['message'] : null),
+    );
+  }
+
+  /// Field name → short message from an error body (a 422, or a 400 that
+  /// names fields), or empty. A field with a list keeps its first readable
+  /// message. Same filters as [errorMessage]: JSON only, no markup, no dumps.
+  static Map<String, String> fieldErrors(Object? body) {
+    if (body is! Map) return const {};
+    final error = body['error'];
+    final raw = body['errors'] ?? (error is Map ? error['errors'] : null);
+    if (raw is! Map) return const {};
+    final result = <String, String>{};
+    for (final MapEntry(:key, :value) in raw.entries) {
+      if (key is! String || key.trim().isEmpty) continue;
+      final text = value is List
+          ? value.map(_userText).nonNulls.firstOrNull
+          : _userText(value);
+      if (text != null) result[key.trim()] = text;
+    }
+    return result;
+  }
+
+  /// [raw] when it is a short, plain sentence a user may read; else `null`.
+  static String? _userText(Object? raw) {
     if (raw is! String) return null;
     final message = raw.trim();
     if (message.isEmpty || message.length > maxMessageLength) return null;
     if (message.contains('<')) return null; // markup, not a sentence
     return message;
   }
+
+  /// The `Accept-Language` value for the app's language [appCode] (`ar`,
+  /// `en`, `ku`). Default: the code as is. A backend that wants another tag
+  /// (`ckb` for Sorani Kurdish, say) changes only this.
+  static String languageTag(String appCode) => appCode;
 
   /// Longer than this, a "message" is a dump, not a sentence for a user.
   static const maxMessageLength = 200;
