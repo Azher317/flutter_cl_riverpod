@@ -39,8 +39,8 @@ picture at another size.
 6. **Navigation is never a skeleton**: while loading, back, title, bottom bar
    and header actions stay real; only content is skeletonized.
 7. **No debug clutter** over content.
-8. Text scale 1.3 and a 360-wide phone don't clip (widget tests,
-   `testAtScreenSizes`).
+8. Text scale 1.3 and a 360-wide phone don't clip (the "no overflow" widget
+   test, [testing.md](testing.md)).
 
 ## On the simulator (only what a picture can't show)
 

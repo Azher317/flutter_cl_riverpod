@@ -59,7 +59,10 @@ with run_in_background; you are notified when it ends, so don't poll.
      bar (the shell draws it), so don't count that. A look-only difference in
      a shared widget, or in a screen outside this phase (the sign-in screen,
      an earlier phase's screen), is part of this run: fix it without asking
-     and list it in the report; ask only if it changes behaviour or meaning. Follow the size rule in
+     and list it in the report; ask only if it changes behaviour or meaning.
+     A bug fix gets a test that fails without the fix
+     ([testing.md](../../rules/testing.md) "Rules for every test"); its two
+     result lines go in the report. Follow the size rule in
      `.claude/rules/ui-check.md`: match the design exactly only at its own
      size; at other sizes check only that nothing breaks. Check each picture
      against the rest of `ui-check.md` too.
@@ -133,4 +136,6 @@ with run_in_background; you are notified when it ends, so don't poll.
    report is unfinished work: fix it and render again before reporting;
    tool errors, anything unexpected; and the output of `bin/session_usage.sh`
    (wall time and tokens of this session), pasted as it is. If counted is over
-   0.8M or peak context over 400K, say why.
+   0.8M or peak context over 400K, say why. Run `bin/test_weakening.sh` and
+   list each file it prints with one line saying why its `expect(` count
+   went down; the fails-first result lines of each bug fix go here too.

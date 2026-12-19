@@ -13,24 +13,43 @@ What a feature ships with:
 `test/features/<feature>/`, mirroring `lib/features/<feature>/`
 (`data/repositories/..._test.dart`, `presentation/screens/..._test.dart`).
 Helpers live in [test/helpers/](../../test/helpers/): `pumpApp` (with `textScale`),
-`testAtScreenSizes`, `testWidgetAtSizes` and `recordHaptics`.
+`testAtScreenSizes`, `testWidgetAtSizes`, `recordHaptics`, `FakeHttp` and
+`fixture()`. Saved server answers live in `test/fixtures/<feature>/`.
 
 ## What
 
-| Layer | Must cover |
-|---|---|
-| Repository | Success, and every failure path the data source can throw (each maps to its `Failure`). |
-| Notifier | Each action: loading, then data, or the `Failure` from a `Left`. |
-| Screen | Loading, error (with retry), empty and success, each as its own test, plus one interaction (a tap, a submit). |
-| Languages | Each screen once in every language file the app ships (`lib/l10n/arb/`): `pumpApp(..., locale: Locale('en'))` and the default Arabic; Kurdish when the app ships it. Assert one real string per language. |
-| Theme | Screens with custom colours or images also run once with `themeMode: ThemeMode.dark`. |
-| Sizes | Screens use `testAtScreenSizes` (it adds the tablet sizes in tablet apps), so overflow shows up per size. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 1.3). |
+| Layer | Test | Don't test |
+|---|---|---|
+| Data source | Parse a real server answer saved in `test/fixtures/<feature>/` (copied from the server or `docs/api/`), played through `FakeHttp`; one error status. Example: `test/features/auth/data/datasources/auth_remote_data_source_test.dart`. | `ApiConsumer`'s calls on their own: core tests them. |
+| Repository | Success (model → entity), and ONE failure proving it goes through `guard()`. | The exception → `Failure` table: core tests it once (`test/core/errors/safe_repository_call_test.dart`). |
+| Notifier | Each action: loading, then data or the `Failure`. | — |
+| Screen | Loading, error + retry, empty, data, each its own test; the main interaction and what it sends. Once, at the default phone size. | Text copied from the .arb files: find text with `l10n.*`. |
+| Layout | One test per screen named "… no overflow": every state at every size (`testAtScreenSizes`) in every shipped language. A shared widget uses `testWidgetAtSizes` (RTL, 360 and 412 wide, text scale 1.0 and 1.3). | Behaviour inside `testAtScreenSizes`. |
+| Theme | Screens with their own colours or images: once with `ThemeMode.dark` (`pumpApp(..., themeMode:)`). | — |
+| Generated code | Nothing (Freezed, json_serializable, riverpod codegen, the l10n classes). | — |
+
+Rules for every test:
+
+- The file and test name say the rule or bug it protects (`night_shift_test`,
+  "a 5xx never shows the server text"), never when it was written (no phase
+  or round names). A file of rules starts with a comment stating the rule and
+  where it came from.
+- The expected value comes from the plan, the design or the API contract,
+  never from the code under test. Never copy a table, enum, string or
+  constant from `lib/` into a test.
+- A test for a bug fix fails before the fix: run it once with the fix taken
+  out (`git stash push -- lib/`, run the test, `git stash pop`, run it again)
+  and put both result lines in the report.
+- A test that fails because the code is wrong stays failing: fix the code or
+  report it. Never weaken, skip or delete a test to get green.
 
 ## How
 
 - Fake the server by overriding providers (`ProviderScope(overrides: [...])`)
-  with a fake repository or data source, as the tests under `test/core/` do.
-  Never call a real server.
+  with a fake repository or data source, never the notifier itself, as the
+  tests under `test/core/` do. A data source test answers through `FakeHttp`
+  (`test/helpers/fake_http.dart`). A real HTTP request fails the test that
+  made it (`test/flutter_test_config.dart`).
 - Find widgets by what the user sees: text from `context.l10n`, semantics,
   icons. A `Key` only when nothing visible identifies it.
 - Never call `pumpAndSettle()` without a timeout on a screen that can show a
@@ -40,10 +59,12 @@ Helpers live in [test/helpers/](../../test/helpers/): `pumpApp` (with `textScale
   throws when the screen does not settle in time).
 - Run tests with `flutter test --timeout 60s` so a hang fails fast.
 - A test never depends on a random mock delay: use fixed or zero delays.
-- No `skip:`, no commented-out tests, no golden files of whole screens (screen
-  renders go to `build/screens/` through `renderScreen`).
-- A test that fails because the code is wrong stays failing: fix the code, or
-  report it. Never weaken the test to get green.
+- No `skip:` in a test file (the screenshot tag's skip in `dart_test.yaml` is
+  the one exception), no commented-out tests, no golden files of whole screens
+  (screen renders go to `build/screens/` through `renderScreen`).
+  `bin/check_arch.sh` fails on `skip:`, `matchesGoldenFile`, Arabic text in
+  `find.text(` under `test/features/`, and a `testAtScreenSizes` whose name
+  lacks "overflow".
 
 ## How often to run them
 
