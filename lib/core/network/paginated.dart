@@ -25,7 +25,7 @@ extension PaginatedExtension<T> on PagingController<int, T> {
     Paginated<T> data, {
     required PagingState<int, T> startedFrom,
   }) {
-    final loaded = (startedFrom.items?.length ?? 0) + data.result.length;
+    final loaded = startedFrom.items.length + data.result.length;
     final isLastPage = data.result.isEmpty || loaded >= data.total;
     if (isLastPage && identical(value, startedFrom)) {
       value = value.copyWith(hasNextPage: false);

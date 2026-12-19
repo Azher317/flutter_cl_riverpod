@@ -5,7 +5,7 @@ paths:
 
 # Pagination
 
-[lib/core/pagination/](../../lib/core/pagination/) wraps `infinite_scroll_pagination` 5.x
+[lib/core/pagination/](../../lib/core/pagination/) wraps `infinite_scroll_pagination` 6.x
 behind two hooks in
 [pagination_controller.dart](../../lib/core/pagination/pagination_controller.dart):
 

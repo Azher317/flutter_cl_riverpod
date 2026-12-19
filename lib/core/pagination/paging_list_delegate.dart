@@ -31,8 +31,10 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
       animateTransitions: true,
       transitionDuration: Time.small,
       firstPageErrorIndicatorBuilder:
-          firstPageErrorIndicatorBuilder ??
-          (context) {
+          (firstPageErrorIndicatorBuilder == null
+              ? null
+              : (context, _) => firstPageErrorIndicatorBuilder(context)) ??
+          (context, _) {
             return StateMessage(
               icon: Icons.error_outline,
               iconColor: context.colorScheme.error,
@@ -43,7 +45,7 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
               ),
             );
           },
-      newPageErrorIndicatorBuilder: (context) {
+      newPageErrorIndicatorBuilder: (context, _) {
         return InkWell(
           onTap: fetchNextPage,
           child: Padding(

@@ -109,7 +109,7 @@ class _PagingControllerHookState<ItemType>
   late final PagingController<int, ItemType> _controller =
       PagingController<int, ItemType>(
         getNextPageKey: (state) {
-          final last = state.keys?.lastOrNull;
+          final last = state.keys.lastOrNull;
           return last == null ? hook.page : last + 1;
         },
         fetchPage: (pageKey) => hook.onRequest(_controller, pageKey),

@@ -13,22 +13,6 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// A plugin that still compiles against an older Android SDK than the app
-// (image_cropper 9.x declares 33) fails AGP 9's AAR metadata check, because
-// its AndroidX dependencies need 34+. Compile such plugins against the app's
-// compileSdk; their minSdk and targetSdk stay as they declare. Remove once
-// every plugin declares at least the app's compileSdk.
-subprojects { sub ->
-    sub.plugins.withId("com.android.library") {
-        sub.androidComponents.finalizeDsl { ext ->
-            def appSdk = rootProject.project(":app").android.compileSdk
-            if (ext.compileSdk != null && appSdk != null && ext.compileSdk < appSdk) {
-                ext.compileSdk = appSdk
-            }
-        }
-    }
-}
-
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
