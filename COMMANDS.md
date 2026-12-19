@@ -37,8 +37,7 @@ bin/build_release.sh prod ipa
 ```bash
 bin/gates.sh                       # everything CI runs, failures only; skips code that already passed
 bin/check_arch.sh                  # architecture checks (also on every commit and in CI)
-flutter analyze
-dart run custom_lint               # Riverpod lint rules (not part of flutter analyze)
+flutter analyze                    # includes the Riverpod lint rules (riverpod_lint plugin in analysis_options.yaml)
 flutter test
 ```
 

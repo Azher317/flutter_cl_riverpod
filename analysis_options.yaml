@@ -29,8 +29,10 @@ analyzer:
     # --- re-enabled crash guard ---
     use_build_context_synchronously: warning
 
-  plugins:
-    - custom_lint
+# Riverpod's lint rules, run by the analysis server itself (dart analyze, the
+# IDE). Needs Dart >= 3.13.
+plugins:
+  riverpod_lint: ^3.2.0
 
 linter:
   rules:

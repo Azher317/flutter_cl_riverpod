@@ -31,6 +31,5 @@ jobs:
       - run: flutter pub get
       - run: bin/check_arch.sh
       - run: dart run build_runner build --delete-conflicting-outputs
-      - run: flutter analyze
-      - run: dart run custom_lint
+      - run: flutter analyze   # includes riverpod_lint (analysis_options.yaml plugins)
       - run: flutter test

@@ -67,8 +67,7 @@ if [[ "$(git status --porcelain 2>/dev/null | shasum)" != "$before" ]]; then
   echo "Commit them, then run bin/gates.sh again."
   exit 1
 fi
-step "analyze"      300 flutter analyze
-step "custom_lint"  300 dart run custom_lint
+step "analyze"      300 flutter analyze   # includes riverpod_lint (analysis_options.yaml plugins)
 
 printf '%-16s' "tests"
 t0=$SECONDS

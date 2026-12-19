@@ -27,9 +27,6 @@ doc/api/
 android/app/.cxx/
 **/*.cxx/
 
-# Tooling output
-custom_lint.log
-
 # macOS
 .DS_Store
 **/.DS_Store
