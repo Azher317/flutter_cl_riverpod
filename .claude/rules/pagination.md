@@ -47,5 +47,10 @@ pull-to-refresh, and every state from
 | no more pages | "That's everything" |
 | pull failed | the rows stay, the failure once as a snackbar |
 
+Search: `useDebouncedSearch()` waits 300 ms; send `search.query` (normalised
+with `normalizeArabic`, lib/core/utils/text/), key the controller on it or call
+`refresh()` when it changes, and show `EmptyState.noResults` when it finds
+nothing. The backend must normalise its side the same way.
+
 Features never use `PagedListView`/`PagingListener` themselves (checked); a grid
 or sliver layout passes `controller.defaultListDelegate(...)` to its paged widget.

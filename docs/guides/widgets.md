@@ -60,7 +60,7 @@ supplies fill, borders, hint style and content padding for **all** of these.
 | [`PhoneFormField`](../../lib/core/widgets/form_fields/phone_form_field.dart) | Every phone field. Iraqi-only (`07XX XXX XXXX`, live grouping, Arabic digits, pasted `+964` handled) or international (country picker), per `AppConfig.phoneFormat`. | Send `PhoneFormField.valueOf(text)`. Flags a wrong number only when complete or unfocused. Prefill with `PhoneFormField.initialText(saved)`. |
 | [`OtpField`](../../lib/core/widgets/form_fields/otp_field.dart) | N-cell one-time-code field (6 by default) on one hidden `TextField`: paste and OS code autofill work; Arabic digits accepted. | `onCompleted` verifies; set `hasError` and bump `errorTrigger` on a wrong code (shake + error haptic; next keystroke starts over). |
 | [`ResendCountdown`](../../lib/core/widgets/form_fields/resend_countdown.dart) | "Resend code in 00:45", then a Resend button. | `availableAt` from the server, else now + `OtpField.resendCooldown` (45 s). |
-| [`AppSearchField`](../../lib/core/widgets/form_fields/app_search_field.dart) | The search box: keeps its pill shape on focus, closes the keyboard on a tap elsewhere, clear button while it has text. | Pair with `useDebouncedSearch()`. |
+| [`AppSearchField`](../../lib/core/widgets/form_fields/app_search_field.dart) | The search box: keeps its pill shape on focus, closes the keyboard on a tap elsewhere, clear button while it has text. | Pair with `useDebouncedSearch()` (300 ms, `Time.searchDebounce`): send `search.query` (trimmed, Arabic spelling normalised by [`normalizeArabic`](../../lib/core/utils/text/normalize_arabic.dart)), show `search.debounced`. A list filtered on the device uses `matchesSearch(text, query)`. Nothing found: `EmptyState.noResults`. |
 | [`CustomTextFormField`](../../lib/core/widgets/form_fields/custom_text_form_field.dart) | The one text field; every other field is built on it. Text sits on the layout's start side, also when `textDirection` forces LTR (phones, prices). | Required `hintText`. Missing an option? Add a parameter here; `check_arch.sh` blocks a raw `TextFormField` in features. |
 | [`PasswordFormField`](../../lib/core/widgets/form_fields/password_form_field.dart) | Password field with a show/hide button. | Built on `CustomTextFormField`. |
 | [`CustomDropdownButtonFormField<T>`](../../lib/core/widgets/form_fields/custom_drop_down_button.dart) | Themed `DropdownButtonFormField`, `autovalidateMode` fixed to `onUserInteraction`. | For a small static option list. |
@@ -201,10 +201,10 @@ class ItemsScreen extends HookConsumerWidget {
     final search = useDebouncedSearch();
     final controller = usePagingControllerEither<ItemEntity>(
       listen: (page, cancelToken) => ref.read(getItemsUseCaseProvider).call(
-        ItemsParams(page: page, query: search.debounced, limit: defaultLimitSize),
+        ItemsParams(page: page, query: search.query, limit: defaultLimitSize),
         cancelToken: cancelToken,        // cancelled when the list leaves
       ),
-      keys: [search.debounced],          // recreate + reset when the query changes
+      keys: [search.query],   // a new query: new list; the old request is cancelled
     );
 
     return ContentBox(
@@ -215,7 +215,7 @@ class ItemsScreen extends HookConsumerWidget {
         // The real row over placeholder data: the first page's skeleton.
         skeletonRow: (context) => ItemTile(ItemEntity.placeholder()),
         // Never Retry here: nothing failed.
-        empty: (context) => search.debounced.isEmpty
+        empty: (context) => search.query.isEmpty
             ? EmptyState(title: context.l10n.noItemsYet)
             : EmptyState.noResults(
                 context,

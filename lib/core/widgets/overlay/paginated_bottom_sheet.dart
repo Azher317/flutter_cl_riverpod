@@ -56,11 +56,11 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
       if (isFirstRun.value) {
         isFirstRun.value = false;
       } else {
-        onSearch?.call(search.debounced);
+        onSearch?.call(search.query);
         pagingController.refresh();
       }
       return null;
-    }, [search.debounced]);
+    }, [search.query]);
 
     String labelOf(T item) =>
         labelBuilder?.call(item) ?? localizedName(item, settings);
@@ -116,7 +116,7 @@ class PaginatedBottomSheet<T> extends HookConsumerWidget {
                         child: AppPagedList<T>(
                           controller: pagingController,
                           separatorBuilder: (_, _) => const Divider(),
-                          empty: search.debounced.trim().isEmpty
+                          empty: search.query.isEmpty
                               ? null
                               : (context) => EmptyState.noResults(
                                   context,
