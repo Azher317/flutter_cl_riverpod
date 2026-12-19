@@ -27,6 +27,10 @@ class _Permissions implements PermissionService {
       throw UnimplementedError();
 
   @override
+  Future<bool> shouldShowRationale(AppPermission permission) =>
+      throw UnimplementedError();
+
+  @override
   Future<bool> openSettings() => throw UnimplementedError();
 }
 

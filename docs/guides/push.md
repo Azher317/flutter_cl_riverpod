@@ -34,7 +34,7 @@ OneSignal; an app without notifications changes nothing.
    `pushTokenRegistrarProvider.overrideWith((ref) => PushTokenRegistrarImpl(ref.watch(apiConsumerProvider)))`.
 5. **Ask for the permission at a good moment** (after the user did something that makes
    notifications useful, e.g. placed an order), never on first launch:
-   `ensurePermission(context, ref, AppPermission.notifications, reason: …)` — see
+   `ensurePermission(context, ref, AppPermission.notifications, reason: …, withoutIt: …)` — see
    [permissions.md](permissions.md) (and ask Azher: optional or required).
 
 ## Adapter sketches

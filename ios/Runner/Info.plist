@@ -6,6 +6,12 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>ar</string>
+			<string>ckb</string>
+			<string>en</string>
+		</array>
 		<key>CFBundleDisplayName</key>
 		<string>Starter</string>
 		<key>CFBundleExecutable</key>
@@ -47,11 +53,9 @@
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>This app needs access to the camera to take photos.</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>This app needs access to the microphone for recording audio.</string>
+		<string>To take a photo to upload, when you choose the camera.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>This app needs access to your photos to upload images.</string>
+		<string>To choose a photo from your library to upload.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

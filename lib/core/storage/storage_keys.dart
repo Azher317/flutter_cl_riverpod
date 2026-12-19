@@ -21,4 +21,8 @@ abstract class PreferenceKeys {
   /// "there is one"): a slow Keychain at launch then never opens a signed-in
   /// user as signed out (`SessionRepository.hasStoredSession`).
   static const String sessionStored = 'session_stored';
+
+  /// Prefix for "the system prompt was shown for this permission"
+  /// (`PermissionAskLog`): how Android's "don't ask again" is recognised.
+  static const String permissionAsked = 'permission_asked';
 }

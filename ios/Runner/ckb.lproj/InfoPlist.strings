@@ -1,0 +1,3 @@
+/* Purpose strings iOS shows in its permission prompts (Kurdish, Sorani). */
+"NSCameraUsageDescription" = "بۆ گرتنی وێنەیەک بۆ ناردن، کاتێک کامێرا هەڵدەبژێریت.";
+"NSPhotoLibraryUsageDescription" = "بۆ هەڵبژاردنی وێنەیەک لە کتێبخانەی وێنەکانت بۆ ناردن.";

@@ -103,7 +103,6 @@
   "permissionTitle": "ڕێگە دەدەیت؟",
   "permissionRequiredTitle": "ئەم بەشە پێویستی بە ڕێگەپێدانە",
   "permissionContinue": "بەردەوامبوون",
-  "permissionNotNow": "ئێستا نا",
   "permissionDeniedTitle": "ڕێگەپێدان کوژاوەتەوە",
   "permissionDeniedBody": "دەتوانیت لە ڕێکخستنەکاندا هەڵیبکەیت.",
   "permissionOpenSettings": "کردنەوەی ڕێکخستنەکان",
@@ -132,5 +131,9 @@
   "undo": "پاشگەزبوونەوە",
   "vibration": "لەرینەوە",
   "vibrationHint": "لەرینەوەی کورت کاتێک هەڵدەبژێریت، تەواو دەکەیت یان هەڵە دەکەیت",
-  "previewItemRemoved": "بڕگەکە سڕایەوە"
+  "previewItemRemoved": "بڕگەکە سڕایەوە",
+  "ok": "باشە",
+  "permissionNoThanks": "نا، سوپاس",
+  "permissionRestrictedTitle": "لەسەر ئەم ئامێرە بەردەست نییە",
+  "permissionRestrictedBody": "سنووردارییەک لەسەر ئەم ئامێرە ڕێگری لێ دەکات (کاتی شاشە یان ڕێکخستنەکانی دامەزراوەکەت). لەم ئەپەوە ناگۆڕدرێت."
 }

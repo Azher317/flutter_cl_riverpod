@@ -50,6 +50,32 @@ Future<bool> showConfirmDialog(
   return confirmed ?? false;
 }
 
+/// A message with one button ([buttonLabel], default "OK") and no other way
+/// out: a tap outside or back doesn't close it. For a step that must be read
+/// and always leads on (the iOS permission explanation).
+Future<void> showInfoDialog(
+  BuildContext context, {
+  required String title,
+  String? message,
+  String? buttonLabel,
+}) => showAppDialog<void>(
+  context,
+  barrierDismissible: false,
+  builder: (context) => PopScope(
+    canPop: false,
+    child: AlertDialog(
+      title: Text(title),
+      content: message == null ? null : Text(message),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(buttonLabel ?? context.l10n.ok),
+        ),
+      ],
+    ),
+  ),
+);
+
 /// "Discard changes?" with Keep editing / Discard (destructive). Returns
 /// `true` only when the user chooses Discard. Used by
 /// `UnsavedChangesScope`; call it directly only for a custom close action.

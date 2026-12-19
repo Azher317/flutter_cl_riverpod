@@ -143,7 +143,6 @@
   "permissionTitle": "Allow access?",
   "permissionRequiredTitle": "This feature needs access",
   "permissionContinue": "Continue",
-  "permissionNotNow": "Not now",
   "permissionDeniedTitle": "Access is turned off",
   "permissionDeniedBody": "You can turn it on in Settings.",
   "permissionOpenSettings": "Open Settings",
@@ -216,5 +215,9 @@
   "undo": "Undo",
   "vibration": "Vibration",
   "vibrationHint": "Short vibrations when you pick, finish or make a mistake",
-  "previewItemRemoved": "Item removed"
+  "previewItemRemoved": "Item removed",
+  "ok": "OK",
+  "permissionNoThanks": "No thanks",
+  "permissionRestrictedTitle": "Not available on this device",
+  "permissionRestrictedBody": "A restriction on this device blocks it (Screen Time or your organisation's settings). It can't be changed from this app."
 }

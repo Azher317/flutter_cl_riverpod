@@ -19,5 +19,11 @@ Runtime permissions (camera, location, notifications, …) follow
    on launch, never the plugin directly, never re-asked without a new tap.
 3. Refusal never blocks the app: optional features show their alternative; required
    ones stay unavailable with a short note.
-4. The structure ships no permission plugin (opt-in). Setting it up in an app is the
+4. iOS: no "Not now" before the system prompt (Guideline 5.1.1(iv)); Android: our
+   rationale only when `shouldShowRationale` says so. Refused for good: `withoutIt`
+   + Open Settings; restricted: a message only. `ensurePermission` does all this:
+   never write a permission dialog yourself.
+5. Declare only what the app uses; each iOS purpose string in `Info.plist` and in
+   every `*.lproj/InfoPlist.strings`, and in `declared_permissions_test.dart`.
+6. The structure ships no permission plugin (opt-in). Setting it up in an app is the
    checklist in docs/guides/permissions.md.
