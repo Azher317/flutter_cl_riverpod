@@ -87,7 +87,7 @@ interpolate `assets/images/svg/$img.svg` / `assets/images/png/$img.png` themselv
 | Widget | What it is | Notes |
 |---|---|---|
 | [`customModalBottomSheet(...)`](../../lib/core/widgets/overlay/custom_modal_bottom_sheet.dart) | `showModalBottomSheet` with root navigator, safe area, 75%-height default, optional drag handle. | Surface/shape/clip come from `bottomSheetTheme`; only sizing and behaviour are arguments. |
-| [`PaginatedBottomSheet<T>`](../../lib/core/widgets/overlay/paginated_bottom_sheet.dart) | Searchable, paginated picker list (debounced search + `RefreshIndicator` + `defaultListDelegate`). | Pass as the `child:` of `customModalBottomSheet`. It does **not** create the controller — the caller owns it. |
+| [`PaginatedBottomSheet<T>`](../../lib/core/widgets/overlay/paginated_bottom_sheet.dart) | Searchable, paginated picker list (`AppSearchField` + debounced search + `AppPagedList`; "No results for ‹query›" + Clear when a search finds nothing). | Pass as the `child:` of `customModalBottomSheet`. It does **not** create the controller — the caller owns it (an `AppPagingController` from the paging hooks). |
 | [`showAppDialog` / `showConfirmDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog; `showConfirmDialog` returns `true` only on confirm. | `check_arch.sh` blocks a raw `showDialog` in features. |
 | [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Add / Cancel row. | For a form inside a dialog. Open it with `showAppDialog`. |
 
@@ -117,7 +117,8 @@ showAppDialog<void>(
 | [`LastUpdatedLabel`](../../lib/core/widgets/state_ui/last_updated_label.dart) | "Updated just now / N minutes / N hours ago" for a `DateTime`, in every language's plural forms; redraws each minute. | `AppAsyncView` shows it after a failed refresh; cached data can pass its save time. |
 | [`AppSkeleton`](../../lib/core/widgets/state_ui/app_skeleton.dart) | The loading look: the real widgets drawn as shimmering bones while `enabled`. | Feed the real widgets placeholder data; see "Loading states" in presentation.md. |
 | [`StateMessage`](../../lib/core/widgets/state_ui/state_message.dart) | Base layout: centred icon + title (+ optional message + action). | Use directly for a state the two presets don't cover. |
-| [`EmptyState`](../../lib/core/widgets/state_ui/empty_state.dart) | Preset: `Icons.inbox_outlined` + title. | The empty-list state. Required `title` — e.g. `context.l10n.noItemsFoundError`. |
+| [`EmptyState`](../../lib/core/widgets/state_ui/empty_state.dart) | Preset: `Icons.inbox_outlined` + title. Never Retry: nothing failed. | The empty-list state. Required `title` — e.g. `context.l10n.noItemsFoundError`. A search that found nothing: `EmptyState.noResults(context, query:, onClear:)` ("No results for ‹query›" + Clear search). |
+| [`AppPagedList<T>`](../../lib/core/pagination/app_paged_list.dart) | **The one way a screen shows a paged list**: lazy rows; first page as the screen's skeleton row (×8 in `AppSkeleton`); first-page error = `DefaultErrorWidget` (failure's message + Retry); next-page error = one inline row (message + Retry), rows stay; empty = the screen's `EmptyState`, no Retry; "That's everything" at the end; pull-to-refresh keeps the rows until page 1 arrives (failure: rows stay + one snackbar). | `controller:` from `usePagingControllerEither`, `itemBuilder`, `skeletonRow` (the real row over placeholder data), `empty`, `separatorBuilder`, `padding` (from `ContentBox`). A grid or sliver layout uses `controller.defaultListDelegate(...)` for the same states. `bin/check_arch.sh` rejects `PagedListView`/`PagingListener` in features. |
 | [`DefaultErrorWidget`](../../lib/core/widgets/state_ui/default_error_widget.dart) | Preset: error icon in `colorScheme.error` + the error's message + optional retry. | The whole-screen error state (`AppAsyncView` uses it). Takes `(error, stackTrace)` positionally. A `Failure` shows its own message (`localizeFailure`: offline reads differently from a server error); anything else the generic one, never `error.toString()`. A screen with its own wording passes `title:` and `retryLabel:`. |
 
 ## Snippets (the non-obvious ones)
@@ -206,23 +207,21 @@ class ItemsScreen extends HookConsumerWidget {
       keys: [search.debounced],          // recreate + reset when the query changes
     );
 
-    return PagingListener(
-      controller: controller,
-      builder: (context, state, fetchNextPage) => PagedListView<int, ItemEntity>(
-      state: state,
-      fetchNextPage: fetchNextPage,
-      builderDelegate: controller.defaultListDelegate(
-        context: context,
+    return ContentBox(
+      builder: (context, padding) => AppPagedList<ItemEntity>(
+        controller: controller,
+        padding: padding,
         itemBuilder: (context, item, index) => ItemTile(item),
-        // Optional, each falls back to the shared one: the screen's skeleton,
-        // its own error text, its own empty state.
-        firstPageProgressIndicatorBuilder: (_) => const ItemsSkeleton(),
-        firstPageErrorIndicatorBuilder: (_) => DefaultErrorWidget(
-          Exception(), StackTrace.empty,
-          title: context.l10n.itemsLoadFailed, onRetry: controller.refresh),
-        noItemsFoundIndicatorBuilder: (_) =>
-            EmptyState(title: context.l10n.noItemsYet),
-      ),
+        // The real row over placeholder data: the first page's skeleton.
+        skeletonRow: (context) => ItemTile(ItemEntity.placeholder()),
+        // Never Retry here: nothing failed.
+        empty: (context) => search.debounced.isEmpty
+            ? EmptyState(title: context.l10n.noItemsYet)
+            : EmptyState.noResults(
+                context,
+                query: search.debounced,
+                onClear: search.controller.clear,
+              ),
       ),
     );
   }

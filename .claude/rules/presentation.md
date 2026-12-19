@@ -98,5 +98,5 @@ Snippets section only for a widget you use.
 
 ## See also
 
-- Paged lists: `usePagingControllerEither` + `controller.defaultListDelegate(...)` —
+- Paged lists: `usePagingControllerEither` + `AppPagedList` —
   [pagination.md](pagination.md).

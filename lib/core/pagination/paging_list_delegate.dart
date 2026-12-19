@@ -1,81 +1,117 @@
+import 'package:app/core/pagination/pagination_controller.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
-import 'package:app/core/widgets/column_padded.dart';
+import 'package:app/core/widgets/app_list_tile.dart';
+import 'package:app/core/widgets/state_ui/app_skeleton.dart';
+import 'package:app/core/widgets/state_ui/default_error_widget.dart';
 import 'package:app/core/widgets/state_ui/empty_state.dart';
-import 'package:app/core/widgets/state_ui/state_message.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:flutter/material.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+/// How many skeleton rows the first page shows: about one phone screen.
+const int defaultSkeletonRows = 8;
 
 Widget _pageLoader(BuildContext context) => const Center(
   child: Padding(padding: Insets.mediumAll, child: CircularProgressIndicator()),
 );
 
+/// The generic skeleton row: a list row's shape with bone text.
+Widget _genericSkeletonRow(BuildContext context) => AppListTile(
+  title: CustomText(BoneMock.name),
+  subtitle: CustomText(BoneMock.words(4)),
+  chevron: false,
+);
+
+/// The failure (or thrown object) behind a page's error.
+Object _cause(Object error) => error is PageLoadError ? error.cause : error;
+
 extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
-  /// App-wide default set of loading / error / empty indicators for a paged
-  /// list. Being an extension on the controller, it cannot be handed a
-  /// controller of a different type by mistake.
+  /// The app's states of a paged list. `AppPagedList` uses it; call it
+  /// yourself only for a grid or sliver layout.
   ///
-  /// A screen with its own first-page loading look (a skeleton), error text
-  /// or empty state passes the matching builder; the rest stay the default.
+  /// | State | Shown |
+  /// |---|---|
+  /// | first page loading | [skeletonRow] (the real row over placeholder data) × [skeletonCount] in `AppSkeleton`; default a generic row |
+  /// | first page failed | [DefaultErrorWidget]: the failure's own message (or [errorTitle]) + Retry |
+  /// | first page empty | [empty] (default "No items found"), never Retry: nothing failed |
+  /// | next page loading | a small spinner row |
+  /// | next page failed | one row: the failure's message + Retry; the rows stay |
+  /// | no more pages | one short "That's everything" line |
   PagedChildBuilderDelegate<ItemType> defaultListDelegate({
     required BuildContext context,
     required ItemWidgetBuilder<ItemType> itemBuilder,
-    WidgetBuilder? firstPageProgressIndicatorBuilder,
-    WidgetBuilder? firstPageErrorIndicatorBuilder,
-    WidgetBuilder? noItemsFoundIndicatorBuilder,
+    WidgetBuilder? skeletonRow,
+    int skeletonCount = defaultSkeletonRows,
+    Widget? skeletonSeparator,
+    EmptyState Function(BuildContext context)? empty,
+    String? errorTitle,
   }) {
+    final reduceMotion = context.reduceMotion;
     return PagedChildBuilderDelegate<ItemType>(
       itemBuilder: itemBuilder,
-      animateTransitions: true,
-      transitionDuration: Time.small,
-      firstPageErrorIndicatorBuilder:
-          (firstPageErrorIndicatorBuilder == null
-              ? null
-              : (context, _) => firstPageErrorIndicatorBuilder(context)) ??
-          (context, _) {
-            return StateMessage(
-              icon: Icons.error_outline,
-              iconColor: context.colorScheme.error,
-              title: context.l10n.defaultErrorMessage,
-              action: FilledButton(
-                onPressed: refresh,
-                child: Text(context.l10n.retry),
-              ),
-            );
-          },
-      newPageErrorIndicatorBuilder: (context, _) {
-        return InkWell(
-          onTap: fetchNextPage,
-          child: Padding(
-            padding: Insets.smallAll,
-            child: ColumnPadded(
-              children: [
-                CustomText(
-                  context.l10n.defaultErrorMessage,
-                  textAlign: TextAlign.center,
-                ),
-                const Icon(Icons.refresh),
+      animateTransitions: !reduceMotion,
+      transitionDuration: reduceMotion ? Duration.zero : Time.small,
+      firstPageProgressIndicatorBuilder: (context) {
+        final row = skeletonRow ?? _genericSkeletonRow;
+        return AppSkeleton(
+          enabled: true,
+          child: Column(
+            children: [
+              for (var i = 0; i < skeletonCount; i++) ...[
+                if (i > 0 && skeletonSeparator != null) skeletonSeparator,
+                row(context),
               ],
-            ),
+            ],
           ),
         );
       },
-      firstPageProgressIndicatorBuilder:
-          firstPageProgressIndicatorBuilder ?? _pageLoader,
-      newPageProgressIndicatorBuilder: _pageLoader,
-      noItemsFoundIndicatorBuilder:
-          noItemsFoundIndicatorBuilder ??
-          (context) {
-            return EmptyState(
-              title: context.l10n.noItemsFoundError,
-              action: FilledButton(
-                onPressed: refresh,
-                child: Text(context.l10n.retry),
+      firstPageErrorIndicatorBuilder: (context, error) => DefaultErrorWidget(
+        _cause(error),
+        StackTrace.empty,
+        title: errorTitle,
+        onRetry: refresh,
+      ),
+      newPageErrorIndicatorBuilder: (context, error) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.medium),
+        child: Row(
+          children: [
+            Expanded(
+              child: CustomText(
+                DefaultErrorWidget.messageFor(context, _cause(error)),
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colorScheme.error,
+                ),
               ),
-            );
-          },
+            ),
+            const SizedBox(width: Insets.small),
+            TextButton(
+              // At least 48 × 48 dp to tap.
+              style: TextButton.styleFrom(
+                minimumSize: const Size.square(kMinInteractiveDimension),
+              ),
+              onPressed: fetchNextPage,
+              child: Text(context.l10n.retry),
+            ),
+          ],
+        ),
+      ),
+      newPageProgressIndicatorBuilder: _pageLoader,
+      noItemsFoundIndicatorBuilder: (context) =>
+          empty?.call(context) ??
+          EmptyState(title: context.l10n.noItemsFoundError),
+      noMoreItemsIndicatorBuilder: (context) => Padding(
+        padding: Insets.mediumAll,
+        child: CustomText(
+          context.l10n.listEnd,
+          textAlign: TextAlign.center,
+          style: context.textTheme.bodySmall?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:app/core/l10n/localized_name.dart';
+import 'package:app/core/pagination/pagination_controller.dart';
 import 'package:app/core/settings/app_settings_provider.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
@@ -8,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 class CustomPaginatedDropdownFormField<T> extends HookConsumerWidget {
   const CustomPaginatedDropdownFormField({
@@ -27,7 +27,7 @@ class CustomPaginatedDropdownFormField<T> extends HookConsumerWidget {
     this.customItems,
     this.onFieldSubmitted,
   });
-  final PagingController<int, T> pagingController;
+  final AppPagingController<T> pagingController;
   final String hintText;
   final String? labelText;
   final ValueNotifier<T?> valueNotifier;
