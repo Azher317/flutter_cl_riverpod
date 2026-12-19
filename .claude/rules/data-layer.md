@@ -17,7 +17,11 @@ in one place:
    ([network_error_mapper.dart](../../lib/core/errors/network_error_mapper.dart)), which
    classifies every transport error into a typed `*Exception`
    ([exceptions.dart](../../lib/core/errors/exceptions.dart)) — one per HTTP status the UI
-   may branch on (400/401/403/404/409) plus `NetworkException`/`ServerException`.
+   may branch on (400/401/403/404/409, 422 → `ValidationException` with
+   `fieldErrors`, 426 update required, 429 rate limited and 503 maintenance, both
+   with `retryAfter` from `Retry-After`, capped at 1 h), other 4xx → bad request,
+   other 5xx → `ServerException('')`; plus `NetworkException` (no connection),
+   `RequestTimeoutException` and `CancelledException`.
    A data source adds an `on <AppException>` catch only when its endpoint
    *reinterprets* a status (auth's login turns 401 `UnauthorizedException` into
    `InvalidCredentialsException` —
@@ -27,17 +31,23 @@ in one place:
    ([safe_repository_call.dart](../../lib/core/errors/safe_repository_call.dart)), mapping
    each exception to its mirroring `Failure`
    ([failures.dart](../../lib/core/errors/failures.dart), `sealed`). A trailing bare
-   `catch` collapses stray non-app errors (e.g. a `fromJson` parse error) to
-   `ServerFailure`.
+   `catch` logs stray non-app errors (e.g. a `fromJson` parse error) with
+   `AppLogger.handle` and returns `UnknownFailure` (empty message): no
+   `e.toString()` ever reaches a failure. `failure.isTransient` (offline,
+   timeout, 5xx, 429) is what a retry may fix; `failure.isSilent` (a cancel)
+   is never shown.
 3. Notifiers `.fold()` into `AsyncData`/`AsyncError`.
 4. Screens render through the **central presenter**: `context.showFailure(failure)`
    / `context.localizeFailure(failure)`
    ([failure_messenger.dart](../../lib/core/messaging/failure_messenger.dart)) — one
    localized `switch` over the sealed `Failure`, never re-written per screen.
    Exception messages carry only backend text (or empty); generic user-facing
-   wording is localized here.
+   wording is localized here. The backend's text is shown only for 400, 403,
+   404, 409, 422 (and other 4xx); every other kind always shows our own text.
 
-Adding a `Failure` breaks two exhaustive switches — `guard()` and `localizeFailure()`.
+Adding a `Failure` means its exception, a mapper branch, a `guard()` branch and a
+`localizeFailure()` case (with its string in every ARB); set `isTransient`/`isSilent`
+if they aren't false.
 
 # The backend's shape
 

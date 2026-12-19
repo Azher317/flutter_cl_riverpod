@@ -6,14 +6,34 @@
   "crop": "Crop",
   "darkMode": "Dark Mode",
   "defaultErrorMessage": "An error occurred, please try again later",
-  "badRequest": "Invalid request, please check your input",
+  "badRequest": "Check what you entered and try again",
   "conflict": "This conflicts with existing data",
   "forbidden": "You don't have permission to perform this action",
   "notFound": "The requested item was not found",
   "serverError": "A server error occurred, please try again later",
+  "timeoutError": "The server is taking too long to answer. Try again.",
+  "rateLimitedSeconds": "{n, plural, =1{The service is busy. Try again in 1 second.} other{The service is busy. Try again in {n} seconds.}}",
+  "@rateLimitedSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitedMinutes": "{n, plural, =1{The service is busy. Try again in 1 minute.} other{The service is busy. Try again in {n} minutes.}}",
+  "@rateLimitedMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitedLater": "The service is busy. Try again a little later.",
+  "maintenanceError": "The service is under maintenance. Try again later.",
+  "updateRequired": "A newer version of the app is needed. Update the app to continue.",
   "sessionExpired": "Your session has expired, please sign in again",
   "fieldRequired": "This field is required",
-  "invalidCredentials": "Invalid phone number or password",
+  "invalidCredentials": "The phone number or password is wrong",
   "invalidFieldValue": "Invalid field value",
   "lightMode": "Light Mode",
   "locationPermissionIsRequiredToContinue": "Location permission is required to continue",

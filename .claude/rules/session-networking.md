@@ -70,9 +70,14 @@ inside the provider, not the annotation. Each `keepAlive: true` carries a one-li
 comment saying which case above it is.
 
 Dio is configured in [dio_module.dart](../../lib/core/network/dio_module.dart): base URL
-from `ApiDocument`, an `Authenticator` interceptor attaching the bearer token, and a
+from `ApiDocument`, a `LanguageHeader` interceptor
+([language_header.dart](../../lib/core/network/language_header.dart)) sending
+`Accept-Language` (the language the app shows, read per request, so a switch applies
+at once; the tag comes from `ApiEnvelope.languageTag`), an `Authenticator` interceptor
+attaching the bearer token, and a
 401 interceptor that triggers **exactly one** logout across concurrent requests
 (guarded by a `Completer`). Not a refresh-token flow — a 401 ends the session.
+Error kinds and what users see: [data-layer.md](data-layer.md) "Error handling".
 Debug and UAT builds add `NetworkLogger`
 ([network_logger.dart](../../lib/core/network/network_logger.dart)): one console line per
 call, bodies masked by [redact.dart](../../lib/core/network/redact.dart).

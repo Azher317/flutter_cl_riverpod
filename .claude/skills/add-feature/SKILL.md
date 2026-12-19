@@ -62,5 +62,7 @@ Copy the shape of the matching `auth` file. The `clr-*` snippets in
 
 Two gotchas: a request model needs `@freezedRequest` (with a bare `@freezed`,
 Freezed only emits `toJson()` when a `fromJson` factory exists, leaving a
-send-only body with no serializer), and adding a `Failure` breaks two
-exhaustive switches — `guard()` and `localizeFailure()`.
+send-only body with no serializer), and a new `Failure` kind is a core change:
+its exception, mapper branch, `guard()` branch and `localizeFailure()` case
+(data-layer.md). Show errors with `context.showFailure`, which already stays
+quiet for a cancelled call (`failure.isSilent`).
