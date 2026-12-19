@@ -5,6 +5,7 @@ class PushMessage {
     this.title = '',
     this.body = '',
     this.route,
+    this.userId,
     this.data = const {},
   });
 
@@ -15,6 +16,11 @@ class PushMessage {
   /// with the backend on one data key (e.g. `route`) and read it in the
   /// adapter; screens never parse payloads.
   final String? route;
+
+  /// The account the notification is for (the payload's user id, e.g.
+  /// `user_id`), or `null` when the backend doesn't say. A push for another
+  /// account than the signed-in one is dropped (`PushController`).
+  final String? userId;
 
   /// The raw data payload, for anything app-specific.
   final Map<String, Object?> data;
@@ -36,8 +42,12 @@ abstract interface class PushMessaging {
 
   Stream<String> get tokenRefreshes;
 
-  /// Notifications that arrive while the app is open (to refresh a badge or
-  /// a list). Showing them is the adapter's job.
+  /// Notifications that arrive while the app is open. The app shows them
+  /// itself, as an in-app snackbar with "Open" (`PushHost`): the adapter
+  /// must NOT also show a system banner while the app is in the foreground
+  /// (FCM: `setForegroundNotificationPresentationOptions(alert: false, …)`
+  /// on iOS and no local notification on Android; OneSignal: call
+  /// `event.preventDefault()` in the foreground listener).
   Stream<PushMessage> get foreground;
 
   /// Taps on a notification while the app runs (background or foreground).

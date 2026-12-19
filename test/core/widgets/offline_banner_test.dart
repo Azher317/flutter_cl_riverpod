@@ -91,6 +91,65 @@ void main() {
       expect(find.text('top 40'), findsOneWidget);
     });
 
+    // Rule: the bar says "No internet connection" only when the internet
+    // itself fails; when only our server can't be reached it says so
+    // (run 6, part 0).
+    testWidgets('only the server down: the bar says the server can\'t be '
+        'reached, not "no internet"', (tester) async {
+      await pumpApp(
+        tester,
+        const OfflineBanner(offline: true, serverDown: true, child: SizedBox()),
+        locale: const Locale('en'),
+      );
+      expect(find.text(_en.serverUnreachableBanner), findsOneWidget);
+      expect(find.text(_en.offlineBanner), findsNothing);
+    });
+
+    testWidgets('no internet either: the bar keeps "No internet connection"', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        const OfflineBanner(offline: true, child: SizedBox()),
+        locale: const Locale('en'),
+      );
+      expect(find.text(_en.offlineBanner), findsOneWidget);
+      expect(find.text(_en.serverUnreachableBanner), findsNothing);
+    });
+
+    // Rule: Retry on a no-connection error checks the server once before it
+    // reloads, so a connection that is back counts at once; another error's
+    // Retry checks nothing (run 6, part 0).
+    for (final (name, failure, checks) in [
+      ('a no-connection error', const NetworkFailure(''), 1),
+      ('a server error', const ServerFailure(''), 0),
+    ]) {
+      testWidgets('Retry on $name: $checks server check(s) first', (
+        tester,
+      ) async {
+        final log = <String>[];
+        await pumpApp(
+          tester,
+          OfflineBanner(
+            offline: true,
+            onRecheck: () async {
+              log.add('recheck');
+              return true;
+            },
+            child: DefaultErrorWidget(
+              failure,
+              StackTrace.empty,
+              onRetry: () => log.add('retry'),
+            ),
+          ),
+          locale: const Locale('en'),
+        );
+        await tester.tap(find.text(_en.retry));
+        await tester.pump();
+        expect(log, [...List.filled(checks, 'recheck'), 'retry']);
+      });
+    }
+
     testWidgets('announced to screen readers once each time it appears', (
       tester,
     ) async {

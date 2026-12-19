@@ -8,7 +8,7 @@ OneSignal; an app without notifications changes nothing.
 | `PushMessaging` | [push_messaging.dart](../../lib/core/push/push_messaging.dart) | The seam to the provider: init, token, refreshes, taps, launch tap. Default `NoPushMessaging`. |
 | `PushTokenRegistrar` | same | Tells your backend about the token. Default `NoPushTokenRegistrar`. |
 | `PushController` | [push_providers.dart](../../lib/core/push/push_providers.dart) | Sends the token while signed in (launch, sign-in, refresh); withdraws it right after sign-out; queues a tapped notification's route. |
-| `PushHost` | [push_host.dart](../../lib/core/push/push_host.dart) | In `app.dart`: starts the controller and opens the queued route through the router once the splash is gone. |
+| `PushHost` | [push_host.dart](../../lib/core/push/push_host.dart) | In `app.dart`: starts the controller, opens the queued route through the router once the splash is gone and the user is signed in, and shows foreground pushes as the app's snackbar with "Open". |
 
 ## Turning it on in an app
 
@@ -17,8 +17,13 @@ OneSignal; an app without notifications changes nothing.
    iOS project changes (APNs key, capabilities, `google-services.json`, …).
 2. **Write the adapter** `lib/core/push/<provider>_push_messaging.dart`
    implementing `PushMessaging` (sketches below). It is the only file importing the
-   provider's package. It maps the payload to `PushMessage(route: …)`: agree with the
-   backend on one data key, e.g. `route: "/orders/42"`.
+   provider's package. It maps the payload to `PushMessage(route: …, userId: …)`: agree
+   with the backend on the data keys, e.g. `route: "/orders/42"` and `user_id: "17"`.
+   Add each route the backend sends to `RouteNames.pushTargets` (`/orders/:id`).
+   In the foreground the adapter must **not** show a system banner (FCM: iOS
+   `setForegroundNotificationPresentationOptions(alert: false, badge: true, sound: false)`,
+   no local notification on Android; OneSignal: `event.preventDefault()` in the
+   foreground listener): the app shows its own snackbar.
 3. **Write the registrar** `lib/core/push/data/push_token_registrar_impl.dart` with
    your two endpoints through `ApiConsumer` (e.g. `PUT /devices` with
    `{token, platform}`, `DELETE /devices/{token}`). Unregister runs after sign-out, so
@@ -45,8 +50,9 @@ class FcmPushMessaging implements PushMessaging {
 
   @override
   Future<void> init() async {
-    // Foreground display: iOS via setForegroundNotificationPresentationOptions;
-    // Android needs flutter_local_notifications to show onMessage pushes.
+    // Foreground: no system banner; the app shows its own snackbar (PushHost).
+    await _fcm.setForegroundNotificationPresentationOptions(
+      alert: false, badge: true, sound: false);
   }
 
   @override
@@ -72,6 +78,7 @@ class FcmPushMessaging implements PushMessaging {
     title: m.notification?.title ?? '',
     body: m.notification?.body ?? '',
     route: m.data['route'] as String?,
+    userId: m.data['user_id'] as String?,
     data: m.data,
   );
 }
@@ -80,12 +87,23 @@ class FcmPushMessaging implements PushMessaging {
 **OneSignal** (`onesignal_flutter`): `init()` calls `OneSignal.initialize(appId)`;
 `token()` is the push subscription id; `taps` comes from the notification click
 listener (`event.notification.additionalData?['route']`); `foreground` from the
-foreground-display listener. OneSignal shows foreground notifications itself. A tap
+foreground-display listener, where `event.preventDefault()` stops OneSignal's own
+banner (the app shows its snackbar). A tap
 that launched the app arrives through the same click listener, so `initialTap()` can
 return `null`.
 
 ## Rules
 
 - Screens never import a provider package or parse payloads; they get routes.
-- A tap opens through the router (`PushHost`), so redirects (signed out → login) apply.
+- A tap opens through the router (`PushHost`), only once signed in: a tap while
+  signed out keeps its route, sign-in shows (opened by `PushHost` in a guest app), and
+  the route opens after sign-in.
+- Only routes in `RouteNames.pushTargets` open; anything else (unknown, external)
+  opens Home and is logged.
+- A push whose `userId` is not the signed-in user's is dropped and logged (checked at
+  the tap and again after a sign-in).
+- **Foreground choice (decided 2026-12-19):** a push that arrives while the app is
+  open is the app's own snackbar (`AppMessenger`, info) with "Open" when it has a
+  route; never a system banner. An app that wants banners changes the adapter and
+  `PushHost._show`, and says so here.
 - Never request the notification permission inside `init()` or on launch.

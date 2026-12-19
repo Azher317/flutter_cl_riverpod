@@ -6,9 +6,12 @@
 // --- Transport ---------------------------------------------------------------
 
 /// Couldn't reach the server at all (offline, DNS, socket error).
+/// [serverDown]: the internet works, only our server doesn't answer
+/// (`Reachability.serverDown`).
 class NetworkException implements Exception {
-  const NetworkException(this.message);
+  const NetworkException(this.message, {this.serverDown = false});
   final String message;
+  final bool serverDown;
 }
 
 /// Reached the server, but connecting, sending or receiving took too long.

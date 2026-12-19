@@ -61,17 +61,81 @@ final class ReachabilityProvider
   }
 }
 
-String _$reachabilityHash() => r'1997a47be092bb895006b3adc14f3a54ae07cb73';
+String _$reachabilityHash() => r'da622dd3a8a7d1a6502c98e6d7cd2b51fd006fee';
+
+/// The settled [ConnectionStatus].
+// keepAlive: App-lifetime service: the connection state.
+
+@ProviderFor(Connection)
+final connectionProvider = ConnectionProvider._();
+
+/// The settled [ConnectionStatus].
+// keepAlive: App-lifetime service: the connection state.
+final class ConnectionProvider
+    extends $NotifierProvider<Connection, ConnectionStatus> {
+  /// The settled [ConnectionStatus].
+  // keepAlive: App-lifetime service: the connection state.
+  ConnectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectionHash();
+
+  @$internal
+  @override
+  Connection create() => Connection();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectionStatus value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectionStatus>(value),
+    );
+  }
+}
+
+String _$connectionHash() => r'f9c5a1e7f7ff01c378be6ae3edc7b622e593b394';
+
+/// The settled [ConnectionStatus].
+// keepAlive: App-lifetime service: the connection state.
+
+abstract class _$Connection extends $Notifier<ConnectionStatus> {
+  ConnectionStatus build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ConnectionStatus, ConnectionStatus>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ConnectionStatus, ConnectionStatus>,
+              ConnectionStatus,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Whether the server is unreachable (settled), for the widgets that show it.
 // keepAlive: App-lifetime service: the connection state.
 
-@ProviderFor(IsOffline)
+@ProviderFor(isOffline)
 final isOfflineProvider = IsOfflineProvider._();
 
 /// Whether the server is unreachable (settled), for the widgets that show it.
 // keepAlive: App-lifetime service: the connection state.
-final class IsOfflineProvider extends $NotifierProvider<IsOffline, bool> {
+
+final class IsOfflineProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
   /// Whether the server is unreachable (settled), for the widgets that show it.
   // keepAlive: App-lifetime service: the connection state.
   IsOfflineProvider._()
@@ -90,7 +154,13 @@ final class IsOfflineProvider extends $NotifierProvider<IsOffline, bool> {
 
   @$internal
   @override
-  IsOffline create() => IsOffline();
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return isOffline(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
@@ -101,25 +171,4 @@ final class IsOfflineProvider extends $NotifierProvider<IsOffline, bool> {
   }
 }
 
-String _$isOfflineHash() => r'90d7674550867d7694cf1870c2f169770fd82582';
-
-/// Whether the server is unreachable (settled), for the widgets that show it.
-// keepAlive: App-lifetime service: the connection state.
-
-abstract class _$IsOffline extends $Notifier<bool> {
-  bool build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
+String _$isOfflineHash() => r'9d1f3848e8f9acb17ffe23fde0e1b08b0e91672e';

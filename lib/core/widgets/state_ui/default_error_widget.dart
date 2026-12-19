@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:app/core/errors/failures.dart';
 import 'package:app/core/messaging/failure_messenger.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:app/core/widgets/state_ui/state_message.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +13,10 @@ import 'package:flutter/material.dart';
 /// A [Failure] shows its own message (`localizeFailure`: offline reads
 /// differently from a server error); any other error shows the generic one.
 /// Screens get it through `AppAsyncView`.
+///
+/// Retry on a [NetworkFailure] first checks the server once, right away
+/// ([OfflineBanner.recheck]), so a connection that is back counts at once
+/// instead of at the next 10 s check.
 class DefaultErrorWidget extends StatelessWidget {
   const DefaultErrorWidget(
     this.error,
@@ -38,6 +45,11 @@ class DefaultErrorWidget extends StatelessWidget {
     return text.isEmpty ? context.l10n.defaultErrorMessage : text;
   }
 
+  Future<void> _retry(BuildContext context) async {
+    if (error is NetworkFailure) await OfflineBanner.recheck(context);
+    onRetry?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     return StateMessage(
@@ -47,7 +59,7 @@ class DefaultErrorWidget extends StatelessWidget {
       action: onRetry == null
           ? null
           : FilledButton(
-              onPressed: onRetry,
+              onPressed: () => unawaited(_retry(context)),
               child: Text(retryLabel ?? context.l10n.retry),
             ),
     );

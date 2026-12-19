@@ -41,6 +41,9 @@ class FakeAuthRepository implements AuthRepository {
 
 /// In-memory [SessionRepository]: nothing touches secure storage.
 class FakeSessionRepository implements SessionRepository {
+  @override
+  bool get hasStoredSession => cached != null;
+
   AuthSessionEntity? cached;
 
   @override

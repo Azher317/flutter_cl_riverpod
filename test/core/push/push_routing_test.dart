@@ -1,0 +1,219 @@
+// Rules for where a notification leads (lib/core/push/, run 6): a tap while
+// signed out keeps its destination, shows sign-in and opens it after
+// sign-in; a route that is not allow-listed opens Home; a push for another
+// account than the signed-in one is dropped; a push that arrives while the
+// app is open shows as the app's own snackbar with "Open".
+import 'dart:async';
+
+import 'package:app/core/config/app_config.dart';
+import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/push/push_host.dart';
+import 'package:app/core/push/push_messaging.dart';
+import 'package:app/core/push/push_providers.dart';
+import 'package:app/core/session/entities/user_entity.dart';
+import 'package:app/core/session/session_notifier.dart';
+import 'package:app/core/utils/constants/route_names.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_app.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+
+UserEntity _user(String id) => UserEntity(
+  id: id,
+  role: 0,
+  name: 'n',
+  phone: '07700000001',
+  createdAt: '2026-01-01',
+);
+
+class _Messaging implements PushMessaging {
+  // Closed in tearDown.
+  // ignore: close_sinks
+  final taps_ = StreamController<PushMessage>.broadcast();
+  // ignore: close_sinks
+  final foreground_ = StreamController<PushMessage>.broadcast();
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<String?> token() async => null;
+
+  @override
+  Stream<String> get tokenRefreshes => const Stream.empty();
+
+  @override
+  Stream<PushMessage> get foreground => foreground_.stream;
+
+  @override
+  Stream<PushMessage> get taps => taps_.stream;
+
+  @override
+  Future<PushMessage?> initialTap() async => null;
+
+  @override
+  String get platform => 'ios';
+}
+
+/// The signed-in user, set by the test (`null`: signed out).
+class _User extends Notifier<UserEntity?> {
+  @override
+  UserEntity? build() => null;
+
+  void set(UserEntity? user) => state = user;
+}
+
+final _userState = NotifierProvider<_User, UserEntity?>(_User.new);
+
+void main() {
+  late _Messaging messaging;
+  late ValueNotifier<String> location;
+  late List<String> opened;
+
+  Future<ProviderContainer> pumpHost(
+    WidgetTester tester, {
+    UserEntity? user,
+    String at = RouteNames.home,
+    SignInMode mode = SignInMode.required,
+  }) async {
+    messaging = _Messaging();
+    location = ValueNotifier(at);
+    opened = [];
+    addTearDown(messaging.taps_.close);
+    addTearDown(messaging.foreground_.close);
+    await pumpApp(
+      tester,
+      Consumer(
+        builder: (context, ref, _) => PushHost(
+          routeChanges: location,
+          location: () => location.value,
+          open: (route) {
+            opened.add(route);
+            location.value = route;
+          },
+          mode: mode,
+          child: const SizedBox(),
+        ),
+      ),
+      locale: const Locale('en'),
+      messenger: true,
+      overrides: [
+        pushMessagingProvider.overrideWithValue(messaging),
+        pushTargetsProvider.overrideWithValue({'/', '/orders/:id'}),
+        currentUserProvider.overrideWith((ref) => ref.watch(_userState)),
+        isSignedInProvider.overrideWith((ref) => ref.watch(_userState) != null),
+      ],
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PushHost)),
+    );
+    container.read(_userState.notifier).set(user);
+    await tester.pump();
+    return container;
+  }
+
+  Future<void> tap(WidgetTester tester, PushMessage message) async {
+    messaging.taps_.add(message);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  /// Signs [user] in; the sign-in screen gives way to Home.
+  Future<void> signIn(
+    WidgetTester tester,
+    ProviderContainer container,
+    UserEntity user,
+  ) async {
+    container.read(_userState.notifier).set(user);
+    location.value = RouteNames.home;
+    await tester.pump();
+  }
+
+  testWidgets('a tap while signed out waits on sign-in, then opens after '
+      'sign-in', (tester) async {
+    final container = await pumpHost(tester, at: RouteNames.login);
+    await tap(tester, const PushMessage(route: '/orders/42'));
+    expect(opened, isEmpty);
+    expect(container.read(pendingPushRouteProvider), '/orders/42');
+
+    await signIn(tester, container, _user('1'));
+    expect(opened, ['/orders/42']);
+    expect(container.read(pendingPushRouteProvider), isNull);
+  });
+
+  testWidgets('a guest app opens sign-in for it, once', (tester) async {
+    final container = await pumpHost(tester, mode: SignInMode.guest);
+    await tap(tester, const PushMessage(route: '/orders/42'));
+    expect(opened, [RouteNames.login]);
+
+    await signIn(tester, container, _user('1'));
+    expect(opened, [RouteNames.login, '/orders/42']);
+  });
+
+  testWidgets('signed in: a tap opens at once', (tester) async {
+    await pumpHost(tester, user: _user('1'));
+    await tap(tester, const PushMessage(route: '/orders/42', userId: '1'));
+    expect(opened, ['/orders/42']);
+  });
+
+  testWidgets('a route that is not allow-listed opens Home', (tester) async {
+    await pumpHost(tester, user: _user('1'), at: '/orders/7');
+    for (final bad in ['/admin/delete-all', 'https://evil.example/x', '//x']) {
+      opened.clear();
+      await tap(tester, PushMessage(route: bad));
+      expect(opened, [RouteNames.home], reason: bad);
+      location.value = '/orders/7';
+    }
+  });
+
+  testWidgets('a push for another account is dropped', (tester) async {
+    await pumpHost(tester, user: _user('1'));
+    await tap(tester, const PushMessage(route: '/orders/42', userId: '2'));
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('a push for another account tapped while signed out is '
+      'dropped when someone else signs in', (tester) async {
+    final container = await pumpHost(tester, at: RouteNames.login);
+    await tap(tester, const PushMessage(route: '/orders/42', userId: '2'));
+    await signIn(tester, container, _user('1'));
+    expect(opened, isEmpty);
+    expect(container.read(pendingPushRouteProvider), isNull);
+  });
+
+  testWidgets('a push while the app is open: the app\'s snackbar with '
+      '"Open", which opens it', (tester) async {
+    await pumpHost(tester, user: _user('1'));
+    messaging.foreground_.add(
+      const PushMessage(
+        title: 'Order 42',
+        body: 'On its way',
+        route: '/orders/42',
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Order 42'), findsOneWidget);
+    expect(opened, isEmpty);
+    // Let the snackbar finish sliding in before tapping it.
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.text(_en.pushOpen));
+    await tester.pump();
+    expect(opened, ['/orders/42']);
+  });
+
+  testWidgets('a push for another account while the app is open shows '
+      'nothing', (tester) async {
+    await pumpHost(tester, user: _user('1'));
+    messaging.foreground_.add(
+      const PushMessage(title: 'Order 42', route: '/orders/42', userId: '2'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Order 42'), findsNothing);
+  });
+}

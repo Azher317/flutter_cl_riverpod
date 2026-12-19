@@ -46,9 +46,11 @@ in one place:
      `NetworkFailure` retry while the app knows it is offline.
    - **An action** (submit, delete, any write) sets `AsyncLoading`, then
      `AsyncData`/`AsyncError` itself: never retried automatically. After the
-     `await`, `if (!ref.mounted) return;`. While offline the write is refused
-     before it is sent (`NetworkFailure`, the no-connection message);
-     nothing is queued.
+     `await`, `if (!ref.mounted) return;`. While offline the write first
+     checks the server once, at once (`Reachability.recheck`, 3 s): sent if
+     it answers, otherwise refused before it is sent (`NetworkFailure`, the
+     no-connection message, or "can't reach the server" when only our
+     server is down); nothing is queued.
    Both pass `cancelToken: ref.cancelToken()` to the use case.
 4. Screens render through the **central presenter**: `context.showFailure(failure)`
    / `context.localizeFailure(failure)`
@@ -61,6 +63,18 @@ in one place:
 Adding a `Failure` means its exception, a mapper branch, a `guard()` branch and a
 `localizeFailure()` case (with its string in every ARB); set `isTransient`/`isSilent`
 if they aren't false.
+
+# Stale after a long absence
+
+A load whose screen should be fresh when the user comes back adds one line
+to its provider: `ref.refreshWhenStale()` (default: older than 5 min) or
+`ref.refreshWhenStale(after: Duration(minutes: 30))`
+([stale_after.dart](../../lib/core/lifecycle/stale_after.dart)). When the
+app returns after 5+ minutes in the background, each such load older than
+its limit reloads; the screen keeps its data meanwhile (`AppAsyncView`'s
+thin bar). A short trip away reloads nothing. Never call `invalidate` from
+a lifecycle listener of your own: there is one listener, in
+`core/lifecycle/` (checked).
 
 # Last good answer (offline reads)
 

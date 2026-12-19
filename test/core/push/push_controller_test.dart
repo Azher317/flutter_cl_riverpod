@@ -76,6 +76,8 @@ void main() {
         pushMessagingProvider.overrideWithValue(messaging),
         pushTokenRegistrarProvider.overrideWithValue(registrar),
         isSignedInProvider.overrideWith((ref) => ref.watch(signedInState)),
+        // The app's own allow-list, as an app with an orders screen has it.
+        pushTargetsProvider.overrideWithValue({'/', '/orders/:id'}),
       ],
     );
     addTearDown(container.dispose);

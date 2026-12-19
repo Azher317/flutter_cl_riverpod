@@ -98,20 +98,23 @@ final class PushTokenRegistrarProvider
 String _$pushTokenRegistrarHash() =>
     r'9bc0e80ae032aa125fb59420abc5b43f8e54a5e8';
 
-/// Where a tapped notification wants to go, until the router can take it
-/// (it waits while the splash is up). `PushHost` opens it and clears it.
+/// Where a tapped notification wants to go, until the router can take it:
+/// it waits while the splash is up and while the user is signed out (then
+/// opens after sign-in). `PushHost` opens it and clears it.
 // keepAlive: App-lifetime service: push.
 
 @ProviderFor(PendingPushRoute)
 final pendingPushRouteProvider = PendingPushRouteProvider._();
 
-/// Where a tapped notification wants to go, until the router can take it
-/// (it waits while the splash is up). `PushHost` opens it and clears it.
+/// Where a tapped notification wants to go, until the router can take it:
+/// it waits while the splash is up and while the user is signed out (then
+/// opens after sign-in). `PushHost` opens it and clears it.
 // keepAlive: App-lifetime service: push.
 final class PendingPushRouteProvider
     extends $NotifierProvider<PendingPushRoute, String?> {
-  /// Where a tapped notification wants to go, until the router can take it
-  /// (it waits while the splash is up). `PushHost` opens it and clears it.
+  /// Where a tapped notification wants to go, until the router can take it:
+  /// it waits while the splash is up and while the user is signed out (then
+  /// opens after sign-in). `PushHost` opens it and clears it.
   // keepAlive: App-lifetime service: push.
   PendingPushRouteProvider._()
     : super(
@@ -140,10 +143,11 @@ final class PendingPushRouteProvider
   }
 }
 
-String _$pendingPushRouteHash() => r'6246bc8c11832d7063fc58c641595bd3789f5e9d';
+String _$pendingPushRouteHash() => r'2c4b31614a21944759f8bbcc3cc38452bb8f93e8';
 
-/// Where a tapped notification wants to go, until the router can take it
-/// (it waits while the splash is up). `PushHost` opens it and clears it.
+/// Where a tapped notification wants to go, until the router can take it:
+/// it waits while the splash is up and while the user is signed out (then
+/// opens after sign-in). `PushHost` opens it and clears it.
 // keepAlive: App-lifetime service: push.
 
 abstract class _$PendingPushRoute extends $Notifier<String?> {
@@ -164,13 +168,132 @@ abstract class _$PendingPushRoute extends $Notifier<String?> {
   }
 }
 
+/// The routes a notification may open ([RouteNames.pushTargets]); tests
+/// pass their own.
+// keepAlive: App-lifetime service: push.
+
+@ProviderFor(pushTargets)
+final pushTargetsProvider = PushTargetsProvider._();
+
+/// The routes a notification may open ([RouteNames.pushTargets]); tests
+/// pass their own.
+// keepAlive: App-lifetime service: push.
+
+final class PushTargetsProvider
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
+  /// The routes a notification may open ([RouteNames.pushTargets]); tests
+  /// pass their own.
+  // keepAlive: App-lifetime service: push.
+  PushTargetsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pushTargetsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pushTargetsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return pushTargets(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$pushTargetsHash() => r'ed49771da48b21150befbedb6ec20bd7b2a69986';
+
+/// Pushes that arrived while the app is open, already checked (account,
+/// allow-listed route). `PushHost` shows each as an in-app snackbar.
+// keepAlive: App-lifetime service: push.
+
+@ProviderFor(foregroundPushes)
+final foregroundPushesProvider = ForegroundPushesProvider._();
+
+/// Pushes that arrived while the app is open, already checked (account,
+/// allow-listed route). `PushHost` shows each as an in-app snackbar.
+// keepAlive: App-lifetime service: push.
+
+final class ForegroundPushesProvider
+    extends
+        $FunctionalProvider<
+          StreamController<PushMessage>,
+          StreamController<PushMessage>,
+          StreamController<PushMessage>
+        >
+    with $Provider<StreamController<PushMessage>> {
+  /// Pushes that arrived while the app is open, already checked (account,
+  /// allow-listed route). `PushHost` shows each as an in-app snackbar.
+  // keepAlive: App-lifetime service: push.
+  ForegroundPushesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'foregroundPushesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$foregroundPushesHash();
+
+  @$internal
+  @override
+  $ProviderElement<StreamController<PushMessage>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  StreamController<PushMessage> create(Ref ref) {
+    return foregroundPushes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StreamController<PushMessage> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StreamController<PushMessage>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$foregroundPushesHash() => r'561bacd3210418b449868d6cec7cedd704d6b3e6';
+
 /// The push plumbing every app needs, whatever the provider:
 ///
 /// - the device token goes to the backend while signed in (launch, sign-in,
 ///   token refresh) and is withdrawn right after sign-out;
 /// - a tap (app open, in the background, or launched from closed) queues its
 ///   [PushMessage.route] for `PushHost`, which opens it once the splash is
-///   gone.
+///   gone and the user is signed in;
+/// - a route that is not in [RouteNames.pushTargets] (or not in-app at all)
+///   opens Home instead, and is logged;
+/// - a push for another account than the signed-in one
+///   ([PushMessage.userId]) is dropped, and logged;
+/// - a push that arrives while the app is open is passed on, and
+///   `PushHost` shows it as an in-app snackbar with "Open"
+///   ([foregroundPushesProvider]).
 ///
 /// Started by `PushHost`. With the default [NoPushMessaging] it does
 /// nothing.
@@ -185,7 +308,14 @@ final pushControllerProvider = PushControllerProvider._();
 ///   token refresh) and is withdrawn right after sign-out;
 /// - a tap (app open, in the background, or launched from closed) queues its
 ///   [PushMessage.route] for `PushHost`, which opens it once the splash is
-///   gone.
+///   gone and the user is signed in;
+/// - a route that is not in [RouteNames.pushTargets] (or not in-app at all)
+///   opens Home instead, and is logged;
+/// - a push for another account than the signed-in one
+///   ([PushMessage.userId]) is dropped, and logged;
+/// - a push that arrives while the app is open is passed on, and
+///   `PushHost` shows it as an in-app snackbar with "Open"
+///   ([foregroundPushesProvider]).
 ///
 /// Started by `PushHost`. With the default [NoPushMessaging] it does
 /// nothing.
@@ -198,7 +328,14 @@ final class PushControllerProvider
   ///   token refresh) and is withdrawn right after sign-out;
   /// - a tap (app open, in the background, or launched from closed) queues its
   ///   [PushMessage.route] for `PushHost`, which opens it once the splash is
-  ///   gone.
+  ///   gone and the user is signed in;
+  /// - a route that is not in [RouteNames.pushTargets] (or not in-app at all)
+  ///   opens Home instead, and is logged;
+  /// - a push for another account than the signed-in one
+  ///   ([PushMessage.userId]) is dropped, and logged;
+  /// - a push that arrives while the app is open is passed on, and
+  ///   `PushHost` shows it as an in-app snackbar with "Open"
+  ///   ([foregroundPushesProvider]).
   ///
   /// Started by `PushHost`. With the default [NoPushMessaging] it does
   /// nothing.
@@ -230,7 +367,7 @@ final class PushControllerProvider
   }
 }
 
-String _$pushControllerHash() => r'50179de63356bdce6ff20e2e3d2ec6765cb80fbe';
+String _$pushControllerHash() => r'650654745e6ca98f23e0fa95fa777f8eec5d7d95';
 
 /// The push plumbing every app needs, whatever the provider:
 ///
@@ -238,7 +375,14 @@ String _$pushControllerHash() => r'50179de63356bdce6ff20e2e3d2ec6765cb80fbe';
 ///   token refresh) and is withdrawn right after sign-out;
 /// - a tap (app open, in the background, or launched from closed) queues its
 ///   [PushMessage.route] for `PushHost`, which opens it once the splash is
-///   gone.
+///   gone and the user is signed in;
+/// - a route that is not in [RouteNames.pushTargets] (or not in-app at all)
+///   opens Home instead, and is logged;
+/// - a push for another account than the signed-in one
+///   ([PushMessage.userId]) is dropped, and logged;
+/// - a push that arrives while the app is open is passed on, and
+///   `PushHost` shows it as an in-app snackbar with "Open"
+///   ([foregroundPushesProvider]).
 ///
 /// Started by `PushHost`. With the default [NoPushMessaging] it does
 /// nothing.

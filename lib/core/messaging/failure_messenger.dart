@@ -24,7 +24,8 @@ extension FailureX on BuildContext {
         serverMessage.trim().isEmpty ? fallback : serverMessage;
 
     return switch (failure) {
-      NetworkFailure() => l10n.noConnection,
+      NetworkFailure(:final serverDown) =>
+        serverDown ? l10n.serverUnreachable : l10n.noConnection,
       TimeoutFailure() => l10n.timeoutError,
       InvalidCredentialsFailure() => l10n.invalidCredentials,
       UnauthorizedFailure() => l10n.sessionExpired,

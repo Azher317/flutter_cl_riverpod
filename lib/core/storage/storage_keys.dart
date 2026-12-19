@@ -16,4 +16,9 @@ abstract class PreferenceKeys {
   /// Written on the first launch after an install (`FreshInstallGuard`).
   /// A reinstall wipes it; the iOS Keychain does not.
   static const String installMarker = 'install_marker';
+
+  /// Set while a session is stored in the secure store (no token, only
+  /// "there is one"): a slow Keychain at launch then never opens a signed-in
+  /// user as signed out (`SessionRepository.hasStoredSession`).
+  static const String sessionStored = 'session_stored';
 }

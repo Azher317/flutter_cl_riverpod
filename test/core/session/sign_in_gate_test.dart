@@ -12,6 +12,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class _SignedOut implements SessionRepository {
   @override
+  bool get hasStoredSession => false;
+  @override
   Future<AuthSessionEntity?> read() async => null;
   @override
   Future<void> persist(AuthSessionEntity session) async {}

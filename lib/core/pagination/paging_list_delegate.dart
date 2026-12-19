@@ -1,3 +1,4 @@
+import 'package:app/core/errors/failures.dart';
 import 'package:app/core/pagination/pagination_controller.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
@@ -6,6 +7,7 @@ import 'package:app/core/widgets/app_list_tile.dart';
 import 'package:app/core/widgets/state_ui/app_skeleton.dart';
 import 'package:app/core/widgets/state_ui/default_error_widget.dart';
 import 'package:app/core/widgets/state_ui/empty_state.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:flutter/material.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -92,7 +94,14 @@ extension PagingListDelegateX<ItemType> on PagingController<int, ItemType> {
               style: TextButton.styleFrom(
                 minimumSize: const Size.square(kMinInteractiveDimension),
               ),
-              onPressed: fetchNextPage,
+              // A no-connection error checks the server once first
+              // (DefaultErrorWidget does the same).
+              onPressed: () async {
+                if (_cause(error) is NetworkFailure) {
+                  await OfflineBanner.recheck(context);
+                }
+                fetchNextPage();
+              },
               child: Text(context.l10n.retry),
             ),
           ],

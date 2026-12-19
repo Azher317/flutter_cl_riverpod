@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app/core/config/debug_tools.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/api_headers.dart';
@@ -8,8 +6,8 @@ import 'package:app/core/network/clients_lib.dart';
 import 'package:app/core/network/language_header.dart';
 import 'package:app/core/network/network_logger.dart';
 import 'package:app/core/network/network_timeouts.dart';
+import 'package:app/core/network/session_expiry.dart';
 import 'package:app/core/observability/app_logger.dart';
-import 'package:app/core/session/session_notifier.dart';
 
 part 'dio_module.g.dart';
 
@@ -18,30 +16,14 @@ part 'dio_module.g.dart';
 Dio dio(Ref ref) {
   final dio = Dio(appDioOptions());
 
-  Completer<void>? pendingLogout;
-
   dio
     ..interceptors.add(LanguageHeader(ref))
     ..interceptors.add(Authenticator(ref))
+    // A 401 on a signed-in call ends the session, once (session_expiry.dart).
+    ..interceptors.add(SessionExpiry(ref))
     ..interceptors.add(
       InterceptorsWrapper(
-        onError: (e, handler) async {
-          final skipAuthLogout =
-              e.requestOptions.extra['skipAuthLogout'] == true;
-          if (e.response?.statusCode == 401 && !skipAuthLogout) {
-            if (pendingLogout == null) {
-              pendingLogout = Completer<void>();
-              try {
-                await ref.read(sessionProvider.notifier).logout();
-              } finally {
-                pendingLogout!.complete();
-                pendingLogout = null;
-              }
-            } else {
-              await pendingLogout!.future;
-            }
-          }
-
+        onError: (e, handler) {
           if (!showDebugTools) {
             // Debug and UAT already print every failure through
             // NetworkLogger; prod has no console, so report instead.

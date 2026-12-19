@@ -2,6 +2,7 @@ import 'package:app/core/errors/failures.dart';
 import 'package:app/core/feedback/app_haptics.dart';
 import 'package:app/core/messaging/failure_messenger.dart';
 import 'package:app/core/messaging/snackbar.dart';
+import 'package:app/core/utils/constants/route_names.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/buttons/filled_loading_button.dart';
@@ -15,13 +16,33 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class LoginScreen extends StatefulHookConsumerWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.reason});
+
+  /// Why sign-in opened (`RouteNames.reasonExpired` /
+  /// `RouteNames.reasonUnreadable`, the route's `reason` query): said once,
+  /// in a snackbar, when the screen appears.
+  final String? reason;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final l10n = context.l10n;
+      final text = switch (widget.reason) {
+        RouteNames.reasonExpired => l10n.sessionExpired,
+        RouteNames.reasonUnreadable => l10n.sessionUnreadable,
+        _ => null,
+      };
+      AppMessenger.show(text, type: MessageType.warning);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final formKey = useMemoized(GlobalKey<FormState>.new);

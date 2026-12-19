@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/l10n/l10n.dart';
+import 'package:app/core/lifecycle/resume_checks.dart';
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/network/reachability.dart';
 import 'package:app/core/push/push_host.dart';
@@ -29,6 +30,9 @@ class App extends ConsumerWidget {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     final localeCode = ref.watch(settingsProvider.select((s) => s.locale));
     final router = ref.watch(routerProvider);
+    // After 5+ minutes away: permissions read again, config checked
+    // (resume_checks.dart).
+    ref.watch(resumeChecksProvider);
 
     // Font families follow the active script, so changing the language swaps
     // the typography along with the strings.
@@ -81,11 +85,17 @@ class App extends ConsumerWidget {
                       : SystemUiOverlayStyle.dark,
                   // "No internet connection" over every route, once
                   // (offline_banner.dart).
+                  // "Can't reach the server" when only our server is down.
                   child: Consumer(
-                    builder: (context, ref, _) => OfflineBanner(
-                      offline: ref.watch(isOfflineProvider),
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                    builder: (context, ref, _) {
+                      final status = ref.watch(connectionProvider);
+                      return OfflineBanner(
+                        offline: status != ConnectionStatus.online,
+                        serverDown: status == ConnectionStatus.serverDown,
+                        onRecheck: ref.read(reachabilityProvider).recheck,
+                        child: child ?? const SizedBox.shrink(),
+                      );
+                    },
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/core/lifecycle/app_lifecycle.dart';
 import 'package:app/core/permissions/permission_service.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:flutter/material.dart';
@@ -70,23 +71,10 @@ Future<bool> ensurePermission(
     confirm: l10n.permissionOpenSettings,
   );
   if (!open) return false;
-  final cameBack = _nextResume();
+  final cameBack = ref.read(appLifecycleProvider).nextResume();
   if (!await service.openSettings()) return false;
   await cameBack;
   return await service.status(permission) == AppPermissionStatus.granted;
-}
-
-/// Completes when the app is next resumed (back from Settings).
-Future<void> _nextResume() {
-  final done = Completer<void>();
-  late final AppLifecycleListener listener;
-  listener = AppLifecycleListener(
-    onResume: () {
-      listener.dispose();
-      if (!done.isCompleted) done.complete();
-    },
-  );
-  return done.future;
 }
 
 Future<bool> _ask(

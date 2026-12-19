@@ -32,9 +32,13 @@ sealed class Failure {
   bool get isSilent => false;
 }
 
-/// No connection: offline, DNS, socket error.
+/// No connection: offline, DNS, socket error. [serverDown]: the phone's
+/// internet works and only our server can't be reached, so the user reads
+/// "can't reach the server" instead of "no internet".
 class NetworkFailure extends Failure {
-  const NetworkFailure(super.message);
+  const NetworkFailure(super.message, {this.serverDown = false});
+
+  final bool serverDown;
 
   @override
   bool get isTransient => true;
