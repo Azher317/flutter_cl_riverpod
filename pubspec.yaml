@@ -27,7 +27,7 @@ dependencies:
 
   # Database And Cache
   shared_preferences: ^2.0.15
-  flutter_secure_storage: ^10.3.1
+  flutter_secure_storage: ^11.2.0
 
 
   # State Management
