@@ -73,13 +73,13 @@ keeps one country code.
 Decided 2026-12-19. Arabic dates use the Iraqi month names (كانون الثاني,
 شباط … كانون الأول), in the app's own dates and in the date pickers; digits
 are Western in every language. "5 minutes ago" reads in Arabic, English and
-Kurdish with each language's plural forms: just now, minutes, hours, then
-yesterday from 24 hours and N days; "Updated …" says the same words. Money
+Kurdish with each language's plural forms: just now, minutes, hours under
+24 hours, then calendar days on the phone's clock (yesterday is the date
+before, N days is N dates back); "Updated …" says the same words. Money
 is Iraqi dinars, whole, grouped: `1,500,000 د.ع` in Arabic and Kurdish,
 `IQD 1,500,000` in English.
 
-- **Not built / decided:** "yesterday" means 24–47 hours old, not the
-  calendar day before; Kurdish month names stay as the Kurdish delegate has
+- **Not built / decided:** Kurdish month names stay as the Kurdish delegate has
   them; no screen shows money yet (2026-12-19).
 
 ## home — first screen

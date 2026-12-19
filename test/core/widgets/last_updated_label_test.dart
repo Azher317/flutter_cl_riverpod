@@ -1,8 +1,9 @@
 // "Updated X ago" reads naturally in every shipped language, with each
 // language's plural forms (Arabic: one / two / few / many), and redraws
-// itself as time passes (UX step 3). From 24 hours on it says yesterday,
-// then N days (decided 2026-12-19). The expected texts are the spec, written
-// out by hand, so a wrong plural form fails here.
+// itself as time passes (UX step 3). From 24 hours on it counts calendar
+// days (UX step 9), so the ages are seen from a fixed noon: 24 and 25 hours
+// back are both yesterday. The expected texts are the spec, written out by
+// hand, so a wrong plural form fails here.
 import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -75,14 +76,18 @@ void main() {
   for (final MapEntry(key: lang, value: texts) in _expected.entries) {
     testWidgets('$lang: 0, 1, 2, 11 minutes, 3 hours, 24 and 25 hours, '
         '2, 3 and 11 days', (tester) async {
-      for (final (i, age) in _ages.indexed) {
-        await pumpApp(
-          tester,
-          LastUpdatedLabel(clock.now().subtract(age)),
-          locale: Locale(lang),
-        );
-        expect(_shown(tester), texts[i], reason: '$age');
-      }
+      // A fixed noon: with calendar days, "25 hours ago" seen just after
+      // midnight would be two dates back.
+      await withClock(Clock.fixed(DateTime(2026, 12, 19, 12)), () async {
+        for (final (i, age) in _ages.indexed) {
+          await pumpApp(
+            tester,
+            LastUpdatedLabel(clock.now().subtract(age)),
+            locale: Locale(lang),
+          );
+          expect(_shown(tester), texts[i], reason: '$age');
+        }
+      });
     });
   }
 
