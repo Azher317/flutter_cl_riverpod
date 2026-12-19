@@ -173,5 +173,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "serverUnreachable": "Can't reach the server, please try again later",
+  "serverUnreachableBanner": "Can't reach the server",
+  "sessionUnreadable": "Couldn't read your saved sign-in, please sign in again",
+  "pushOpen": "Open"
 }

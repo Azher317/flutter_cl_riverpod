@@ -9,7 +9,10 @@ section per feature, in this shape:
 Level 1, decided 2026-12-19: the app knows when it can't reach the server
 (no package; its own requests, settled over 1.5 s, a HEAD every 10 s while
 offline), shows "No internet connection" under the status bar on every
-screen, refuses writes at once with the no-connection message, and shows a
+screen ("Can't reach the server" when the phone's internet works and only
+our server is down, 2026-12-19), checks the server once at once before a
+write is refused or on Retry (sent if it answers), refuses writes with the
+no-connection message otherwise, and shows a
 read's last good answer with "updated X ago" where its repository opted in
 (`cachedRead`). Back online, what failed for the connection reloads by itself.
 

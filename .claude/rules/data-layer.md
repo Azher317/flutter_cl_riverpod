@@ -46,9 +46,11 @@ in one place:
      `NetworkFailure` retry while the app knows it is offline.
    - **An action** (submit, delete, any write) sets `AsyncLoading`, then
      `AsyncData`/`AsyncError` itself: never retried automatically. After the
-     `await`, `if (!ref.mounted) return;`. While offline the write is refused
-     before it is sent (`NetworkFailure`, the no-connection message);
-     nothing is queued.
+     `await`, `if (!ref.mounted) return;`. While offline the write first
+     checks the server once, at once (`Reachability.recheck`, 3 s): sent if
+     it answers, otherwise refused before it is sent (`NetworkFailure`, the
+     no-connection message, or "can't reach the server" when only our
+     server is down); nothing is queued.
    Both pass `cancelToken: ref.cancelToken()` to the use case.
 4. Screens render through the **central presenter**: `context.showFailure(failure)`
    / `context.localizeFailure(failure)`

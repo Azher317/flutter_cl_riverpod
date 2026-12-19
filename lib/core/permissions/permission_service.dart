@@ -72,3 +72,13 @@ class UnconfiguredPermissionService implements PermissionService {
 @Riverpod(keepAlive: true)
 PermissionService permissionService(Ref ref) =>
     const UnconfiguredPermissionService();
+
+/// The current OS answer for [permission], for a screen that shows it (an
+/// "allowed / not allowed" row). Read again when the app comes back after a
+/// long absence (resume_checks.dart). Asking still goes through
+/// `ensurePermission`.
+@riverpod
+Future<AppPermissionStatus> permissionStatus(
+  Ref ref,
+  AppPermission permission,
+) => ref.watch(permissionServiceProvider).status(permission);

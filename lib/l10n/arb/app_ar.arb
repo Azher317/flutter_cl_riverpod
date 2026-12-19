@@ -111,5 +111,9 @@
   "updatedMinutesAgo": "{n, plural, zero{تم التحديث قبل {n} دقيقة} one{تم التحديث قبل دقيقة} two{تم التحديث قبل دقيقتين} few{تم التحديث قبل {n} دقائق} many{تم التحديث قبل {n} دقيقة} other{تم التحديث قبل {n} دقيقة}}",
   "updatedHoursAgo": "{n, plural, zero{تم التحديث قبل {n} ساعة} one{تم التحديث قبل ساعة} two{تم التحديث قبل ساعتين} few{تم التحديث قبل {n} ساعات} many{تم التحديث قبل {n} ساعة} other{تم التحديث قبل {n} ساعة}}",
   "listEnd": "هذا كل شيء",
-  "noResultsFor": "لا توجد نتائج لـ «{query}»"
+  "noResultsFor": "لا توجد نتائج لـ «{query}»",
+  "serverUnreachable": "تعذّر الوصول إلى الخادم، حاول لاحقاً",
+  "serverUnreachableBanner": "تعذّر الوصول إلى الخادم",
+  "sessionUnreadable": "تعذّرت قراءة بيانات الدخول المحفوظة، سجّل الدخول مرة أخرى",
+  "pushOpen": "فتح"
 }

@@ -9,7 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Records each Reachability report.
 class _Reports extends Reachability {
-  _Reports({super.startOffline}) : super(probe: () async => false);
+  _Reports({super.startOffline, bool serverBack = false, super.internet})
+    : super(
+        probe: () async {
+          probes++;
+          return serverBack;
+        },
+      );
+  static int probes = 0;
   final seen = <String>[];
   @override
   void answered() => seen.add('answered');
@@ -125,6 +132,75 @@ void main() {
       await run(_RecordingAdapter(errorType: DioExceptionType.connectionError));
       await run(_RecordingAdapter(status: 404));
       expect(reports.seen, ['connectionFailed', 'answered']);
+    });
+  });
+
+  // Rule: a write about to be refused while offline checks the server once,
+  // right away; it is sent when the server answers (no 10 s wait), refused
+  // when it doesn't; parallel writes share one check. With only the server
+  // down, the refusal says so (api_consumer.dart, reachability.dart).
+  group('offline write checks the server first', () {
+    setUp(() => _Reports.probes = 0);
+
+    test('the server is back: the write is sent at once', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = adapter;
+      final r = _Reports(startOffline: true, serverBack: true);
+      addTearDown(r.dispose);
+
+      final watch = Stopwatch()..start();
+      expect(await DioConsumer(dio, reachability: r).post('/tasks'), {
+        'done': true,
+      });
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(adapter.calls, 1);
+      expect(_Reports.probes, 1);
+      expect(r.isOffline, isFalse);
+    });
+
+    test('the server still down: refused, one probe, nothing sent', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = adapter;
+      final r = _Reports(startOffline: true);
+      addTearDown(r.dispose);
+
+      await expectLater(
+        DioConsumer(dio, reachability: r).post('/tasks'),
+        throwsA(
+          isA<NetworkException>().having((e) => e.serverDown, 'serverDown', false),
+        ),
+      );
+      expect(adapter.calls, 0);
+      expect(_Reports.probes, 1);
+    });
+
+    test('two writes at once: one probe', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = adapter;
+      final r = _Reports(startOffline: true, serverBack: true);
+      addTearDown(r.dispose);
+      final api = DioConsumer(dio, reachability: r);
+
+      await Future.wait([api.post('/a'), api.put('/b')]);
+      expect(_Reports.probes, 1);
+      expect(adapter.calls, 2);
+    });
+
+    test('only the server down: the refusal says so', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+        ..httpClientAdapter = _RecordingAdapter();
+      final r = _Reports(startOffline: true, internet: () async => true);
+      addTearDown(r.dispose);
+
+      await expectLater(
+        DioConsumer(dio, reachability: r).delete('/tasks/1'),
+        throwsA(
+          isA<NetworkException>().having((e) => e.serverDown, 'serverDown', true),
+        ),
+      );
     });
   });
 }

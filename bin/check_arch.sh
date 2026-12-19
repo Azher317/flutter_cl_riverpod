@@ -8,7 +8,7 @@
 # l10n.md), Kurdish strings that are really English, and the test rules (no skip:,
 # no goldens, l10n over Arabic in find.text, overflow-only testAtScreenSizes;
 # .claude/rules/testing.md), and the offline rules (only core/network reports
-# reachability; only repositories touch the read cache). Comment lines never count. Runs on every commit (pre-commit hook)
+# reachability; only repositories touch the read cache; one AppLifecycleListener, in core/lifecycle). Comment lines never count. Runs on every commit (pre-commit hook)
 # and in CI.
 set -uo pipefail
 
@@ -146,6 +146,14 @@ report "Field/Button/Dialog/Sheet/Card widget defined in a feature (move it to l
 report "Reachability told about a request outside lib/core/network/ (DioConsumer reports every request itself)" \
   "$(grep -rnE '\.(answered|connectionFailed)\(\)' lib --include='*.dart' \
       | grep -vE '^lib/core/network/' \
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
+
+# One lifecycle listener for the whole app (lib/core/lifecycle/app_lifecycle.dart):
+# background and back, long absences and "stale after" refreshes agree on
+# one clock. Everything else subscribes to appLifecycleProvider.
+report "AppLifecycleListener outside lib/core/lifecycle/ (subscribe to appLifecycleProvider: onResume, onLongResume, nextResume)" \
+  "$(grep -rnE '\bAppLifecycleListener\(' lib --include='*.dart' \
+      | grep -vE '^lib/core/lifecycle/' \
       | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
 
 # The last good answer of a read is kept only by repositories (cachedRead,

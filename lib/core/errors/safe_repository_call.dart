@@ -12,7 +12,7 @@ mixin SafeRepositoryCall {
     } on InvalidCredentialsException catch (e) {
       return Left(InvalidCredentialsFailure(e.message));
     } on NetworkException catch (e) {
-      return Left(NetworkFailure(e.message));
+      return Left(NetworkFailure(e.message, serverDown: e.serverDown));
     } on RequestTimeoutException {
       return const Left(TimeoutFailure());
     } on CancelledException {

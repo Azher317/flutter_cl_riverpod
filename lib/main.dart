@@ -4,6 +4,7 @@ import 'package:app/app.dart';
 import 'package:app/core/config/debug_tools.dart';
 import 'package:app/core/config/marionette_setup.dart';
 import 'package:app/core/errors/retry_policy.dart';
+import 'package:app/core/lifecycle/app_lifecycle.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/reachability.dart';
 import 'package:app/core/observability/app_logger.dart';
@@ -73,9 +74,17 @@ Future<void> main() async {
         timeago.ArMessages(),
       ); // Arabic time labels
 
+      // The app's one lifecycle listener (app_lifecycle.dart): background
+      // and back, long absences.
+      final lifecycle = AppLifecycle()..listen();
+
       // Offline or online, as the app's own requests show it. The retry
-      // policy reads the same one the app shows (reachability.dart).
-      final reachability = Reachability.forApp()..followAppLifecycle();
+      // policy reads the same one the app shows (reachability.dart). It
+      // probes only in the foreground.
+      final reachability = Reachability.forApp();
+      lifecycle.addListener(
+        () => reachability.foreground = lifecycle.foreground,
+      );
 
       runApp(
         ProviderScope(
@@ -87,6 +96,7 @@ Future<void> main() async {
           overrides: [
             sharedPreferencesProvider.overrideWith((ref) => sharedPreferences),
             reachabilityProvider.overrideWithValue(reachability),
+            appLifecycleProvider.overrideWithValue(lifecycle),
           ],
           // Marionette's dark-mode and text-size switches (set-device-config).
           child: marionetteEnabled

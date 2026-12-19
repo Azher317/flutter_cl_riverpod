@@ -79,6 +79,25 @@ void main() {
     });
   }
 
+  // Rule: when the phone's internet works and only our server is down, the
+  // no-connection error says the server can't be reached (run 6, part 0).
+  for (final code in ['ar', 'en', 'ku']) {
+    testWidgets('a no-connection error with only the server down says so '
+        'in $code', (tester) async {
+      final l10n = lookupAppLocalizations(Locale(code));
+      final context = await contextIn(tester, code);
+      expect(
+        context.localizeFailure(const NetworkFailure('', serverDown: true)),
+        l10n.serverUnreachable,
+      );
+      expect(
+        context.localizeFailure(const NetworkFailure('')),
+        l10n.noConnection,
+      );
+      expect(l10n.serverUnreachable, isNot(l10n.noConnection));
+    });
+  }
+
   test('the plural forms read right', () {
     final ar = lookupAppLocalizations(const Locale('ar'));
     final en = lookupAppLocalizations(const Locale('en'));

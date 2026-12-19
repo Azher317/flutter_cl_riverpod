@@ -109,16 +109,28 @@ and shows the last good data for reads. No offline writing, no sync queue.
   error means offline and any answer (even a 4xx) means online. A change shows
   only after it held 1.5 s. While offline and in the foreground, a HEAD to the
   API host every 10 s; never while online, never in the background. Only
-  `core/network` reports (checked). Read it with `isOfflineProvider`.
+  `core/network` reports (checked). Read it with `isOfflineProvider`, or
+  `connectionProvider` (`online | noInternet | serverDown`).
+- **Check now:** `Reachability.recheck()` probes once, right away (3 s at
+  most; one probe in flight, shared by every caller). A server that answers
+  turns the app online at once, no 1.5 s settle. Used by writes and Retry.
+- **Server down or no internet:** after each failed probe, one light check
+  of a public host (`connectivitycheck.gstatic.com/generate_204`, 3 s, only
+  while offline and in the foreground). It answers → only our server is
+  down: the banner reads "Can't reach the server" and a `NetworkFailure`
+  carries `serverDown` ("can't reach the server, try later"). It fails too →
+  "No internet connection".
 - **Banner:** `OfflineBanner`, once in `lib/app.dart` (widgets.md). Screens
   add nothing.
-- **Writes** (POST, PUT, PATCH, DELETE) are refused by `DioConsumer` before
-  sending while offline: `NetworkException`, then `NetworkFailure` and the
-  usual no-connection message. Nothing is queued; a write is never retried by
-  itself.
+- **Writes** (POST, PUT, PATCH, DELETE) while offline: `DioConsumer` first
+  runs `recheck()`; sent if the server answered, otherwise refused before
+  sending: `NetworkException`, then `NetworkFailure` and the no-connection
+  message. Nothing is queued; a write is never retried by itself.
 - **Retry:** while offline a `NetworkFailure` is not retried (main.dart
-  passes `reachability.isOffline` to `appRetry`). When the connection is
-  back, `AppAsyncView`/`AppPagedList` reload what failed for it.
+  passes `reachability.isOffline` to `appRetry`). Tapping Retry on a
+  no-connection error (`DefaultErrorWidget`, a paged list's next page)
+  rechecks first (`OfflineBanner.recheck`). When the connection is back,
+  `AppAsyncView`/`AppPagedList` reload what failed for it.
 - **Reads** keep their last good answer only where a repository opts in
   (`cachedRead`, [data-layer.md](data-layer.md) "Last good answer").
 - **Simulator:** `--dart-define=SIMULATE_OFFLINE=true` with env/fake.json

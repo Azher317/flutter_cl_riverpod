@@ -7,8 +7,13 @@ import 'package:flutter/semantics.dart';
 
 /// "No internet connection": a slim, calm bar under the status bar while the
 /// server can't be reached. Placed once, around every route (lib/app.dart's
-/// builder, fed by `isOfflineProvider`); never per screen.
+/// builder, fed by `connectionProvider`); never per screen.
 ///
+/// - [serverDown]: the phone's internet works and only our server doesn't
+///   answer; the bar says "Can't reach the server" instead.
+/// - [onRecheck] checks the server once, now (`Reachability.recheck`):
+///   [recheck] gives it to the widgets below (Retry on a no-connection
+///   error).
 /// - Shown at once when [offline] turns true (the 1.5 s settle is
 ///   `Reachability`'s), gone when it turns false. Its text fades in, except
 ///   under reduced motion.
@@ -19,15 +24,32 @@ import 'package:flutter/semantics.dart';
 ///   `AppAsyncView` reloads a load that failed for the connection when it
 ///   comes back.
 class OfflineBanner extends StatefulWidget {
-  const OfflineBanner({super.key, required this.offline, required this.child});
+  const OfflineBanner({
+    super.key,
+    required this.offline,
+    this.serverDown = false,
+    this.onRecheck,
+    required this.child,
+  });
 
   final bool offline;
+  final bool serverDown;
+  final Future<bool> Function()? onRecheck;
   final Widget child;
 
   /// Whether the app is offline, or `null` outside an [OfflineBanner] (a
   /// widget test). Rebuilds the caller when it changes.
   static bool? offlineOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_OfflineScope>()?.offline;
+
+  /// Checks the server once, now, when the app is offline (Retry on a
+  /// no-connection error). Does nothing outside an [OfflineBanner] or while
+  /// online.
+  static Future<void> recheck(BuildContext context) async {
+    final scope = context.getInheritedWidgetOfExactType<_OfflineScope>();
+    if (scope == null || !scope.offline) return;
+    await scope.onRecheck?.call();
+  }
 
   @override
   State<OfflineBanner> createState() => _OfflineBannerState();
@@ -62,9 +84,10 @@ class _OfflineBannerState extends State<OfflineBanner> {
     final offline = widget.offline;
     return _OfflineScope(
       offline: offline,
+      onRecheck: widget.onRecheck,
       child: Column(
         children: [
-          if (offline) const _Bar(),
+          if (offline) _Bar(serverDown: widget.serverDown),
           Expanded(
             child: MediaQuery.removePadding(
               context: context,
@@ -79,7 +102,14 @@ class _OfflineBannerState extends State<OfflineBanner> {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar();
+  const _Bar({required this.serverDown});
+
+  final bool serverDown;
+
+  static String textOf(BuildContext context, {required bool serverDown}) =>
+      serverDown
+      ? context.l10n.serverUnreachableBanner
+      : context.l10n.offlineBanner;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +128,7 @@ class _Bar extends StatelessWidget {
         const SizedBox(width: Insets.small),
         Flexible(
           child: CustomText(
-            context.l10n.offlineBanner,
+            textOf(context, serverDown: serverDown),
             style: context.textTheme.labelMedium?.copyWith(color: color),
             textAlign: TextAlign.center,
           ),
@@ -129,9 +159,14 @@ class _Bar extends StatelessWidget {
 }
 
 class _OfflineScope extends InheritedWidget {
-  const _OfflineScope({required this.offline, required super.child});
+  const _OfflineScope({
+    required this.offline,
+    required this.onRecheck,
+    required super.child,
+  });
 
   final bool offline;
+  final Future<bool> Function()? onRecheck;
 
   @override
   bool updateShouldNotify(_OfflineScope oldWidget) =>
