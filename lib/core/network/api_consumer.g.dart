@@ -48,4 +48,4 @@ final class ApiConsumerProvider
   }
 }
 
-String _$apiConsumerHash() => r'2d3a420fdac57def661eb473a3ac1ad634d6c58b';
+String _$apiConsumerHash() => r'4bb94adb8c25a2e439cd4080938bd90160b46d23';

@@ -10,6 +10,7 @@ import 'package:app/core/widgets/state_ui/default_error_widget.dart';
 import 'package:app/core/widgets/state_ui/empty_state.dart';
 import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:app/core/widgets/state_ui/loading_gate.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// | reloading | the data, a thin bar on top after 300 ms (still with reduced motion) |
 /// | refresh failed | the data, the failure once as a snackbar, "updated X ago" |
 /// | error, no data | [DefaultErrorWidget]: the failure's own message + Retry |
+/// | the connection comes back ([OfflineBanner]) | a load that failed for the connection loads again by itself ([onRetry]) |
 /// | silent failure (cancelled) | what was there |
 /// | an error that is not a [Failure] | the generic message (+ Retry), logged |
 ///
@@ -101,6 +103,9 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
 
   /// The state last announced to screen readers ('error', 'empty', 'slow').
   String? _announced;
+
+  /// Whether the app was offline at the last look ([OfflineBanner.offlineOf]).
+  bool? _offline;
   bool _pulling = false;
 
   /// Keeps the data's widgets (and their scroll position) when the bar or
@@ -114,6 +119,28 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
     _sync();
     _skeletonGate.addListener(_redraw);
     _barGate.addListener(_redraw);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final offline = OfflineBanner.offlineOf(context);
+    final backOnline = _offline == true && offline == false;
+    _offline = offline;
+    if (backOnline && _failedForConnection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRetry();
+      });
+    }
+  }
+
+  /// Whether what is shown would change once the server is reachable again:
+  /// a load that failed for the connection.
+  bool get _failedForConnection {
+    final v = _shown;
+    if (v.isLoading) return false;
+    final error = v.error;
+    return error is NetworkFailure || error is TimeoutFailure;
   }
 
   @override

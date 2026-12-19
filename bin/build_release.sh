@@ -2,8 +2,9 @@
 # Release build that always names its server.
 #   bin/build_release.sh <dev|uat|prod> <appbundle|apk|ipa> [extra flutter args]
 # Stops if the env file is missing or its API_HOST is still a placeholder, on
-# env/fake.json (debug-only, no server) and while fake data is in the app,
-# and prints the server before building.
+# env/fake.json (debug-only, no server), on the debug-only SIMULATE_OFFLINE
+# switch, and while fake data is in the app, and prints the server before
+# building.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source bin/lib/flutter_env.sh   # the Flutter pinned in .fvmrc
@@ -23,6 +24,12 @@ fi
 
 file="env/$env_name.json"
 [[ -f "$file" ]] || { echo "Stopped: $file does not exist."; exit 1; }
+
+if grep -q 'SIMULATE_OFFLINE' "$file" || [[ "$*" == *SIMULATE_OFFLINE* ]]; then
+  echo "Stopped: SIMULATE_OFFLINE is a debug-only switch for the simulator (with"
+  echo "env/fake.json). A release never sets it."
+  exit 1
+fi
 
 host="$(sed -n 's/.*"API_HOST"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$file")"
 if [[ -z "$host" || "$host" == *.invalid ]]; then

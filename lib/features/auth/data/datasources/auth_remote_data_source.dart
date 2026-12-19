@@ -2,6 +2,7 @@ import 'package:app/core/errors/exceptions.dart';
 import 'package:app/core/network/api_consumer.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/endpoints.dart';
+import 'package:app/core/network/reachability.dart';
 import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/features/auth/data/datasources/fake/auth_fake_data_source.dart';
 import 'package:app/features/auth/data/models/login_request_model.dart';
@@ -52,5 +53,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 /// (env/fake.json, debug only).
 @riverpod
 AuthRemoteDataSource authRemoteDataSource(Ref ref) => ApiDocument.isFake
-    ? const AuthFakeDataSource()
+    ? AuthFakeDataSource(
+        isOffline: () => ref.read(reachabilityProvider).isOffline,
+      )
     : AuthRemoteDataSourceImpl(ref.watch(apiConsumerProvider));

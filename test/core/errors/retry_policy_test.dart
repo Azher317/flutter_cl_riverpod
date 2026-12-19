@@ -1,6 +1,7 @@
 // Rule: a failed load is retried only when retrying can help (Failure.
 // isTransient), at most 3 times, after about 1 s, 2 s and 4 s (±20 %); a
-// rate limit waits its Retry-After only when it is 10 s or less
+// rate limit waits its Retry-After only when it is 10 s or less; while the
+// app knows it is offline, a NetworkFailure is not retried at all
 // (lib/core/errors/retry_policy.dart).
 import 'dart:math';
 
@@ -68,6 +69,30 @@ void main() {
       }
     });
   }
+
+  group('offline', () {
+    test('NetworkFailure: never retried while offline', () {
+      for (var count = 0; count <= 3; count++) {
+        expect(
+          appRetry(count, const NetworkFailure(''), offline: true),
+          isNull,
+          reason: 'retry $count',
+        );
+      }
+    });
+    test('the other transient kinds keep their delays while offline', () {
+      for (final failure in const <Failure>[
+        TimeoutFailure(),
+        ServerFailure(''),
+      ]) {
+        expect(
+          appRetry(0, failure, offline: true, random: _Fixed(0)),
+          const Duration(seconds: 1) * 0.8,
+          reason: '${failure.runtimeType}',
+        );
+      }
+    });
+  });
 
   group('RateLimitedFailure', () {
     test('Retry-After 5 s: waits exactly 5 s, at most 3 times', () {

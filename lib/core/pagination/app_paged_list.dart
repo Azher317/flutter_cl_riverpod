@@ -5,6 +5,7 @@ import 'package:app/core/pagination/pagination_controller.dart';
 import 'package:app/core/pagination/paging_list_delegate.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/state_ui/empty_state.dart';
+import 'package:app/core/widgets/state_ui/offline_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
@@ -22,7 +23,9 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 /// ```
 ///
 /// States: [PagingListDelegateX.defaultListDelegate]. A failed pull keeps the
-/// rows and shows the failure once as a snackbar.
+/// rows and shows the failure once as a snackbar. When the connection comes
+/// back ([OfflineBanner]), a page that failed for the connection loads again
+/// by itself.
 class AppPagedList<T> extends StatelessWidget {
   const AppPagedList({
     super.key,
@@ -78,6 +81,10 @@ class AppPagedList<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _ReloadWhenOnline(controller: controller, child: _list(context));
+  }
+
+  Widget _list(BuildContext context) {
     return PagingListener(
       controller: controller,
       builder: (context, state, fetchNextPage) {
@@ -112,4 +119,44 @@ class AppPagedList<T> extends StatelessWidget {
       },
     );
   }
+}
+
+/// Loads a page again once the connection is back, when it failed for the
+/// connection: the first page from the start, a later one where it stopped.
+class _ReloadWhenOnline extends StatefulWidget {
+  const _ReloadWhenOnline({required this.controller, required this.child});
+
+  final PagingController<int, Object?> controller;
+  final Widget child;
+
+  @override
+  State<_ReloadWhenOnline> createState() => _ReloadWhenOnlineState();
+}
+
+class _ReloadWhenOnlineState extends State<_ReloadWhenOnline> {
+  bool? _offline;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final offline = OfflineBanner.offlineOf(context);
+    final backOnline = _offline == true && offline == false;
+    _offline = offline;
+    if (!backOnline) return;
+    final state = widget.controller.value;
+    final error = state.error;
+    final cause = error is PageLoadError ? error.cause : error;
+    if (cause is! NetworkFailure && cause is! TimeoutFailure) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (state.pages.any((page) => page.isNotEmpty)) {
+        widget.controller.fetchNextPage();
+      } else {
+        widget.controller.refresh();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

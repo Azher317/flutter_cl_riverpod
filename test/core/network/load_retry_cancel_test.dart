@@ -1,6 +1,7 @@
 // Rule: a provider that loads data throws its Failure from build, so the app
 // retry policy (retry_policy.dart, on ProviderScope.retry) retries it only
-// when retrying can help; and its request is cancelled, silently, when the
+// when retrying can help (never a lost connection while the app knows it is
+// offline: Reachability); and its request is cancelled, silently, when the
 // provider is disposed (ref.cancelToken(), ref_cancel.dart).
 //
 // The provider here follows the documented load pattern through the real
@@ -12,6 +13,7 @@ import 'package:app/core/errors/failures.dart';
 import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/errors/safe_repository_call.dart';
 import 'package:app/core/network/api_consumer.dart';
+import 'package:app/core/network/reachability.dart';
 import 'package:app/core/network/ref_cancel.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/observability/error_reporter.dart';
@@ -106,13 +108,16 @@ void main() {
   tearDown(() => AppLogger.useReporter(const NoopErrorReporter()));
 
   ({ProviderContainer container, _Adapter http, _Repo repo}) setUpWith(
-    _Adapter http,
-  ) {
+    _Adapter http, {
+    Reachability? reachability,
+  }) {
     final dio = Dio(BaseOptions(baseUrl: 'https://fake.test'))
       ..httpClientAdapter = http;
-    final repo = _Repo(DioConsumer(dio));
+    final repo = _Repo(DioConsumer(dio, reachability: reachability));
     final container = ProviderContainer.test(
-      retry: appRetry,
+      // As main.dart wires it.
+      retry: (count, error) =>
+          appRetry(count, error, offline: reachability?.isOffline ?? false),
       overrides: [_repoProvider.overrideWithValue(repo)],
     );
     return (container: container, http: http, repo: repo);
@@ -154,6 +159,40 @@ void main() {
     final state = sub.read();
     expect(state.isLoading, isFalse);
     expect(state.error, isA<TimeoutFailure>());
+    sub.close();
+  });
+
+  testWidgets('a lost connection is retried while the app thinks it is '
+      'online (4 calls)', (tester) async {
+    final (:container, :http, repo: _) = setUpWith(
+      _Adapter(errorType: DioExceptionType.connectionError),
+    );
+    final sub = container.listen(_itemProvider, (_, _) {});
+    await letTimePass(tester);
+
+    expect(http.calls, 4);
+    expect(sub.read().error, isA<NetworkFailure>());
+    sub.close();
+  });
+
+  testWidgets('while offline, a lost connection is not retried: one call, '
+      'then the no-connection error', (tester) async {
+    final reachability = Reachability(
+      startOffline: true,
+      probe: () async => false,
+    );
+    addTearDown(reachability.dispose);
+    final (:container, :http, repo: _) = setUpWith(
+      _Adapter(errorType: DioExceptionType.connectionError),
+      reachability: reachability,
+    );
+    final sub = container.listen(_itemProvider, (_, _) {});
+    await letTimePass(tester);
+
+    expect(http.calls, 1);
+    final state = sub.read();
+    expect(state.isLoading, isFalse);
+    expect(state.error, isA<NetworkFailure>());
     sub.close();
   });
 

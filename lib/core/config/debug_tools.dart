@@ -35,3 +35,22 @@ final String? debugStartRoute = resolveStartRoute(
   debug: kDebugMode,
   raw: const String.fromEnvironment('INITIAL_ROUTE'),
 );
+
+/// Whether the app runs as if the server could not be reached, to show the
+/// offline banner and the refused writes on a simulator:
+/// `--dart-define=SIMULATE_OFFLINE=true`, together with env/fake.json
+/// (docs/guides/building.md "Run with no backend"). Only in debug builds on
+/// fake data; there is no setting for it in the app, and
+/// bin/build_release.sh refuses a build that names it.
+bool resolveSimulateOffline({
+  required bool debug,
+  required bool fake,
+  required bool requested,
+}) => debug && fake && requested;
+
+/// A compile-time constant, so a release build drops it. Keep its logic the
+/// same as [resolveSimulateOffline].
+const bool simulateOffline =
+    kDebugMode &&
+    ApiDocument.isFake &&
+    bool.fromEnvironment('SIMULATE_OFFLINE');

@@ -5,6 +5,7 @@ import 'package:app/core/errors/network_error_mapper.dart';
 import 'package:app/core/network/api_envelope.dart';
 import 'package:app/core/network/dio_module.dart';
 import 'package:app/core/network/network_timeouts.dart';
+import 'package:app/core/network/reachability.dart';
 import 'package:app/core/usecase/cancellation.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -71,10 +72,17 @@ abstract class ApiConsumer {
 
 /// The single choke point where a raw transport error becomes an app exception:
 /// [_send] is the only `on DioException` catch in the whole codebase.
+///
+/// It also tells [reachability] what each request showed (a connection error,
+/// or any answer from the server), and refuses a write (POST, PUT, PATCH,
+/// DELETE) while the app is offline: it throws [NetworkException] before
+/// sending, so the user sees the no-connection message at once. Nothing is
+/// queued, and a write is never retried by itself.
 class DioConsumer implements ApiConsumer {
-  const DioConsumer(this._dio);
+  const DioConsumer(this._dio, {this._reachability});
 
   final Dio _dio;
+  final Reachability? _reachability;
 
   Future<dynamic> _send(
     String method,
@@ -84,6 +92,9 @@ class DioConsumer implements ApiConsumer {
     Map<String, dynamic>? extra,
     Cancellation? cancelToken,
   }) async {
+    if (method != 'GET' && (_reachability?.isOffline ?? false)) {
+      throw const NetworkException('Offline: the write was not sent');
+    }
     final dioToken = cancelToken == null ? null : CancelToken();
     if (cancelToken != null) {
       if (cancelToken.isCancelled) throw const CancelledException();
@@ -101,9 +112,16 @@ class DioConsumer implements ApiConsumer {
           sendTimeout: NetworkTimeouts.sendFor(extra),
         ),
       );
+      _reachability?.answered();
       return ApiEnvelope.data(response.data);
     } on DioException catch (e) {
-      throw NetworkErrorMapper.toException(e);
+      final error = NetworkErrorMapper.toException(e);
+      if (error is NetworkException) {
+        _reachability?.connectionFailed();
+      } else if (e.response != null) {
+        _reachability?.answered();
+      }
+      throw error;
     }
   }
 
@@ -187,4 +205,5 @@ class DioConsumer implements ApiConsumer {
 }
 
 @riverpod
-ApiConsumer apiConsumer(Ref ref) => DioConsumer(ref.dio);
+ApiConsumer apiConsumer(Ref ref) =>
+    DioConsumer(ref.dio, reachability: ref.watch(reachabilityProvider));

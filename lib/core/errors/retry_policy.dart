@@ -16,9 +16,19 @@ import 'package:app/core/errors/failures.dart';
 /// - At most [maxRetries]: after about 1 s, 2 s and 4 s, each ±20 %.
 /// - [RateLimitedFailure]: waits its `retryAfter` when it is at most
 ///   [maxRateLimitWait]; longer or unknown, no retry.
-Duration? appRetry(int retryCount, Object error, {Random? random}) {
+/// - [offline] (the app knows the server is unreachable: `Reachability`):
+///   a [NetworkFailure] is not retried; the screen shows the error, and the
+///   load runs again by itself when the connection is back (AppAsyncView).
+///   main.dart passes `reachability.isOffline`.
+Duration? appRetry(
+  int retryCount,
+  Object error, {
+  Random? random,
+  bool offline = false,
+}) {
   if (retryCount >= maxRetries) return null;
   if (error is! Failure || !error.isTransient) return null;
+  if (offline && error is NetworkFailure) return null;
   if (error is RateLimitedFailure) {
     final wait = error.retryAfter;
     return wait != null && wait <= maxRateLimitWait ? wait : null;
