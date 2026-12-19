@@ -42,8 +42,9 @@ works on these pages. Every page has a restoration id, and the app and router ha
 `restorationScopeId`s: after Android process death the app reopens on the same location
 (the redirect keeps it through the splash as `/splash?from=`, `RouteNames.splashFor`).
 
-App-bar back buttons call `Navigator.maybePop` (never `context.pop()`, which skips a
-page's `PopScope`).
+**Back never loses work:** a form with changes wraps its screen in
+`UnsavedChangesScope` (never a raw `PopScope` in features, checked); app-bar back
+buttons call `Navigator.maybePop` (never `context.pop()`, which skips it).
 
 **One push per tap:** `AppListTile` guards its tap ([PushGuard](../../lib/core/widgets/push_guard.dart));
 any other tappable that opens a screen wraps its handler in `PushGuard.run(context, ...)`.

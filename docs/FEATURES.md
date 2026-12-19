@@ -33,9 +33,26 @@ opens a public screen at once; decided 2026-12-19), open
 only allow-listed routes (else Home), drop pushes for another account; a
 push in the foreground is an in-app snackbar with "Open".
 
-- **Not built / decided:** no refresh flow; no draft store yet (the
-  `SignOutDrafts` hook is there); no app config yet (the `AppConfigCheck`
-  hook is there) (2026-12-19).
+- **Not built / decided:** no refresh flow; no app config yet (the
+  `AppConfigCheck` hook is there) (2026-12-19). Drafts: see Navigation.
+
+## Navigation and forms (app-wide, core)
+
+Decided 2026-12-19. Pages move the way the phone does (Android predictive
+back, iOS slide with edge swipe, RTL from the reading side; none with
+reduced motion); a fade only for the splash handover and full-screen dialog
+pages. Tab shell back: a tab's pages, then the home tab, then exit. A
+double tap opens one screen (`PushGuard`). Unknown links: the empty state
+with "Go home". A form with changes asks "Discard changes?" on every way
+back (`UnsavedChangesScope`); a multi-step form steps back first. Long
+forms keep a draft per user (`FormDraft`): saved as the user types,
+"Restore draft?" when reopened, cleared when sent; a manual sign-out
+deletes drafts, a 401 keeps them. After Android ends the app in the
+background it reopens on the same screen, a draft form filled.
+
+- **Not built / decided:** no screen uses a draft yet (the base has no long
+  form); a draft waits 0.5 s after the last change, so a kill inside that
+  window loses the last keystrokes (2026-12-19).
 
 ## home — first screen
 

@@ -4,7 +4,8 @@
 # (.claude/rules/presentation.md), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
 # colours and text styles only, go_router instead of Navigator.push, every
-# route's page through appPage (routing.md), and no
+# route's page through appPage and UnsavedChangesScope over a raw PopScope
+# (routing.md), and no
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
 # l10n.md), Kurdish strings that are really English, and the test rules (no skip:,
 # no goldens, l10n over Arabic in find.text, overflow-only testAtScreenSizes;
@@ -184,6 +185,12 @@ report "raw fontSize in a feature (use the text theme: Theme.of(context).textThe
 # Screens open through go_router; Navigator.pop to close a sheet is fine.
 report "Navigator.push/pushNamed in a feature (use go_router: context.push / context.go with RouteNames)" \
   "$(src_files | perl_scan 'Navigator\.(?:push|pushNamed)\b|Navigator\.of\([^)]*\)\.push')"
+
+# Back never loses work (.claude/rules/routing.md): a form with changes uses
+# UnsavedChangesScope (the shared discard dialog, the iOS swipe, steps), never
+# its own PopScope / WillPopScope.
+report "PopScope/WillPopScope in a feature (use UnsavedChangesScope, lib/core/widgets/unsaved_changes_scope.dart)" \
+  "$(src_files | perl_scan '\b(?:PopScope|WillPopScope)\b')"
 
 # Every route's page is appPage (lib/router/page_transitions.dart): the
 # platform's own transitions, zero time with reduced motion, a restoration id
