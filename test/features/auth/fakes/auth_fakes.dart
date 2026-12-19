@@ -2,6 +2,7 @@ import 'package:app/core/errors/failures.dart';
 import 'package:app/core/session/data/session_repository.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
 import 'package:app/core/session/entities/user_entity.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/core/utils/either.dart';
 import 'package:app/features/auth/domain/params/login_params.dart';
 import 'package:app/features/auth/domain/repositories/auth_repository.dart';
@@ -24,10 +25,15 @@ class FakeAuthRepository implements AuthRepository {
   Either<Failure, AuthSessionEntity> result;
   final Future<void>? delay;
   final calls = <LoginParams>[];
+  final cancelTokens = <Cancellation?>[];
 
   @override
-  Future<Either<Failure, AuthSessionEntity>> login(LoginParams params) async {
+  Future<Either<Failure, AuthSessionEntity>> login(
+    LoginParams params, {
+    Cancellation? cancelToken,
+  }) async {
     calls.add(params);
+    cancelTokens.add(cancelToken);
     if (delay != null) await delay;
     return result;
   }

@@ -2,6 +2,7 @@ import 'package:app/core/errors/exceptions.dart';
 import 'package:app/core/network/api_consumer.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/network/endpoints.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/features/auth/data/datasources/fake/auth_fake_data_source.dart';
 import 'package:app/features/auth/data/models/login_request_model.dart';
 import 'package:app/features/auth/data/models/user_model.dart';
@@ -11,7 +12,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'auth_remote_data_source.g.dart';
 
 abstract class AuthRemoteDataSource {
-  Future<UserModel> login(LoginParams params);
+  Future<UserModel> login(LoginParams params, {Cancellation? cancelToken});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -20,7 +21,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final ApiConsumer _api;
 
   @override
-  Future<UserModel> login(LoginParams params) async {
+  Future<UserModel> login(
+    LoginParams params, {
+    Cancellation? cancelToken,
+  }) async {
     try {
       final json = await _api.post(
         Endpoints.login,
@@ -31,6 +35,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         // A 401 here is "wrong credentials", not "session expired", so exempt
         // it from the global 401 -> logout interceptor.
         extra: const {'skipAuthLogout': true},
+        cancelToken: cancelToken,
       );
       // DioConsumer already removed any wrapper (ApiEnvelope.data).
       return UserModel.fromJson(json as Map<String, dynamic>);

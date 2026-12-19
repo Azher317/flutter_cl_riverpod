@@ -1,4 +1,5 @@
 import 'package:app/core/errors/exceptions.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:app/features/auth/data/models/user_model.dart';
 import 'package:app/features/auth/domain/params/login_params.dart';
@@ -22,8 +23,12 @@ class AuthFakeDataSource implements AuthRemoteDataSource {
   final Duration delay;
 
   @override
-  Future<UserModel> login(LoginParams params) async {
+  Future<UserModel> login(
+    LoginParams params, {
+    Cancellation? cancelToken,
+  }) async {
     await Future<void>.delayed(delay);
+    if (cancelToken?.isCancelled ?? false) throw const CancelledException();
     // Both phone formats end in the same ten digits (770 123 4567).
     final digits = params.phone.replaceAll(RegExp(r'\D'), '');
     final samePhone =

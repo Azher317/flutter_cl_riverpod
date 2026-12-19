@@ -33,7 +33,7 @@ final class LoginNotifierProvider
   LoginNotifier create() => LoginNotifier();
 }
 
-String _$loginNotifierHash() => r'd890a9ad157a6da5c9f59a0b789432bd91f2100e';
+String _$loginNotifierHash() => r'937ae3f495a016d2ebfc7a690b0f1225a7cb6c14';
 
 abstract class _$LoginNotifier extends $AsyncNotifier<void> {
   FutureOr<void> build();

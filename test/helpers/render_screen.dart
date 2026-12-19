@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/l10n/l10n.dart';
@@ -105,8 +106,9 @@ Future<File> renderScreen(
     state: state,
     wait: wait,
     tabletSize: tabletSize,
-    pump: () =>
-        tester.pumpWidget(ProviderScope(overrides: overrides, child: app)),
+    pump: () => tester.pumpWidget(
+      ProviderScope(retry: appRetry, overrides: overrides, child: app),
+    ),
   );
 }
 

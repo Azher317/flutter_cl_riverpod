@@ -56,7 +56,7 @@ void main() {
     final c = await _pumpHook(
       tester,
       () => usePagingController<int>(
-        listen: (page) async {
+        listen: (page, _) async {
           asked.add(page);
           return page == 1 ? _Page([1, 2], 3) : _Page([3], 3);
         },
@@ -78,7 +78,7 @@ void main() {
   ) async {
     final c = await _pumpHook(
       tester,
-      () => usePagingController<int>(listen: (_) async => _Page([], 10)),
+      () => usePagingController<int>(listen: (_, _) async => _Page([], 10)),
     );
 
     await _loadNext(tester, c);
@@ -94,7 +94,7 @@ void main() {
     final c = await _pumpHook(
       tester,
       () => usePagingControllerEither<int>(
-        listen: (_) async => fail
+        listen: (_, _) async => fail
             ? const Left(failure)
             : Right<Failure, Paginated<int>>(_Page([7], 1)),
       ),
@@ -118,7 +118,7 @@ void main() {
     final c = await _pumpHook(
       tester,
       () => usePagingController<int>(
-        listen: (_) async => throw StateError('bad page'),
+        listen: (_, _) async => throw StateError('bad page'),
       ),
     );
 
@@ -135,7 +135,7 @@ void main() {
     final c = await _pumpHook(
       tester,
       () => usePagingController<int>(
-        listen: (_) {
+        listen: (_, _) {
           calls++;
           return calls == 1 ? answer.future : Future.value(_Page([1], 5));
         },

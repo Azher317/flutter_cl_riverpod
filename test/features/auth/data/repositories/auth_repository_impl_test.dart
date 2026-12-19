@@ -2,6 +2,7 @@ import 'package:app/core/errors/exceptions.dart';
 import 'package:app/core/errors/failures.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
 import 'package:app/core/session/entities/user_entity.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:app/features/auth/data/models/user_model.dart';
 import 'package:app/features/auth/data/repositories/auth_repository_impl.dart';
@@ -17,7 +18,10 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   LoginParams? lastParams;
 
   @override
-  Future<UserModel> login(LoginParams params) async {
+  Future<UserModel> login(
+    LoginParams params, {
+    Cancellation? cancelToken,
+  }) async {
     lastParams = params;
     if (error != null) throw error!;
     return user!;

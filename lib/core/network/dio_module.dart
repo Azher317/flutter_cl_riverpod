@@ -7,6 +7,7 @@ import 'package:app/core/network/authenticator.dart';
 import 'package:app/core/network/clients_lib.dart';
 import 'package:app/core/network/language_header.dart';
 import 'package:app/core/network/network_logger.dart';
+import 'package:app/core/network/network_timeouts.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/session/session_notifier.dart';
 
@@ -15,19 +16,11 @@ part 'dio_module.g.dart';
 // keepAlive: App-lifetime service: Dio.
 @Riverpod(keepAlive: true)
 Dio dio(Ref ref) {
-  final dio = Dio();
+  final dio = Dio(appDioOptions());
 
   Completer<void>? pendingLogout;
 
   dio
-    ..options.baseUrl = ApiDocument.baseUrl
-    ..options.connectTimeout = const Duration(seconds: 30)
-    ..options.sendTimeout = const Duration(seconds: 60)
-    ..options.receiveTimeout = const Duration(seconds: 60)
-    ..options.headers = {
-      ApiHeaders.accept: ApiHeaders.applicationJson,
-      ApiHeaders.contentType: ApiHeaders.applicationJson,
-    }
     ..interceptors.add(LanguageHeader(ref))
     ..interceptors.add(Authenticator(ref))
     ..interceptors.add(
@@ -73,6 +66,20 @@ Dio dio(Ref ref) {
 
   return dio;
 }
+
+/// The app Dio's base options: server, timeouts ([NetworkTimeouts]) and JSON
+/// headers. [baseUrl] is only for tests, which have no server address.
+BaseOptions appDioOptions({String baseUrl = ApiDocument.baseUrl}) =>
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: NetworkTimeouts.connect,
+      sendTimeout: NetworkTimeouts.send,
+      receiveTimeout: NetworkTimeouts.receive,
+      headers: {
+        ApiHeaders.accept: ApiHeaders.applicationJson,
+        ApiHeaders.contentType: ApiHeaders.applicationJson,
+      },
+    );
 
 extension DioRefX on Ref {
   Dio get dio => read(dioProvider);

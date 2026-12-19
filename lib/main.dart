@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/app.dart';
 import 'package:app/core/config/debug_tools.dart';
 import 'package:app/core/config/marionette_setup.dart';
+import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/network/api_document.dart';
 import 'package:app/core/observability/app_logger.dart';
 import 'package:app/core/storage/fresh_install_guard.dart';
@@ -73,6 +74,9 @@ Future<void> main() async {
 
       runApp(
         ProviderScope(
+          // One retry policy for every provider whose load fails
+          // (retry_policy.dart): only transient failures, 3 times, quickly.
+          retry: appRetry,
           overrides: [
             sharedPreferencesProvider.overrideWith((ref) => sharedPreferences),
           ],

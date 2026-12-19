@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/errors/failures.dart';
+import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/session/data/session_repository.dart';
@@ -31,6 +32,7 @@ void main() {
     Size? size,
   }) async {
     final container = ProviderContainer.test(
+      retry: appRetry,
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
         sessionRepositoryProvider.overrideWithValue(FakeSessionRepository()),
