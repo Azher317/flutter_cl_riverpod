@@ -47,7 +47,9 @@ Widget _leadingButton(BuildContext context, LeadingButton leading) {
 
 void _onBack(BuildContext context) {
   if (context.canPop()) {
-    context.pop();
+    // maybePop, not pop: a form's UnsavedChangesScope gets to ask first,
+    // the same as for the system back.
+    Navigator.of(context).maybePop();
   } else {
     context.go(RouteNames.home);
   }

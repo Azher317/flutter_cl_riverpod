@@ -15,10 +15,6 @@ import 'package:go_router/go_router.dart';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
-final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'shell',
-);
-
 // GoRouter configuration
 // lib/router/app_router.dart
 
@@ -28,6 +24,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: RouteNames.splash,
     navigatorKey: _rootNavigatorKey,
+    // With the app's restorationScopeId (app.dart): after Android ends the
+    // app in the background, it reopens on the same pages.
+    restorationScopeId: 'router',
     refreshListenable: refreshNotifier,
     observers: [if (showDebugTools) RouteLogObserver()],
     errorPageBuilder: notFoundPage,

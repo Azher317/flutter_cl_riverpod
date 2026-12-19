@@ -3,6 +3,7 @@ import 'package:app/core/theme/app_text_theme.dart';
 import 'package:app/core/theme/colors/color_schemes.dart';
 import 'package:app/core/theme/component_themes.dart';
 import 'package:app/core/theme/extra_colors.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// Assembles the app's `ThemeData`. The pieces live next door: the palette in
@@ -31,6 +32,16 @@ class AppTheme {
       colorScheme: scheme,
       // App-wide default; the display face is applied per-role in AppTextTheme.
       fontFamily: fonts.body,
+
+      // Each platform's own page moves (page_transitions.dart): Android's
+      // predictive back, the iOS slide with edge swipe-back.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
 
       // Core M3 component consistency
       appBarTheme: AppComponentThemes.appBar(scheme),

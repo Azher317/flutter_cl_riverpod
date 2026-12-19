@@ -46,6 +46,10 @@ class App extends ConsumerWidget {
           title: appName,
           debugShowCheckedModeBanner: false,
           routerConfig: router,
+          // State restoration: Android process death returns to the same
+          // location (the router) and pages (`appPage` restoration ids);
+          // forms that keep a draft refill themselves (FormDraftScope).
+          restorationScopeId: 'app',
           scaffoldMessengerKey: AppMessenger.key,
           // Locale: the one chosen in settings, else the phone's language
           // when the app ships it, else AppConfig.defaultLanguage.

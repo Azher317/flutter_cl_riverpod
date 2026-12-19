@@ -3,7 +3,8 @@
 # and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
 # (.claude/rules/presentation.md), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
-# colours and text styles only, go_router instead of Navigator.push, and no
+# colours and text styles only, go_router instead of Navigator.push, every
+# route's page through appPage (routing.md), and no
 # Arabic text typed into UI code (.claude/rules/theming.md, routing.md,
 # l10n.md), Kurdish strings that are really English, and the test rules (no skip:,
 # no goldens, l10n over Arabic in find.text, overflow-only testAtScreenSizes;
@@ -183,6 +184,15 @@ report "raw fontSize in a feature (use the text theme: Theme.of(context).textThe
 # Screens open through go_router; Navigator.pop to close a sheet is fine.
 report "Navigator.push/pushNamed in a feature (use go_router: context.push / context.go with RouteNames)" \
   "$(src_files | perl_scan 'Navigator\.(?:push|pushNamed)\b|Navigator\.of\([^)]*\)\.push')"
+
+# Every route's page is appPage (lib/router/page_transitions.dart): the
+# platform's own transitions, zero time with reduced motion, a restoration id
+# (process death), the splash handover. A GoRoute `builder:` or a raw
+# MaterialPage/CupertinoPage falls back to a page without them.
+report "route without appPage in lib/router (use pageBuilder: (context, state) => appPage(context, state, const XScreen()))" \
+  "$(grep -rnE '\b(MaterialPage|CupertinoPage)(<[^>]*>)?\(|\bbuilder:\s*\(\s*\w+\s*,\s*\w+\s*\)\s*=>' lib/router --include='*.dart' \
+      | grep -vE '^lib/router/page_transitions\.dart:' \
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
 
 # UI text lives in the strings files. Only UI code is checked: mock data and
 # skeleton placeholders (*_placeholder.dart) hold Arabic sample data on purpose.

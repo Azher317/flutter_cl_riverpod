@@ -1,6 +1,10 @@
-// Rule: a location no route matches shows the Material "Page Not Found" page
-// (app bar, the error, a Home button), as go_router 16 drew it. go_router 18
-// no longer recognises the app's MaterialApp and would show a plain page.
+// Rule: a location no route matches (a bad link) shows the app's own empty
+// state in the user's language, with "Go home", which opens Home
+// (lib/router/not_found_page.dart).
+import 'package:app/core/l10n/generated/app_localizations.dart';
+import 'package:app/core/l10n/l10n.dart';
+import 'package:app/core/utils/constants/route_names.dart';
+import 'package:app/core/widgets/state_ui/empty_state.dart';
 import 'package:app/router/not_found_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,26 +15,37 @@ GoRouter _router() => GoRouter(
   errorPageBuilder: notFoundPage,
   routes: [
     GoRoute(
-      path: '/',
+      path: RouteNames.home,
       builder: (context, state) => const Scaffold(body: Text('start')),
     ),
   ],
 );
 
 void main() {
-  testWidgets('an unknown location shows the Material not-found page', (
-    tester,
-  ) async {
-    final router = _router();
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
+  for (final code in ['ar', 'en', 'ku']) {
+    testWidgets('$code: an unknown location says so, in $code, and Go home '
+        'opens Home', (tester) async {
+      final l10n = lookupAppLocalizations(Locale(code));
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          locale: Locale(code),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Page Not Found'), findsOneWidget);
-    expect(find.textContaining('/nowhere'), findsOneWidget);
+      expect(find.byType(EmptyState), findsOneWidget);
+      expect(find.text(l10n.pageNotFoundTitle), findsOneWidget);
+      expect(find.text(l10n.pageNotFoundMessage), findsOneWidget);
+      expect(find.textContaining('/nowhere'), findsNothing);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Home'));
-    await tester.pumpAndSettle();
-    expect(find.text('start'), findsOneWidget);
-  });
+      await tester.tap(find.text(l10n.goHome));
+      await tester.pumpAndSettle();
+      expect(find.text('start'), findsOneWidget);
+    });
+  }
 }

@@ -1,86 +1,106 @@
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/widgets/branding/splash_host.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// The page for every screen route: `GoRoute(pageBuilder: appPage(…))`.
-/// One fade-through on every platform ([FadeThroughPage]).
-Page<void> appPage(BuildContext context, GoRouterState state, Widget child) =>
-    FadeThroughPage<void>(
-      key: state.pageKey,
-      // Route logs and the route observer name the screen, not the class.
-      name: state.name ?? state.matchedLocation,
-      child: child,
-    );
-
-/// The outgoing page is gone by this fraction of the transition; only then
-/// does the incoming one appear, so the two never overlap.
-const double _outEnd = 0.35;
-
-/// The incoming page grows from this scale to 1 while it fades in.
-const double _inScale = 0.96;
-
-/// Fade-through over [Time.page] ([Motion.standard]), the same on Android
-/// and iOS:
 ///
-/// 1. **0 → [_outEnd]:** the outgoing page fades out while the incoming
-///    route's surface fades in beneath it (never a black frame).
-/// 2. **[_outEnd] → 1:** the incoming page fades in, scaling from
-///    [_inScale] to 1.
+/// It moves the way the phone does ([AppPage]): Android's predictive back,
+/// the iOS slide with its edge swipe. [fullscreenDialog] (a screen that
+/// covers the app to do one job, closed with ✕): a fade instead.
 ///
-/// Pop plays the same backwards. Reduced motion: the same fades, no scale.
-/// iOS keeps the native edge swipe-back (the page follows the finger).
-/// The route pushed under the splash skips its entrance ([SplashHandoff]).
-/// Bottom sheets' backdrop tilt works on these pages
-/// ([canTransitionTo]).
-class FadeThroughPage<T> extends Page<T> {
-  const FadeThroughPage({super.key, super.name, required this.child});
+/// Named after the route (route logs) and restorable: after Android ends
+/// the app in the background, it comes back on this page
+/// (`restorationScopeId` on the app and the router).
+Page<void> appPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child, {
+  bool fullscreenDialog = false,
+}) => AppPage<void>(
+  key: state.pageKey,
+  // Route logs and the route observer name the screen, not the class.
+  name: state.name ?? state.matchedLocation,
+  restorationId: state.pageKey.value,
+  fullscreenDialog: fullscreenDialog,
+  child: child,
+);
 
+/// A screen's page. Normal pages play the theme's platform transition
+/// (`AppTheme`'s `pageTransitionsTheme`): Android
+/// [PredictiveBackPageTransitionsBuilder] (the back gesture previews the
+/// screen below), iOS [CupertinoPageTransitionsBuilder] (slide, edge
+/// swipe-back that follows the finger). Both read the text direction, so in
+/// Arabic and Kurdish a page slides in from the left.
+///
+/// Our own fade only where the platform has none to give:
+/// - the page pushed while the splash is up skips its entrance: the splash
+///   fades out over it ([SplashHandoff]);
+/// - a [fullscreenDialog] page fades in and out ([Time.page]).
+///
+/// Reduced motion (Android "Remove animations", iOS Reduce Motion,
+/// `ReduceMotionScope`): every push and pop takes zero time, and heroes
+/// don't fly.
+///
+/// The app's bottom sheets lean the page back while open: the page accepts
+/// their `delegatedTransition` ([MaterialRouteTransitionMixin]).
+class AppPage<T> extends Page<T> {
+  const AppPage({
+    super.key,
+    super.name,
+    super.restorationId,
+    this.fullscreenDialog = false,
+    required this.child,
+  });
+
+  final bool fullscreenDialog;
   final Widget child;
 
   @override
-  Route<T> createRoute(BuildContext context) => _FadeThroughRoute<T>(this);
+  Route<T> createRoute(BuildContext context) => _AppPageRoute<T>(this);
 }
 
-class _FadeThroughRoute<T> extends PageRoute<T> {
-  _FadeThroughRoute(FadeThroughPage<T> page) : super(settings: page);
+class _AppPageRoute<T> extends PageRoute<T>
+    with MaterialRouteTransitionMixin<T> {
+  _AppPageRoute(AppPage<T> page) : super(settings: page);
 
-  FadeThroughPage<T> get _page => settings as FadeThroughPage<T>;
-
-  @override
-  Duration get transitionDuration => Time.page;
+  AppPage<T> get _page => settings as AppPage<T>;
 
   @override
-  Duration get reverseTransitionDuration => Time.page;
+  bool get fullscreenDialog => _page.fullscreenDialog;
 
   @override
   bool get maintainState => true;
 
-  /// Page → page, and any route that hands this one a `delegatedTransition`
-  /// (the app's bottom sheets, which lean this page back while open).
   @override
-  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
-      nextRoute is PageRoute ||
-      (nextRoute is ModalRoute && nextRoute.delegatedTransition != null);
+  String get debugLabel => '${super.debugLabel}(${_page.name})';
+
+  /// Read from the navigator at each push and pop (the mixin sets the
+  /// controller's durations then), so toggling the setting takes effect on
+  /// the next move.
+  bool get _reduceMotion => switch (navigator) {
+    final nav? => MediaQuery.maybeDisableAnimationsOf(nav.context) ?? false,
+    null => false,
+  };
 
   @override
-  Color? get barrierColor => null;
+  Duration get transitionDuration => _reduceMotion
+      ? Duration.zero
+      : fullscreenDialog
+      ? Time.page
+      : super.transitionDuration;
 
   @override
-  String? get barrierLabel => null;
+  Duration get reverseTransitionDuration => _reduceMotion
+      ? Duration.zero
+      : fullscreenDialog
+      ? Time.page
+      : super.reverseTransitionDuration;
 
   @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => Semantics(
-    scopesRoute: true,
-    explicitChildNodes: true,
-    child: HeroMode(enabled: !context.reduceMotion, child: _page.child),
-  );
+  Widget buildContent(BuildContext context) =>
+      HeroMode(enabled: !context.reduceMotion, child: _page.child);
 
   /// Pushed while the splash is still up; decided once.
   late final bool _underSplash = switch (navigator) {
@@ -89,6 +109,11 @@ class _FadeThroughRoute<T> extends PageRoute<T> {
     null => false,
   };
 
+  late final CurvedAnimation _fade = CurvedAnimation(
+    parent: animation!,
+    curve: Motion.standard,
+  );
+
   @override
   Widget buildTransitions(
     BuildContext context,
@@ -96,81 +121,24 @@ class _FadeThroughRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    // Its entrance only: a later pop still fades it out.
-    if (_underSplash && animation.status != AnimationStatus.reverse) {
-      animation = kAlwaysCompleteAnimation;
+    // Its entrance only: a later pop still plays. The tree keeps its shape
+    // either way, so the page never loses its state.
+    final skip = _underSplash && animation.status != AnimationStatus.reverse;
+    if (skip) animation = kAlwaysCompleteAnimation;
+    if (fullscreenDialog) {
+      return FadeTransition(opacity: skip ? animation : _fade, child: child);
     }
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    // iOS swipe-back: while the user drags from the edge, the native
-    // Cupertino transition gets the real animations (the page follows the
-    // finger) and the fade-through rests. Otherwise the Cupertino transition
-    // rests but its back-gesture detector stays in the tree, ready. The tree
-    // has the same shape either way, so the page never loses its state.
-    final swiping = ios && popGestureInProgress;
-    final page = ios
-        ? CupertinoRouteTransitionMixin.buildPageTransitions<T>(
-            this,
-            context,
-            swiping ? animation : kAlwaysCompleteAnimation,
-            swiping ? secondaryAnimation : kAlwaysDismissedAnimation,
-            child,
-          )
-        : child;
-    return _FadeThrough(
-      animation: swiping ? kAlwaysCompleteAnimation : animation,
-      secondaryAnimation: swiping
-          ? kAlwaysDismissedAnimation
-          : secondaryAnimation,
-      reduceMotion: context.reduceMotion,
-      child: page,
+    return super.buildTransitions(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
     );
   }
-}
-
-class _FadeThrough extends StatelessWidget {
-  const _FadeThrough({
-    required this.animation,
-    required this.secondaryAnimation,
-    required this.reduceMotion,
-    required this.child,
-  });
-
-  static const Curve _out = Interval(0, _outEnd, curve: Motion.standard);
-  static const Curve _in = Interval(_outEnd, 1, curve: Motion.standard);
-
-  final Animation<double> animation;
-  final Animation<double> secondaryAnimation;
-  final bool reduceMotion;
-  final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: Listenable.merge([animation, secondaryAnimation]),
-    child: child,
-    builder: (context, child) {
-      final enter = _in.transform(animation.value);
-      // This page leaving (another page is coming in over it).
-      final leave = 1 - _out.transform(secondaryAnimation.value);
-      // Hidden at rest: the opaque page covers it anyway (no overdraw).
-      final backdropOpacity = enter == 1
-          ? 0.0
-          : _out.transform(animation.value) * leave;
-      // Reduced motion keeps the fades and drops the scale; the Transform
-      // stays in the tree so toggling the setting doesn't remount the page.
-      final scale = reduceMotion ? 1.0 : _inScale + (1 - _inScale) * enter;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: backdropOpacity,
-            child: ColoredBox(color: Theme.of(context).colorScheme.surface),
-          ),
-          Opacity(
-            opacity: enter * leave,
-            child: Transform.scale(scale: scale, child: child),
-          ),
-        ],
-      );
-    },
-  );
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
 }

@@ -31,10 +31,22 @@ neither. The router's `redirect` is `routerRedirect(ref, state)`
 ## Page transitions
 
 Every route uses `pageBuilder: (context, state) => appPage(context, state, const XScreen())`
-([page_transitions.dart](../../lib/router/page_transitions.dart)): one fade-through on
-Android and iOS, iOS swipe-back kept, bottom-sheet backdrop tilt supported, and the first
-screen skips its entrance while the splash hands over. Never `builder:` (that falls back
-to the platform default and the app animates differently per OS).
+([page_transitions.dart](../../lib/router/page_transitions.dart); `bin/check_arch.sh`
+blocks a GoRoute `builder:` and a raw `MaterialPage`/`CupertinoPage` in lib/router).
+Pages move the way the phone does, from `AppTheme`'s `pageTransitionsTheme`: Android
+predictive back (`android:enableOnBackInvokedCallback="true"` in the manifest), iOS
+slide with edge swipe-back; both slide from the reading side in RTL. Reduced motion:
+zero time. Our own fade only for the page pushed under the splash (no entrance) and
+`appPage(..., fullscreenDialog: true)` (a screen closed with ✕). Bottom-sheet lean-back
+works on these pages. Every page has a restoration id, and the app and router have
+`restorationScopeId`s: after Android process death the app reopens on the same location
+(the redirect keeps it through the splash as `/splash?from=`, `RouteNames.splashFor`).
+
+App-bar back buttons call `Navigator.maybePop` (never `context.pop()`, which skips a
+page's `PopScope`).
+
+**One push per tap:** `AppListTile` guards its tap ([PushGuard](../../lib/core/widgets/push_guard.dart));
+any other tappable that opens a screen wraps its handler in `PushGuard.run(context, ...)`.
 
 ## Splash
 
@@ -48,7 +60,8 @@ colours in `pubspec.yaml` must equal the theme's `surface`; rerun
 
 Only for apps whose design has a bottom navigation bar. Replace the tab routes with a
 `StatefulShellRoute` built by [AppShell](../../lib/router/app_shell.dart); each branch keeps
-its own history. Pushed detail pages that should cover the bar use
+its own history. Back closes a tab's own pages, then goes to the home tab
+(`homeIndex`, 0), then leaves the app; re-tapping the current tab pops it to its root. Pushed detail pages that should cover the bar use
 `parentNavigatorKey: _rootNavigatorKey`.
 
 ```dart

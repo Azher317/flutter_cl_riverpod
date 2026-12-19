@@ -16,7 +16,8 @@ class RouteNames {
 
   // --- The sign-in screen's query: why it opened, where to go after. ---
 
-  /// Query key: the in-app location to return to after signing in.
+  /// Query key: the in-app location to return to after signing in, or to
+  /// open once the splash is done ([splashFor]).
   static const String fromParam = 'from';
 
   /// Query key: why the sign-in screen opened ([reasonExpired],
@@ -37,6 +38,14 @@ class RouteNames {
       queryParameters: query.isEmpty ? null : query,
     ).toString();
   }
+
+  /// The splash location keeping [from], the location to open once the
+  /// session is restored: a location restored after the OS ended the app, or
+  /// a deep link opened at launch.
+  static String splashFor({String? from}) => Uri(
+    path: splash,
+    queryParameters: from == null ? null : {fromParam: from},
+  ).toString();
 
   /// Whether [location] is a place inside this app the router may open: a
   /// path from the root, no scheme, no host (`//evil.com`), and not the
