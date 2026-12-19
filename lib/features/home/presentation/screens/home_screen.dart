@@ -81,7 +81,8 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: ContentBox(
         builder: (context, padding) => ListView(
-          padding: padding.copyWith(top: Insets.medium, bottom: Insets.medium),
+          // Added to ContentBox's padding, which carries the bottom safe area.
+          padding: padding + const EdgeInsets.symmetric(vertical: Insets.medium),
           children: const <Widget>[
             _TodaySection(),
             SizedBox(height: Insets.large),
@@ -114,7 +115,7 @@ class _TodaySection extends StatelessWidget {
             padding: Insets.mediumAll,
             decoration: BoxDecoration(
               color: context.colorScheme.secondaryContainer,
-              borderRadius: BorderSize.smallRadius,
+              borderRadius: BorderSize.largeRadius,
             ),
             child: Row(
               children: <Widget>[
@@ -237,7 +238,7 @@ class _DetailPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               ClipRRect(
-                borderRadius: BorderSize.mediumRadius,
+                borderRadius: BorderSize.extraLargeRadius,
                 child: Image.asset(
                   'assets/images/jpeg/monstera.jpeg',
                   width: context.width * 0.5,
@@ -267,37 +268,45 @@ class _DetailPreview extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Insets.medium),
-          SizedBox(
-            height: 110,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: facts.length,
-              separatorBuilder: (_, _) => const SizedBox(width: Insets.small),
-              itemBuilder: (context, i) {
-                final (icon, title, body) = facts[i];
-
-                return Container(
-                  width: 180,
-                  padding: Insets.mediumAll,
-                  decoration: BoxDecoration(
-                    color: context.colorScheme.secondaryContainer,
-                    borderRadius: BorderSize.smallRadius,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(
-                        icon,
-                        size: IconSize.small,
-                        color: context.colorScheme.onSecondaryContainer,
+          // A few cards: as tall as their text needs (Arabic's taller
+          // lines, large text), all the same height.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Insets.small,
+                children: <Widget>[
+                  for (final (icon, title, body) in facts)
+                    Container(
+                      width: 180,
+                      padding: Insets.mediumAll,
+                      decoration: BoxDecoration(
+                        color: context.colorScheme.secondaryContainer,
+                        borderRadius: BorderSize.largeRadius,
                       ),
-                      const SizedBox(height: Insets.extraSmall),
-                      CustomText(title, style: context.textTheme.titleSmall),
-                      CustomText(body, style: context.textTheme.bodySmall),
-                    ],
-                  ),
-                );
-              },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Icon(
+                            icon,
+                            size: IconSize.small,
+                            color: context.colorScheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(height: Insets.extraSmall),
+                          CustomText(
+                            title,
+                            style: context.textTheme.titleSmall,
+                          ),
+                          CustomText(
+                            body,
+                            style: context.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

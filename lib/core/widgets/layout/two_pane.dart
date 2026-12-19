@@ -50,7 +50,9 @@ class TwoPane extends StatelessWidget {
     final split = context.window.twoPane;
     return ContentBox(
       builder: (context, padding) => Padding(
-        padding: split ? padding : EdgeInsets.zero,
+        // Side margins only: each pane's own scroll view keeps the bottom
+        // safe area.
+        padding: split ? padding.copyWith(bottom: 0) : EdgeInsets.zero,
         child: LayoutBuilder(
           builder: (context, box) => Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,7 +95,7 @@ class TwoPaneFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ContentBox(
     builder: (context, padding) => Padding(
-      padding: padding,
+      padding: padding.copyWith(bottom: 0),
       child: LayoutBuilder(
         builder: (context, box) => Align(
           alignment: AlignmentDirectional.centerEnd,

@@ -12,22 +12,35 @@ class IconSize {
   static const double extraLarge = 48.0;
 }
 
+/// Corner radii: Material 3's shape scale, and only these values
+/// (m3.material.io "Shape": 0, 4, 8, 12, 16, 20, 28, 32, 48, full). A radius
+/// not on the scale is a design question, not a new token.
 class BorderSize {
   const BorderSize._();
 
+  /// 0: Square corners.
   static const double none = 0;
-  static const double xxs = 4.0;
-  static const double extraSmall = 8.0;
-  static const double small = 16.0;
-  static const double medium = 24.0;
-  static const double large = 32.0;
-  static const double extraLarge = 48.0;
+  /// 4: Checkboxes, small chips, text field tops.
+  static const double extraSmall = 4;
+  /// 8: Chips, small images.
+  static const double small = 8;
+  /// 12: Cards (M3 default), small containers.
+  static const double medium = 12;
+  /// 16: The brand's containers, overlays and buttons (`_AppShapes`).
+  static const double large = 16;
+  static const double largeIncreased = 20;
+  /// 28: Dialogs and sheets in M3; large images.
+  static const double extraLarge = 28;
+  static const double extraLargeIncreased = 32;
+  static const double extraExtraLarge = 48;
+
+  /// Fully round: a pill or a circle (larger than any half-height it is
+  /// used on; Flutter clamps it).
   static const double full = 100.0;
 
   static const BorderRadius noneRadius = BorderRadius.all(
     Radius.circular(none),
   );
-  static const BorderRadius xxsRadius = BorderRadius.all(Radius.circular(xxs));
   static const BorderRadius extraSmallRadius = BorderRadius.all(
     Radius.circular(extraSmall),
   );
@@ -40,8 +53,17 @@ class BorderSize {
   static const BorderRadius largeRadius = BorderRadius.all(
     Radius.circular(large),
   );
+  static const BorderRadius largeIncreasedRadius = BorderRadius.all(
+    Radius.circular(largeIncreased),
+  );
   static const BorderRadius extraLargeRadius = BorderRadius.all(
     Radius.circular(extraLarge),
+  );
+  static const BorderRadius extraLargeIncreasedRadius = BorderRadius.all(
+    Radius.circular(extraLargeIncreased),
+  );
+  static const BorderRadius extraExtraLargeRadius = BorderRadius.all(
+    Radius.circular(extraExtraLarge),
   );
   static const BorderRadius fullRadius = BorderRadius.all(
     Radius.circular(full),
@@ -206,8 +228,10 @@ class Layout {
   /// lean the screen behind them there.
   static const double tabletBreakpoint = 600;
 
-  /// From this width, [TwoPane] shows its two panes side by side.
-  static const double twoPaneMinWidth = 720;
+  /// From this width, [TwoPane] shows its two panes side by side: Material
+  /// 3's "expanded" window class (840 dp). Between 600 and 840 one pane
+  /// with the rail; a portrait iPad (744–834) stays one pane.
+  static const double twoPaneMinWidth = 840;
 
   /// Content never grows wider than this; the extra goes to the margins.
   static const double contentMaxWidth = 1040;

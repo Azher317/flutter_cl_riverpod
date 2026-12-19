@@ -1,5 +1,6 @@
 import 'package:app/core/utils/extensions/date_time_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
+import 'package:app/core/widgets/form_fields/adaptive_pickers.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -44,9 +45,9 @@ class CustomTimePickerFormField extends HookConsumerWidget {
             color: context.colorScheme.onSurfaceVariant,
           ),
           onTap: () async {
-            final pickedTime = await showTimePicker(
-              context: context,
-              initialTime: selectedTime ?? initialTime ?? TimeOfDay.now(),
+            final pickedTime = await showAppTimePicker(
+              context,
+              initial: selectedTime ?? initialTime ?? TimeOfDay.now(),
             );
             if (pickedTime != null) {
               selectedTimeNotifier.value = pickedTime;

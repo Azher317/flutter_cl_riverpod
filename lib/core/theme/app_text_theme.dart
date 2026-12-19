@@ -61,23 +61,62 @@ class AppTextTheme {
       ),
       labelSmall: t.labelSmall?.copyWith(fontSize: 10, height: 1.2),
     );
-    final height = fonts.displayHeight;
-    if (height == null) return theme;
+    return _joined(_tallBody(_tallDisplay(theme, fonts), fonts), fonts);
+  }
 
-    TextStyle? tall(TextStyle? s) => s?.copyWith(
-      height: height,
-      leadingDistribution: TextLeadingDistribution.even,
-    );
-    return theme.copyWith(
-      displayLarge: tall(theme.displayLarge),
-      displayMedium: tall(theme.displayMedium),
-      displaySmall: tall(theme.displaySmall),
-      headlineLarge: tall(theme.headlineLarge),
-      headlineMedium: tall(theme.headlineMedium),
-      headlineSmall: tall(theme.headlineSmall),
-      titleLarge: tall(theme.titleLarge),
-      titleMedium: tall(theme.titleMedium),
-      titleSmall: tall(theme.titleSmall),
+  static TextStyle? _height(TextStyle? s, double height) => s?.copyWith(
+    height: height,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// [AppFontScheme.displayHeight] on the display, headline and title roles.
+  static TextTheme _tallDisplay(TextTheme t, AppFontScheme fonts) {
+    final h = fonts.displayHeight;
+    if (h == null) return t;
+    return t.copyWith(
+      displayLarge: _height(t.displayLarge, h),
+      displayMedium: _height(t.displayMedium, h),
+      displaySmall: _height(t.displaySmall, h),
+      headlineLarge: _height(t.headlineLarge, h),
+      headlineMedium: _height(t.headlineMedium, h),
+      headlineSmall: _height(t.headlineSmall, h),
+      titleLarge: _height(t.titleLarge, h),
+      titleMedium: _height(t.titleMedium, h),
+      titleSmall: _height(t.titleSmall, h),
     );
   }
+
+  /// [AppFontScheme.bodyHeight] on the body roles.
+  static TextTheme _tallBody(TextTheme t, AppFontScheme fonts) {
+    final h = fonts.bodyHeight;
+    if (h == null) return t;
+    return t.copyWith(
+      bodyLarge: _height(t.bodyLarge, h),
+      bodyMedium: _height(t.bodyMedium, h),
+      bodySmall: _height(t.bodySmall, h),
+    );
+  }
+
+  /// Letter-spacing 0 on every role for a joined script
+  /// ([AppFontScheme.joinedScript]).
+  static TextTheme _joined(TextTheme t, AppFontScheme fonts) =>
+      fonts.joinedScript ? t.merge(_zeroSpacing) : t;
+
+  static const TextTheme _zeroSpacing = TextTheme(
+    displayLarge: TextStyle(letterSpacing: 0),
+    displayMedium: TextStyle(letterSpacing: 0),
+    displaySmall: TextStyle(letterSpacing: 0),
+    headlineLarge: TextStyle(letterSpacing: 0),
+    headlineMedium: TextStyle(letterSpacing: 0),
+    headlineSmall: TextStyle(letterSpacing: 0),
+    titleLarge: TextStyle(letterSpacing: 0),
+    titleMedium: TextStyle(letterSpacing: 0),
+    titleSmall: TextStyle(letterSpacing: 0),
+    bodyLarge: TextStyle(letterSpacing: 0),
+    bodyMedium: TextStyle(letterSpacing: 0),
+    bodySmall: TextStyle(letterSpacing: 0),
+    labelLarge: TextStyle(letterSpacing: 0),
+    labelMedium: TextStyle(letterSpacing: 0),
+    labelSmall: TextStyle(letterSpacing: 0),
+  );
 }

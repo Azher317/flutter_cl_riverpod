@@ -122,6 +122,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // Password managers fill and save the phone and password together.
         builder: (context, padding) => AutofillGroup(
           child: FormBody(
+            // FormBody keeps the safe areas itself (its SafeArea), so the
+            // bottom inset ContentBox adds is replaced here, not added.
             padding: padding.copyWith(
               top: Insets.medium,
               bottom: Insets.medium,

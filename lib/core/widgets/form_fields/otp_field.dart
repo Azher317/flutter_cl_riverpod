@@ -141,7 +141,7 @@ class _OtpFieldState extends State<OtpField>
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: fill,
-              borderRadius: BorderSize.extraSmallRadius,
+              borderRadius: BorderSize.smallRadius,
               border: Border.all(color: border, width: width),
               boxShadow: isActive && !widget.hasError
                   ? [

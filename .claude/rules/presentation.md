@@ -65,11 +65,19 @@ Snippets section only for a widget you use.
     `useServerFieldErrors`; a notifier ignores a second send while loading;
     sign-in and sign-up sit in an `AutofillGroup` and call
     `TextInput.finishAutofillContext()` on success ([widgets.md](../../docs/guides/widgets.md) "Form screen").
-9. **MediaQuery reads are narrow.** `MediaQuery.sizeOf(context)` / `paddingOf` /
+9. **Platform controls and touch** ([theming.md](theming.md) "The look"): use
+    `AppSwitch`, `showConfirmDialog`, the picker fields and
+    `CircularProgressIndicator.adaptive()`; they show the iOS control on Apple
+    platforms. Everything tappable is at least 48 × 48; an icon-only button
+    gets a `tooltip:` (its spoken label).
+10. **Lists and the bottom bar:** add to `ContentBox`'s padding
+    (`padding + const EdgeInsets.symmetric(vertical: Insets.medium)`), never
+    replace its bottom: it carries the home indicator / gesture bar inset.
+11. **MediaQuery reads are narrow.** `MediaQuery.sizeOf(context)` / `paddingOf` /
     `viewInsetsOf` (or `context.width/height`), never `MediaQuery.of(context).x`: the
     latter rebuilds the widget on every keyboard, inset or text-scale change.
 
-10. **Tests** (overflow at every size, provider overrides): see
+12. **Tests** (overflow at every size, provider overrides): see
     [testing.md](testing.md).
 
 ## Loading states (skeletons)

@@ -1,3 +1,4 @@
+import 'package:app/core/theme/component_themes.dart';
 import 'package:app/core/utils/constants/route_names.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 enum LeadingButton { flatIcon, elevatedIcon }
+
+const double _leadingWidth = Insets.small + 48 + Insets.small;
 
 AppBar customAppBar(
   BuildContext context, {
@@ -16,10 +19,12 @@ AppBar customAppBar(
   return AppBar(
     clipBehavior: Clip.none,
     forceMaterialTransparency: true,
-    leadingWidth: 69,
+    // Room for a 48 × 48 tap area after the start margin.
+    leadingWidth: _leadingWidth,
     leading: Padding(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: Insets.medium),
-      child: _leadingButton(context, leading),
+      padding:
+          padding ?? const EdgeInsetsDirectional.only(start: Insets.small),
+      child: Center(child: _leadingButton(context, leading)),
     ),
     title: title,
     centerTitle: true,
@@ -31,17 +36,20 @@ Widget _leadingButton(BuildContext context, LeadingButton leading) {
   final isElevated = leading == LeadingButton.elevatedIcon;
 
   return IconButton(
+    // "Back", read out by screen readers and shown on long press.
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
     style: IconButton.styleFrom(
+      // The elevated disc is drawn 45 wide; the tap area stays 48.
       fixedSize: isElevated ? const Size(45, 45) : null,
+      tapTargetSize: MaterialTapTargetSize.padded,
       backgroundColor: isElevated ? context.colorScheme.secondary : null,
       foregroundColor: isElevated ? context.colorScheme.onSurface : null,
-      overlayColor: context.colorScheme.primary.withValues(alpha: 0.12),
       shape: const CircleBorder(),
-    ),
+    ).copyWith(overlayColor: AppStateLayers.of(context.colorScheme.primary)),
     onPressed: () => _onBack(context),
-    icon: isElevated
-        ? const Icon(Icons.arrow_back_rounded, size: 20)
-        : const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+    // The platform's own back arrow: the chevron on iPhone and iPad, the
+    // arrow elsewhere. Both mirror in right-to-left languages.
+    icon: Icon(Icons.adaptive.arrow_back, size: isElevated ? 20 : 18),
   );
 }
 

@@ -112,6 +112,24 @@ report "showDatePicker in a feature (use CustomDatePickerFormField, lib/core/wid
 report "showTimePicker in a feature (use CustomTimePickerFormField, lib/core/widgets/form_fields)" \
   "$(grep -rn 'showTimePicker(' $feature_dirs --include='*.dart' | no_comments)"
 
+# Platform controls (UX step 9): the iOS switch, wheel pickers, alerts and
+# spinners come from the shared widgets, which pick the platform's own.
+report "date/time picker opened outside adaptive_pickers.dart (use CustomDatePickerFormField / CustomTimePickerFormField; they show the iOS wheel on Apple platforms)" \
+  "$(grep -rnE '\b(showDatePicker|showTimePicker)\(|CupertinoDatePicker\(' lib --include='*.dart' \
+      | grep -v 'lib/core/widgets/form_fields/adaptive_pickers.dart' | no_comments)"
+
+report "raw switch in a feature (use AppSwitch, lib/core/widgets/app_switch.dart: the platform's own switch)" \
+  "$(grep -rnE '\b(Switch|SwitchListTile|CupertinoSwitch)(\.adaptive)?\(' $feature_dirs --include='*.dart' | no_comments)"
+
+report "non-adaptive spinner (use CircularProgressIndicator.adaptive(): the iOS activity indicator on Apple platforms)" \
+  "$(grep -rn 'CircularProgressIndicator(' lib --include='*.dart' | no_comments)"
+
+report "shrink-wrapped tap target (keep 48 x 48 dp: MaterialTapTargetSize.padded; draw smaller, never tap smaller)" \
+  "$(grep -rn 'MaterialTapTargetSize.shrinkWrap' lib --include='*.dart' | no_comments)"
+
+report "SnackBar built outside snackbar.dart (use AppMessenger.show / showUndoSnackbar: text only, 2 lines, an action stays)" \
+  "$(grep -rnE '\bSnackBar\(' lib --include='*.dart' | grep -v 'lib/core/messaging/snackbar.dart' | no_comments)"
+
 # A digits-only filter drops what an Arabic keyboard types (٠–٩): numeric
 # fields go through AsciiDigitsFormatter / PriceFormatter, which turn those
 # digits into 0–9 instead.

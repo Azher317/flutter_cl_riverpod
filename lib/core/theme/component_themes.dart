@@ -12,14 +12,14 @@ import 'package:flutter/material.dart';
 class _AppShapes {
   const _AppShapes._();
 
-  static const BorderRadius container = BorderSize.smallRadius;
-  static const BorderRadius overlay = BorderSize.smallRadius;
-  static const BorderRadius button = BorderSize.smallRadius;
+  static const BorderRadius container = BorderSize.largeRadius;
+  static const BorderRadius overlay = BorderSize.largeRadius;
+  static const BorderRadius button = BorderSize.largeRadius;
 
   /// Overlays that slide up from the bottom round their top edge only.
   static const BorderRadius overlayTop = BorderRadius.only(
-    topLeft: Radius.circular(BorderSize.small),
-    topRight: Radius.circular(BorderSize.small),
+    topLeft: Radius.circular(BorderSize.large),
+    topRight: Radius.circular(BorderSize.large),
   );
 
   static const EdgeInsets fieldPadding = EdgeInsets.symmetric(
@@ -27,6 +27,33 @@ class _AppShapes {
     horizontal: 12,
   );
 }
+
+/// Material 3 state layers: the colour over a component while it is hovered,
+/// focused, pressed or dragged, at M3's opacities (m3.material.io
+/// "States"). Every interactive component theme takes its overlay from here.
+abstract final class AppStateLayers {
+  static const double hover = 0.08;
+  static const double focus = 0.10;
+  static const double pressed = 0.10;
+  static const double dragged = 0.16;
+
+  /// [color] at the opacity of the current state; nothing when idle.
+  static WidgetStateProperty<Color?> of(Color color) =>
+      WidgetStateProperty.resolveWith((states) {
+        final double? opacity = switch (states) {
+          _ when states.contains(WidgetState.dragged) => dragged,
+          _ when states.contains(WidgetState.pressed) => pressed,
+          _ when states.contains(WidgetState.focused) => focus,
+          _ when states.contains(WidgetState.hovered) => hover,
+          _ => null,
+        };
+        return opacity == null ? null : color.withValues(alpha: opacity);
+      });
+}
+
+/// The smallest tap area of anything tappable: 48 × 48 dp (Material and
+/// Android; above Apple's 44 pt).
+const Size _minTapTarget = Size(48, 48);
 
 /// Per-component theming, one builder per Material component. Assembled into a
 /// `ThemeData` by `AppTheme._build`; the text scale lives in `AppTextTheme`.
@@ -38,9 +65,20 @@ class AppComponentThemes {
   const AppComponentThemes._();
 
   static CheckboxThemeData checkbox(ColorScheme c) => CheckboxThemeData(
-    shape: const RoundedRectangleBorder(borderRadius: BorderSize.xxsRadius),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderSize.extraSmallRadius,
+    ),
     side: BorderSide(color: c.onSurfaceVariant),
-    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    // Padded: the box stays 18, the tap area is 48.
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    overlayColor: AppStateLayers.of(c.primary),
+  );
+
+  /// Material's own switch on Android; `AppSwitch` shows the iOS one on
+  /// Apple platforms, in the brand colour.
+  static SwitchThemeData switchTheme(ColorScheme c) => SwitchThemeData(
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    overlayColor: AppStateLayers.of(c.primary),
   );
 
   static AppBarTheme appBar(ColorScheme c) => AppBarTheme(
@@ -106,8 +144,9 @@ class AppComponentThemes {
     style: IconButton.styleFrom(
       iconSize: IconSize.medium,
       foregroundColor: c.onSurface,
-      overlayColor: c.primary.withValues(alpha: 0.12),
-    ),
+      minimumSize: _minTapTarget,
+      tapTargetSize: MaterialTapTargetSize.padded,
+    ).copyWith(overlayColor: AppStateLayers.of(c.onSurface)),
   );
 
   /// Only the parts that are the same for every message. The per-`MessageType`
@@ -161,35 +200,43 @@ class AppComponentThemes {
     );
   }
 
+  /// The main action. At least [_buttonHeight] tall and full width; it
+  /// grows with its label (large text, two lines) instead of clipping it.
   static FilledButtonThemeData filledButton(TextTheme t, ColorScheme c) =>
       FilledButtonThemeData(
         style: FilledButton.styleFrom(
           foregroundColor: c.onPrimary,
           // Let M3's default disabled foreground (onSurface @ 38%) signal the
           // disabled state instead of forcing full-strength onPrimary.
-          minimumSize: const Size(double.infinity, 52),
-          maximumSize: const Size(double.infinity, 52),
+          minimumSize: const Size(double.infinity, _buttonHeight),
           shape: const RoundedRectangleBorder(borderRadius: _AppShapes.button),
           // Color comes from foregroundColor; keep it out of textStyle so the
           // disabled color can apply.
           textStyle: t.labelMedium,
-        ),
+        ).copyWith(overlayColor: AppStateLayers.of(c.onPrimary)),
       );
 
-  static OutlinedButtonThemeData outlinedButton() => OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(
-      padding: _AppShapes.fieldPadding,
-      minimumSize: const Size(double.infinity, 52),
+  static OutlinedButtonThemeData outlinedButton(ColorScheme c) =>
+      OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          padding: _AppShapes.fieldPadding,
+          minimumSize: const Size(double.infinity, _buttonHeight),
+          shape: const RoundedRectangleBorder(borderRadius: _AppShapes.button),
+        ).copyWith(overlayColor: AppStateLayers.of(c.primary)),
+      );
+
+  /// A quiet action (Cancel, "Forgot password?"): a 48 × 48 tap area at
+  /// least, whatever its label's length.
+  static TextButtonThemeData textButton(ColorScheme c) => TextButtonThemeData(
+    style: TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.small),
+      minimumSize: _minTapTarget,
+      tapTargetSize: MaterialTapTargetSize.padded,
       shape: const RoundedRectangleBorder(borderRadius: _AppShapes.button),
-    ),
+    ).copyWith(overlayColor: AppStateLayers.of(c.primary)),
   );
 
-  static TextButtonThemeData textButton() => TextButtonThemeData(
-    style: TextButton.styleFrom(
-      padding: EdgeInsets.zero,
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      shape: const RoundedRectangleBorder(borderRadius: _AppShapes.button),
-    ),
-  );
+  /// The drawn height of the filled and outlined buttons (the brand's 52);
+  /// a minimum, never a maximum.
+  static const double _buttonHeight = 52;
 }

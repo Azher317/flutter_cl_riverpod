@@ -76,13 +76,30 @@ class AppFontScheme {
   /// enough to clear Tajawal's high dots on the next line.
   final double? displayHeight;
 
+  /// Line height for the `body*` roles, or null to keep Material's (Latin).
+  /// Arabic and Sorani need more room than Latin: dots and marks sit above
+  /// and below the letters, and a paragraph at Latin's 1.4 reads cramped.
+  final double? bodyHeight;
+
+  /// A joined (cursive) script: Arabic letters connect, so every role gets
+  /// letter-spacing 0. Any other value pulls the joins apart; Material's
+  /// type scale (and the `tall` geometry Flutter adds for these locales)
+  /// carries Latin tracking of 0.1–0.5, and titleSmall sets −0.41.
+  final bool joinedScript;
+
   const AppFontScheme({
     required this.display,
     required this.body,
     this.displayHeight,
+    this.bodyHeight,
+    this.joinedScript = false,
   });
 
   static const double _arefRuqaaHeight = 1.9;
+
+  /// Body text in Arabic script: 1.7, about 20 % above Material's Latin
+  /// 1.33–1.5.
+  static const double _arabicBodyHeight = 1.7;
 
   static const AppFontScheme latin = AppFontScheme(
     display: AppFonts.playfairDisplay,
@@ -93,6 +110,8 @@ class AppFontScheme {
     display: AppFonts.arefRuqaa,
     body: AppFonts.tajawal,
     displayHeight: _arefRuqaaHeight,
+    bodyHeight: _arabicBodyHeight,
+    joinedScript: true,
   );
 
   // new_app:kurdish-start
@@ -102,6 +121,8 @@ class AppFontScheme {
     display: AppFonts.arefRuqaa,
     body: AppFonts.vazirmatn,
     displayHeight: _arefRuqaaHeight,
+    bodyHeight: _arabicBodyHeight,
+    joinedScript: true,
   );
   // new_app:kurdish-end
 

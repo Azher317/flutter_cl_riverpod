@@ -17,7 +17,10 @@ import 'package:skeletonizer/skeletonizer.dart';
 const int defaultSkeletonRows = 8;
 
 Widget _pageLoader(BuildContext context) => const Center(
-  child: Padding(padding: Insets.mediumAll, child: CircularProgressIndicator()),
+  child: Padding(
+    padding: Insets.mediumAll,
+    child: CircularProgressIndicator.adaptive(),
+  ),
 );
 
 /// The generic skeleton row: a list row's shape with bone text.

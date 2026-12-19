@@ -219,5 +219,8 @@
   "ok": "OK",
   "permissionNoThanks": "No thanks",
   "permissionRestrictedTitle": "Not available on this device",
-  "permissionRestrictedBody": "A restriction on this device blocks it (Screen Time or your organisation's settings). It can't be changed from this app."
+  "permissionRestrictedBody": "A restriction on this device blocks it (Screen Time or your organisation's settings). It can't be changed from this app.",
+  "done": "Done",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }
