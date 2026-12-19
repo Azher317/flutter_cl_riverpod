@@ -163,5 +163,14 @@
         "type": "int"
       }
     }
+  },
+  "listEnd": "That's everything",
+  "noResultsFor": "No results for “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -111,6 +111,18 @@ report "showTimePicker in a feature (use CustomTimePickerFormField, lib/core/wid
 report "showDialog in a feature (use showAppDialog or showConfirmDialog, lib/core/widgets/overlay/app_dialog.dart)" \
   "$(grep -rnE '(^|[^_A-Za-z0-9])showDialog\b' $feature_dirs --include='*.dart' | no_comments)"
 
+# Paged lists go through AppPagedList (.claude/rules/pagination.md): its
+# skeleton, failure-aware errors, empty state without Retry, end-of-list line
+# and a pull that keeps the rows. A grid passes controller.defaultListDelegate.
+report "PagedListView/PagingListener in a feature (use AppPagedList, lib/core/pagination/app_paged_list.dart)" \
+  "$(grep -rnE '\b(PagedListView|PagingListener)\b' $feature_dirs --include='*.dart' | no_comments)"
+
+# Network pictures go through CachedImage (.claude/rules/presentation.md):
+# sized box before it loads, fade-in, 48 dp retry, decoded at the shown size.
+report "network image outside CachedImage (use CachedImage(url), lib/core/widgets/image/cached_image.dart)" \
+  "$(grep -rnE '\b(Image\.network|NetworkImage|CachedNetworkImage(Provider)?)\b' lib --include='*.dart' \
+      | grep -v '^lib/core/widgets/image/' | no_comments)"
+
 # A screen's side margin comes from ContentBox (16 on a phone, 24 on a tablet,
 # capped past 1040), or TwoPane for list and details; a hand-typed margin
 # stretches edge to edge on a tablet.

@@ -25,11 +25,17 @@ extension PaginatedExtension<T> on PagingController<int, T> {
     Paginated<T> data, {
     required PagingState<int, T> startedFrom,
   }) {
-    final loaded = startedFrom.items.length + data.result.length;
-    final isLastPage = data.result.isEmpty || loaded >= data.total;
-    if (isLastPage && identical(value, startedFrom)) {
+    final isLast = data.isLastPage(loadedBefore: startedFrom.items.length);
+    if (isLast && identical(value, startedFrom)) {
       value = value.copyWith(hasNextPage: false);
     }
     return data.result;
   }
+}
+
+extension PaginatedLastPage<T> on Paginated<T> {
+  /// Whether this page ends the list, after [loadedBefore] rows were already
+  /// on screen: an empty page, or one that reaches [Paginated.total].
+  bool isLastPage({required int loadedBefore}) =>
+      result.isEmpty || loadedBefore + result.length >= total;
 }

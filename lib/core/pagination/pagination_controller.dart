@@ -9,7 +9,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 /// Fetch a page, signalling failure by throwing. Pass [cancelToken] on to the
-/// use case: it is cancelled when the list leaves the screen.
+/// use case: it is cancelled when the list resets (a new query, a pull) or
+/// leaves the screen.
 typedef PageChanged<T> = Future<Paginated<T>> Function(
   int pageKey,
   Cancellation cancelToken,
@@ -19,13 +20,6 @@ typedef PageChanged<T> = Future<Paginated<T>> Function(
 /// surfaced on the controller instead of being thrown. [cancelToken] as for
 /// [PageChanged].
 typedef PageChangedEither<T> = Future<Either<Failure, Paginated<T>>> Function(
-  int pageKey,
-  Cancellation cancelToken,
-);
-
-/// Loads the page for [pageKey] through [controller] and returns its rows.
-typedef _PageRequestHandler<T> = Future<List<T>> Function(
-  PagingController<int, T> controller,
   int pageKey,
   Cancellation cancelToken,
 );
@@ -43,18 +37,118 @@ class PageLoadError implements Exception {
   String toString() => 'PageLoadError($cause)';
 }
 
-/// Creates a [PagingController] wired to a [PageChanged] fetch function that
-/// throws on failure.
+/// The app's paging controller: the package's [PagingController] plus
+///
+/// - [pullToRefresh]: keeps the rows on screen until page 1 of the new data
+///   arrives, then swaps them (the package's [refresh] clears them at once);
+/// - one [Cancellation] per generation: [refresh], [pullToRefresh] and
+///   [dispose] cancel the request still running, so an old answer (a
+///   previous search query) can never replace a newer one.
+///
+/// Made by [usePagingController] / [usePagingControllerEither]; shown by
+/// `AppPagedList`.
+class AppPagingController<T> extends PagingController<int, T> {
+  AppPagingController({
+    required PageChanged<T> load,
+    int firstPageKey = firstPage,
+  }) : this._(load, firstPageKey, _Self<T>());
+
+  AppPagingController._(this._load, this.firstPageKey, _Self<T> self)
+    : super(
+        getNextPageKey: (state) {
+          final last = state.keys.lastOrNull;
+          return last == null ? firstPageKey : last + 1;
+        },
+        fetchPage: (pageKey) => self.controller._fetchNext(pageKey),
+      ) {
+    self.controller = this;
+  }
+
+  /// Throws a [PageLoadError] on failure (the hooks wrap the screen's fetch).
+  final PageChanged<T> _load;
+
+  final int firstPageKey;
+
+  Cancellation _token = Cancellation();
+
+  /// The token of the request running now; cancelled by the next reset.
+  @visibleForTesting
+  Cancellation get cancelToken => _token;
+
+  void _newGeneration() {
+    _token.cancel();
+    _token = Cancellation();
+  }
+
+  Future<List<T>> _fetchNext(int pageKey) async {
+    final started = value;
+    final page = await _load(pageKey, _token);
+    return takePage(page, startedFrom: started);
+  }
+
+  /// Starts again from an empty list (the first page shows its skeleton):
+  /// for a new query or filter. Cancels the request still running.
+  @override
+  void refresh() {
+    _newGeneration();
+    super.refresh();
+  }
+
+  /// Pull-to-refresh: loads page 1 while the rows stay on screen, then
+  /// swaps them in one go. Cancels the request still running, and next-page
+  /// loads wait until it ends.
+  ///
+  /// When it fails and rows are on screen they stay and the [PageLoadError]
+  /// is rethrown (the list shows it once); with no rows the error becomes the
+  /// first-page error. A newer reset makes it end quietly.
+  Future<void> pullToRefresh() async {
+    _newGeneration();
+    final token = _token;
+    final op = operation = Object();
+    try {
+      final page = await _load(firstPageKey, token);
+      if (!identical(op, operation)) return;
+      value = PagingState<int, T>(
+        pages: [page.result],
+        keys: [firstPageKey],
+        hasNextPage: !page.isLastPage(loadedBefore: 0),
+      );
+    } on Object catch (error) {
+      if (!identical(op, operation)) return;
+      if (value.items.isEmpty) {
+        value = value.copyWith(error: error, isLoading: false);
+        return;
+      }
+      rethrow;
+    } finally {
+      if (identical(op, operation)) operation = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _token.cancel();
+    super.dispose();
+  }
+}
+
+/// Lets the super constructor's fetch callback reach the controller.
+class _Self<T> {
+  late AppPagingController<T> controller;
+}
+
+/// Creates an [AppPagingController] wired to a [PageChanged] fetch function
+/// that throws on failure.
 const usePagingController = _PagingControllerHookCreator();
 
-/// Creates a [PagingController] wired to a [PageChangedEither] fetch function
-/// that returns the project-standard [Either].
+/// Creates an [AppPagingController] wired to a [PageChangedEither] fetch
+/// function that returns the project-standard [Either].
 const usePagingControllerEither = _PagingControllerHookCreatorEither();
 
 class _PagingControllerHookCreator {
   const _PagingControllerHookCreator();
 
-  PagingController<int, ItemType> call<ItemType>({
+  AppPagingController<ItemType> call<ItemType>({
     int page = firstPage,
     required PageChanged<ItemType> listen,
     List<Object?>? keys,
@@ -62,8 +156,8 @@ class _PagingControllerHookCreator {
     return use(
       _PagingControllerHook<ItemType>(
         page: page,
-        onRequest: (controller, pageKey, cancelToken) =>
-            controller.loadPageFrom(listen, pageKey, cancelToken: cancelToken),
+        load: (pageKey, cancelToken) =>
+            _loadThrowing(listen, pageKey, cancelToken),
         keys: keys,
       ),
     );
@@ -73,7 +167,7 @@ class _PagingControllerHookCreator {
 class _PagingControllerHookCreatorEither {
   const _PagingControllerHookCreatorEither();
 
-  PagingController<int, ItemType> call<ItemType>({
+  AppPagingController<ItemType> call<ItemType>({
     int page = firstPage,
     required PageChangedEither<ItemType> listen,
     List<Object?>? keys,
@@ -81,8 +175,8 @@ class _PagingControllerHookCreatorEither {
     return use(
       _PagingControllerHook<ItemType>(
         page: page,
-        onRequest: (controller, pageKey, cancelToken) => controller
-            .loadPageFromEither(listen, pageKey, cancelToken: cancelToken),
+        load: (pageKey, cancelToken) =>
+            _loadEither(listen, pageKey, cancelToken),
         keys: keys,
       ),
     );
@@ -90,15 +184,15 @@ class _PagingControllerHookCreatorEither {
 }
 
 class _PagingControllerHook<ItemType>
-    extends Hook<PagingController<int, ItemType>> {
+    extends Hook<AppPagingController<ItemType>> {
   const _PagingControllerHook({
     required this.page,
-    required this.onRequest,
+    required this.load,
     super.keys,
   });
 
   final int page;
-  final _PageRequestHandler<ItemType> onRequest;
+  final PageChanged<ItemType> load;
 
   @override
   _PagingControllerHookState<ItemType> createState() {
@@ -109,79 +203,64 @@ class _PagingControllerHook<ItemType>
 class _PagingControllerHookState<ItemType>
     extends
         HookState<
-          PagingController<int, ItemType>,
+          AppPagingController<ItemType>,
           _PagingControllerHook<ItemType>
         > {
   // Each page request goes through the `hook` getter, which always returns
   // the *current* hook, so the fetch closure (and any state it captures, e.g.
   // a search query) is read at request time, not frozen at construction.
-  late final PagingController<int, ItemType> _controller =
-      PagingController<int, ItemType>(
-        getNextPageKey: (state) {
-          final last = state.keys.lastOrNull;
-          return last == null ? hook.page : last + 1;
-        },
-        fetchPage: (pageKey) => hook.onRequest(_controller, pageKey, _cancel),
+  late final AppPagingController<ItemType> _controller =
+      AppPagingController<ItemType>(
+        firstPageKey: hook.page,
+        load: (pageKey, cancelToken) => hook.load(pageKey, cancelToken),
       );
 
-  /// Cancelled when the list leaves the screen (or `keys` change), so a page
-  /// still loading stops instead of finishing for nobody.
-  final _cancel = Cancellation();
-
   @override
-  PagingController<int, ItemType> build(BuildContext context) => _controller;
+  AppPagingController<ItemType> build(BuildContext context) => _controller;
 
+  /// Cancels the page still loading, so it stops instead of finishing for
+  /// nobody.
   @override
-  void dispose() {
-    _cancel.cancel();
-    _controller.dispose();
-  }
+  void dispose() => _controller.dispose();
 
   @override
   String get debugLabel => 'usePagingController';
 }
 
-extension PagingControllerX<ItemType> on PagingController<int, ItemType> {
-  /// Runs a throwing [PageChanged] for [pageKey] and returns the page's rows,
-  /// or logs the error and throws it as a [PageLoadError]. A cancelled page
-  /// (the list left the screen) is not logged.
-  Future<List<ItemType>> loadPageFrom(
-    PageChanged<ItemType> callback,
-    int pageKey, {
-    Cancellation? cancelToken,
-  }) async {
-    final started = value;
-    final Paginated<ItemType> page;
-    try {
-      page = await callback(pageKey, cancelToken ?? Cancellation());
-    } catch (e, stackTrace) {
-      if (!_isCancel(e)) AppLogger.handle(e, stackTrace);
-      throw PageLoadError(e);
-    }
-    return takePage(page, startedFrom: started);
+/// Runs a throwing [PageChanged]; logs the error (a cancelled page is not
+/// logged) and throws it as a [PageLoadError].
+Future<Paginated<T>> _loadThrowing<T>(
+  PageChanged<T> callback,
+  int pageKey,
+  Cancellation cancelToken,
+) async {
+  try {
+    return await callback(pageKey, cancelToken);
+  } catch (e, stackTrace) {
+    if (!_isCancel(e)) AppLogger.handle(e, stackTrace);
+    throw PageLoadError(e);
   }
+}
 
-  /// Runs an [Either]-returning [PageChangedEither] for [pageKey]: [Right]
-  /// returns the page's rows, [Left] is logged and thrown as a
-  /// [PageLoadError] (it lands on `value.error`).
-  Future<List<ItemType>> loadPageFromEither(
-    PageChangedEither<ItemType> callback,
-    int pageKey, {
-    Cancellation? cancelToken,
-  }) async {
-    final started = value;
-    final Either<Failure, Paginated<ItemType>> result;
-    try {
-      result = await callback(pageKey, cancelToken ?? Cancellation());
-    } catch (e, stackTrace) {
-      if (!_isCancel(e)) AppLogger.handle(e, stackTrace);
-      throw PageLoadError(e);
-    }
-    return result.fold((failure) {
-      if (!failure.isSilent) AppLogger.handle(failure, StackTrace.current);
-      throw PageLoadError(failure);
-    }, (page) => takePage(page, startedFrom: started));
+/// Runs an [Either]-returning [PageChangedEither]: [Right] is the page,
+/// [Left] is logged (unless silent) and thrown as a [PageLoadError] (it
+/// lands on `value.error`).
+Future<Paginated<T>> _loadEither<T>(
+  PageChangedEither<T> callback,
+  int pageKey,
+  Cancellation cancelToken,
+) async {
+  final Either<Failure, Paginated<T>> result;
+  try {
+    result = await callback(pageKey, cancelToken);
+  } catch (e, stackTrace) {
+    if (!_isCancel(e)) AppLogger.handle(e, stackTrace);
+    throw PageLoadError(e);
   }
+  return result.fold((failure) {
+    if (!failure.isSilent) AppLogger.handle(failure, StackTrace.current);
+    throw PageLoadError(failure);
+  }, (page) => page);
 }
 
 bool _isCancel(Object error) =>

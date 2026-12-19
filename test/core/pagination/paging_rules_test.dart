@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:app/core/errors/failures.dart';
 import 'package:app/core/network/paginated.dart';
 import 'package:app/core/pagination/pagination_controller.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:app/core/utils/either.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,11 +25,11 @@ class _Page implements Paginated<int> {
   final int total;
 }
 
-Future<PagingController<int, int>> _pumpHook(
+Future<AppPagingController<int>> _pumpHook(
   WidgetTester tester,
-  PagingController<int, int> Function() use,
+  AppPagingController<int> Function() use,
 ) async {
-  late PagingController<int, int> controller;
+  late AppPagingController<int> controller;
   await tester.pumpWidget(
     HookBuilder(
       builder: (context) {
@@ -152,5 +153,41 @@ void main() {
     await _loadNext(tester, c);
     expect(c.value.items, [1]);
     expect(c.value.hasNextPage, isTrue);
+  });
+
+  testWidgets('a reset cancels the request still running', (tester) async {
+    final tokens = <Cancellation>[];
+    final c = await _pumpHook(
+      tester,
+      () => usePagingController<int>(
+        listen: (_, token) {
+          tokens.add(token);
+          return Completer<Paginated<int>>().future;
+        },
+      ),
+    );
+
+    c.fetchNextPage();
+    c.refresh();
+    expect(tokens.single.isCancelled, isTrue);
+
+    c.fetchNextPage();
+    unawaited(c.pullToRefresh());
+    expect(tokens[1].isCancelled, isTrue);
+    expect(tokens[2].isCancelled, isFalse);
+  });
+
+  testWidgets('a pull on an empty or failed list becomes the first-page '
+      'error when it fails', (tester) async {
+    final c = await _pumpHook(
+      tester,
+      () => usePagingController<int>(
+        listen: (_, _) async => throw StateError('down'),
+      ),
+    );
+
+    await c.pullToRefresh();
+    expect((c.value.error! as PageLoadError).cause, isA<StateError>());
+    expect(c.value.items, isEmpty);
   });
 }

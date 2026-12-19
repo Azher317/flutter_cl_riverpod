@@ -3,6 +3,7 @@ import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/pagination/paging_list_delegate.dart';
 import 'package:app/core/widgets/overlay/custom_dialog.dart';
 import 'package:app/core/widgets/state_ui/default_error_widget.dart';
+import 'package:app/core/widgets/state_ui/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,34 +54,28 @@ void main() {
         expect(labelColour(tester, 'Load again'), scheme(tester).onPrimary);
       });
 
-      for (final state in ['error', 'empty']) {
-        testWidgets('paged list $state state button', (tester) async {
-          final controller = PagingController<int, int>(
-            getNextPageKey: (state) => state.nextIntPageKey,
-            fetchPage: (_) => const [],
-          );
-          addTearDown(controller.dispose);
-          await pumpApp(
-            tester,
-            Builder(
-              builder: (context) {
-                final delegate = controller.defaultListDelegate(
+      // The empty state has no button: nothing failed, so no Retry
+      // (app_paged_list_test.dart).
+      testWidgets('paged list error state button', (tester) async {
+        final controller = PagingController<int, int>(
+          getNextPageKey: (state) => state.nextIntPageKey,
+          fetchPage: (_) => const [],
+        );
+        addTearDown(controller.dispose);
+        await pumpApp(
+          tester,
+          Builder(
+            builder: (context) => controller
+                .defaultListDelegate(
                   context: context,
                   itemBuilder: (_, _, _) => const SizedBox(),
-                );
-                return state == 'error'
-                    ? delegate.firstPageErrorIndicatorBuilder!(
-                        context,
-                        Exception(),
-                      )
-                    : delegate.noItemsFoundIndicatorBuilder!(context);
-              },
-            ),
-            themeMode: mode,
-          );
-          expect(labelColour(tester, l10n.retry), scheme(tester).onPrimary);
-        });
-      }
+                )
+                .firstPageErrorIndicatorBuilder!(context, Exception()),
+          ),
+          themeMode: mode,
+        );
+        expect(labelColour(tester, l10n.retry), scheme(tester).onPrimary);
+      });
 
       testWidgets('paged list takes a screen\'s own states', (tester) async {
         final controller = PagingController<int, int>(
@@ -95,9 +90,10 @@ void main() {
               final delegate = controller.defaultListDelegate(
                 context: context,
                 itemBuilder: (_, _, _) => const SizedBox(),
-                firstPageProgressIndicatorBuilder: (_) => const Text('L'),
-                firstPageErrorIndicatorBuilder: (_) => const Text('E'),
-                noItemsFoundIndicatorBuilder: (_) => const Text('N'),
+                skeletonRow: (_) => const Text('L'),
+                skeletonCount: 1,
+                errorTitle: 'E',
+                empty: (_) => const EmptyState(title: 'N'),
               );
               return Column(
                 children: [
