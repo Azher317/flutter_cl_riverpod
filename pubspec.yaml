@@ -23,7 +23,7 @@ dependencies:
   intl: ^0.20.2
 
   # Fonts And Icons
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
 
   # Database And Cache
   shared_preferences: ^2.0.15
