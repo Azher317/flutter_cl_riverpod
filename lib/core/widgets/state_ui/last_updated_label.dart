@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
+import 'package:app/core/utils/time/relative_time.dart';
 import 'package:app/core/widgets/text.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
-/// "Updated just now / N minutes ago / N hours ago" for data last loaded at
-/// [time], with each language's plural forms. Redraws itself every minute.
+/// "Updated just now / N minutes ago / N hours ago / yesterday / N days ago"
+/// for data last loaded at [time]: "Updated" around [RelativeTime]'s words,
+/// so the two never disagree. Redraws itself every minute.
 ///
 /// `AppAsyncView` shows it when a refresh failed and older data stays on
 /// screen; cached data can pass its own save time.
@@ -18,13 +20,8 @@ class LastUpdatedLabel extends StatefulWidget {
   final DateTime time;
 
   /// The text for data loaded at [time], seen at [now].
-  static String textFor(BuildContext context, DateTime time, DateTime now) {
-    final age = now.difference(time);
-    final l10n = context.l10n;
-    if (age.inMinutes < 1) return l10n.updatedJustNow;
-    if (age.inHours < 1) return l10n.updatedMinutesAgo(age.inMinutes);
-    return l10n.updatedHoursAgo(age.inHours);
-  }
+  static String textFor(BuildContext context, DateTime time, DateTime now) =>
+      context.l10n.updatedAgo(RelativeTime.of(context, time, now));
 
   @override
   State<LastUpdatedLabel> createState() => _LastUpdatedLabelState();

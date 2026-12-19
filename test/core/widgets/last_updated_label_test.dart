@@ -1,6 +1,7 @@
 // "Updated X ago" reads naturally in every shipped language, with each
 // language's plural forms (Arabic: one / two / few / many), and redraws
-// itself as time passes (UX step 3). The expected texts are the spec, written
+// itself as time passes (UX step 3). From 24 hours on it says yesterday,
+// then N days (decided 2026-12-19). The expected texts are the spec, written
 // out by hand, so a wrong plural form fails here.
 import 'package:app/core/widgets/state_ui/last_updated_label.dart';
 import 'package:clock/clock.dart';
@@ -15,6 +16,11 @@ const _ages = [
   Duration(minutes: 2),
   Duration(minutes: 11),
   Duration(hours: 3),
+  Duration(hours: 24),
+  Duration(hours: 25),
+  Duration(days: 2),
+  Duration(days: 3),
+  Duration(days: 11),
 ];
 
 const _expected = {
@@ -24,6 +30,11 @@ const _expected = {
     'Updated 2 minutes ago',
     'Updated 11 minutes ago',
     'Updated 3 hours ago',
+    'Updated yesterday',
+    'Updated yesterday',
+    'Updated 2 days ago',
+    'Updated 3 days ago',
+    'Updated 11 days ago',
   ],
   'ar': [
     'تم التحديث الآن',
@@ -31,6 +42,11 @@ const _expected = {
     'تم التحديث قبل دقيقتين',
     'تم التحديث قبل 11 دقيقة',
     'تم التحديث قبل 3 ساعات',
+    'تم التحديث أمس',
+    'تم التحديث أمس',
+    'تم التحديث قبل يومين',
+    'تم التحديث قبل 3 أيام',
+    'تم التحديث قبل 11 يومًا',
   ],
   'ku': [
     'ئێستا نوێکرایەوە',
@@ -38,6 +54,11 @@ const _expected = {
     '2 خولەک لەمەوبەر نوێکرایەوە',
     '11 خولەک لەمەوبەر نوێکرایەوە',
     '3 کاتژمێر لەمەوبەر نوێکرایەوە',
+    'دوێنێ نوێکرایەوە',
+    'دوێنێ نوێکرایەوە',
+    '2 ڕۆژ لەمەوبەر نوێکرایەوە',
+    '3 ڕۆژ لەمەوبەر نوێکرایەوە',
+    '11 ڕۆژ لەمەوبەر نوێکرایەوە',
   ],
 };
 
@@ -52,7 +73,8 @@ String _shown(WidgetTester tester) => tester
 
 void main() {
   for (final MapEntry(key: lang, value: texts) in _expected.entries) {
-    testWidgets('$lang: 0, 1, 2, 11 minutes and 3 hours', (tester) async {
+    testWidgets('$lang: 0, 1, 2, 11 minutes, 3 hours, 24 and 25 hours, '
+        '2, 3 and 11 days', (tester) async {
       for (final (i, age) in _ages.indexed) {
         await pumpApp(
           tester,

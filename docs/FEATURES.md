@@ -68,6 +68,20 @@ keeps one country code.
   digits under the picked code (no picker switch). A picked image takes no
   focus, so it is checked only when sent (2026-12-19).
 
+## Dates, times and money (app-wide, core)
+
+Decided 2026-12-19. Arabic dates use the Iraqi month names (كانون الثاني,
+شباط … كانون الأول), in the app's own dates and in the date pickers; digits
+are Western in every language. "5 minutes ago" reads in Arabic, English and
+Kurdish with each language's plural forms: just now, minutes, hours, then
+yesterday from 24 hours and N days; "Updated …" says the same words. Money
+is Iraqi dinars, whole, grouped: `1,500,000 د.ع` in Arabic and Kurdish,
+`IQD 1,500,000` in English.
+
+- **Not built / decided:** "yesterday" means 24–47 hours old, not the
+  calendar day before; Kurdish month names stay as the Kurdish delegate has
+  them; no screen shows money yet (2026-12-19).
+
 ## home — first screen
 
 The app's first screen. Replace this section when the real Home is built.
