@@ -105,5 +105,9 @@
   "permissionNotNow": "ئێستا نا",
   "permissionDeniedTitle": "ڕێگەپێدان کوژاوەتەوە",
   "permissionDeniedBody": "دەتوانیت لە ڕێکخستنەکاندا هەڵیبکەیت.",
-  "permissionOpenSettings": "کردنەوەی ڕێکخستنەکان"
+  "permissionOpenSettings": "کردنەوەی ڕێکخستنەکان",
+  "stillLoading": "هێشتا بار دەکرێت…",
+  "updatedJustNow": "ئێستا نوێکرایەوە",
+  "updatedMinutesAgo": "{n, plural, =1{خولەکێک لەمەوبەر نوێکرایەوە} other{{n} خولەک لەمەوبەر نوێکرایەوە}}",
+  "updatedHoursAgo": "{n, plural, =1{کاتژمێرێک لەمەوبەر نوێکرایەوە} other{{n} کاتژمێر لەمەوبەر نوێکرایەوە}}"
 }

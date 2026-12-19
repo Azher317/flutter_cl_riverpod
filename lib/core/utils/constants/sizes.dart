@@ -117,6 +117,19 @@ class Time {
   /// The splash's exit over the first screen.
   static const Duration splashExit = Duration(milliseconds: 400);
 
+  /// A loading look (skeleton, reload bar, button spinner) appears only after
+  /// this, so a fast answer shows nothing ([LoadingGate])…
+  static const Duration loadingDelay = Duration(milliseconds: 300);
+
+  /// …and once shown stays at least this long, so it never flashes.
+  static const Duration loadingMinimum = Duration(milliseconds: 500);
+
+  /// A load still running after this gets a "still loading" line.
+  static const Duration loadingSlow = Duration(seconds: 5);
+
+  /// How often "updated N minutes ago" ([LastUpdatedLabel]) redraws.
+  static const Duration ageTick = Duration(minutes: 1);
+
   /// Page push / pop ([FadeThroughPage]).
   static const Duration page = Duration(milliseconds: 300);
 
