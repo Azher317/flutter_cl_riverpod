@@ -251,8 +251,11 @@ void main() {
     h.source.answer(['a']);
     await h.flush();
     await tester.fling(find.text('a'), const Offset(0, 300), 1000);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    // Frame by frame, so the provider's refresh reaches the view in time for
+    // a bar to show if one would.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(h.source.loads, hasLength(2), reason: 'the pull reloads');
     expect(find.text('a'), findsOneWidget);
     expect(find.byType(RefreshProgressIndicator), findsOneWidget);
