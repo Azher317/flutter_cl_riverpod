@@ -33,6 +33,7 @@ start_all=$SECONDS
 # run_limited <secs> <cmd...> and kill_tree: stop the whole process tree on a
 # time out (macOS has no `timeout`).
 source bin/lib/proc.sh
+source bin/lib/flutter_env.sh   # the Flutter pinned in .fvmrc
 
 step() {
   local name=$1 limit=$2; shift 2

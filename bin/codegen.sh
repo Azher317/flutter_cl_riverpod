@@ -8,6 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source bin/lib/proc.sh
+source bin/lib/flutter_env.sh   # the Flutter pinned in .fvmrc
 
 bin/cleanup.sh --here >/dev/null
 log="$(mktemp -t codegen)"

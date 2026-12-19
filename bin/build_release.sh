@@ -6,6 +6,7 @@
 # and prints the server before building.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source bin/lib/flutter_env.sh   # the Flutter pinned in .fvmrc
 
 env_name="${1:-}"; target="${2:-}"
 if [[ -z "$env_name" || -z "$target" ]]; then
