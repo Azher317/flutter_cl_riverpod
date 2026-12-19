@@ -128,7 +128,8 @@ void main() {
           themeMode: mode,
         );
         expect(labelColour(tester, l10n.add), scheme(tester).onPrimary);
-        expect(labelColour(tester, l10n.cancel), scheme(tester).onError);
+        // Cancel is a plain text button, never red (UX step 9).
+        expect(labelColour(tester, l10n.cancel), scheme(tester).primary);
       });
     });
   }

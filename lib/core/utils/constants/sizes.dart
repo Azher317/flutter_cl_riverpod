@@ -161,6 +161,16 @@ class Time {
   /// The shortest gap between two haptics of the same kind ([AppHaptics]),
   /// so fast repeated taps don't stack.
   static const Duration hapticGap = Duration(milliseconds: 100);
+
+  /// A snackbar without an action hides after this ([AppMessenger])…
+  static const Duration message = Duration(seconds: 4);
+
+  /// …plus one second for every [messageCharsPerSecond] characters past
+  /// [messageShortChars], up to this. A snackbar with an action never hides
+  /// by itself.
+  static const Duration messageMax = Duration(seconds: 10);
+  static const int messageShortChars = 60;
+  static const int messageCharsPerSecond = 20;
 }
 
 /// Curves and motion constants. Pair a curve with a [Time]; never write a

@@ -16,6 +16,7 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 | [`DirectionalIcon`](../../lib/core/widgets/directional_icon.dart) | Mirrors an `IconData` **or** an SVG horizontally: `Matrix4.rotationY(π)` in **LTR**, identity in RTL. | For arrows/chevrons authored RTL-first. Pass exactly one of `icon:` / `img:`; `iconSize` is required (nullable). Prefer Flutter's `*Directional` icons where they exist. |
 | [`BreakLine`](../../lib/core/widgets/break_line.dart) | Rounded pill used as a bottom-sheet grab handle, 36 × 4 by default. | For a sheet handle; use `Divider` for separators (already themed).|
 | [`AppListTile`](../../lib/core/widgets/app_list_tile.dart) | The list row: a `ListTile` (styled by `listTileTheme`) that shows an end-side chevron when it has `onTap` and no `trailing`. | Use it for every list row. The chevron mirrors in RTL. `chevron: false` for a row whose tap opens nothing further (a picker option, as in `PaginatedBottomSheet`). Its ripple shows on a coloured parent. One push per tap (`PushGuard`): a quick double tap opens one screen. |
+| [`AppSwitch`](../../lib/core/widgets/app_switch.dart) | The on/off switch: the platform's own control (iOS switch on iPhone/iPad, M3 elsewhere), a `selection` haptic on change. With `label:` (and `subtitle:`) it is a whole tappable row. | The only switch in features (`check_arch.sh` blocks a raw `Switch`/`SwitchListTile`). |
 | [`PushGuard`](../../lib/core/widgets/push_guard.dart) | Ignores a second tap until the first one's page has landed (or 500 ms passed). | `AppListTile` uses it. Any other tappable that opens a screen: `onTap: () => PushGuard.run(context, () => context.push(...))`. |
 | [`UnsavedChangesScope`](../../lib/core/widgets/unsaved_changes_scope.dart) | Back never loses work: with `hasChanges`, system back, app-bar back, the iOS edge swipe and a tap outside a sheet ask "Discard changes?" (Keep editing / Discard); without, back works at once. | Wrap every form screen (or a form sheet's content). `onStepBack` for a multi-step form past its first step; `onDiscard: draft.clear`. A raw `PopScope` in features is blocked (`check_arch.sh`). Snippet: "Form with a draft". |
 | [`FormDraftScope` / `DraftRestoreBanner`](../../lib/core/widgets/form_draft_scope.dart) | A long form's draft ([`FormDraft`](../../lib/core/forms/form_draft.dart), `useFormDraft`): saved 0.5 s after the last change, "Restore draft?" (Restore / Discard) when reopened, restored by itself after Android ended the app. | Long forms only (a short one uses `useFormChanges` for `hasChanges`). Fields: `DraftField.text` / `.value` / `.file` (by path, up to 10 MB). Call `draft.clear()` when the server accepted it. |
@@ -98,7 +99,10 @@ interpolate `assets/images/svg/$img.svg` / `assets/images/png/$img.png` themselv
 | [`customModalBottomSheet(...)`](../../lib/core/widgets/overlay/custom_modal_bottom_sheet.dart) | `showModalBottomSheet` with root navigator, safe area, 75%-height default, optional drag handle. | Surface/shape/clip come from `bottomSheetTheme`; only sizing and behaviour are arguments. While a form inside has unsaved changes (`UnsavedChangesScope`) it can't be dragged closed; a tap outside asks. |
 | [`PaginatedBottomSheet<T>`](../../lib/core/widgets/overlay/paginated_bottom_sheet.dart) | Searchable, paginated picker list (`AppSearchField` + debounced search + `AppPagedList`; "No results for ‹query›" + Clear when a search finds nothing). | Pass as the `child:` of `customModalBottomSheet`. It does **not** create the controller — the caller owns it (an `AppPagingController` from the paging hooks). |
 | [`showAppDialog` / `showConfirmDialog` / `showDiscardChangesDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog; `showConfirmDialog` returns `true` only on confirm (`cancelLabel`, `destructive`); `showDiscardChangesDialog` is the shared "Discard changes?". | `check_arch.sh` blocks a raw `showDialog` in features. `UnsavedChangesScope` opens the discard dialog itself. |
-| [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Add / Cancel row. | For a form inside a dialog. Open it with `showAppDialog`. |
+| [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Cancel / Add row (Cancel a plain text button, Add at the end). | For a form inside a dialog. Open it with `showAppDialog`. |
+
+Dialog buttons: Cancel / Keep is always a plain text button; only a destructive
+confirm (Delete, Discard) is drawn in the error colour (`destructive: true`).
 
 `AlertDialog` is themed via `dialogTheme`:
 
@@ -181,6 +185,30 @@ the skeleton for a fast answer and spin in silence on a slow one.
 The error and empty states and the "still loading" line are announced to screen
 readers once; with reduced motion the bar stands still. `data` should be
 scrollable when `onRefresh` is set.
+
+**Snackbars** ([snackbar.dart](../../lib/core/messaging/snackbar.dart)): text only,
+at most 2 lines, one at a time. Without an action: 4 s (up to 10 s for long
+text). With an action (Retry, Open, Undo): stays, with a close button, until
+the user acts or dismisses it; never put a decision in a snackbar that hides.
+
+**Undo (soft delete)**: for an action the user can take back, do it in the UI at
+once and send it only when the snackbar closes without Undo:
+
+```dart
+final removed = items.removeAt(index);            // gone from the list now
+setState(() {});
+await showUndoSnackbar(
+  context.l10n.itemRemoved,
+  onUndo: () => setState(() => items.insert(index, removed)),   // nothing sent
+  onCommit: () => ref.read(removeItemProvider.notifier).remove(removed.id),
+);
+```
+
+The notifier keeps the item out of its state while the snackbar shows; a commit
+that fails puts it back with `context.showFailure`. If the app is closed while
+the snackbar is up, nothing was sent: the item is still there next time (the
+safe side). Never use Undo for what can't be taken back (a payment, a message
+sent): ask first with `showConfirmDialog(destructive: true)`.
 
 **Transient action failure — snackbar, not a full-screen error**
 (from [login_screen.dart](../../lib/features/auth/presentation/screens/login_screen.dart))

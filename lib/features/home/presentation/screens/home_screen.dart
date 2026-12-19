@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:app/core/messaging/snackbar.dart';
 import 'package:app/core/session/session_notifier.dart';
+import 'package:app/core/settings/app_settings_provider.dart';
 import 'package:app/core/settings/appearance_actions.dart';
 import 'package:app/core/utils/constants/sizes.dart';
 import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:app/core/widgets/app_list_tile.dart';
+import 'package:app/core/widgets/app_switch.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:app/core/widgets/layout/content_box.dart';
 import 'package:app/core/widgets/overlay/app_dialog.dart';
@@ -305,11 +307,11 @@ class _DetailPreview extends StatelessWidget {
 }
 
 /// Every themed component in one place, all callbacks inert.
-class _ComponentGallery extends StatelessWidget {
+class _ComponentGallery extends ConsumerWidget {
   const _ComponentGallery();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return _Section(
       title: context.l10n.previewComponentsTitle,
       subtitle: context.l10n.previewComponentsSubtitle,
@@ -366,7 +368,18 @@ class _ComponentGallery extends StatelessWidget {
             selected: const <int>{0},
             onSelectionChanged: (_) {},
           ),
-          const SizedBox(height: Insets.medium),
+          const SizedBox(height: Insets.small),
+          AppSwitch(
+            label: context.l10n.vibration,
+            subtitle: context.l10n.vibrationHint,
+            value: ref.watch(
+              settingsProvider.select((s) => s.hapticsEnabled),
+            ),
+            onChanged: (on) => unawaited(
+              ref.read(settingsProvider.notifier).setHapticsEnabled(on),
+            ),
+          ),
+          const SizedBox(height: Insets.small),
           const LinearProgressIndicator(value: 0.4),
           const SizedBox(height: Insets.medium),
           Align(
@@ -419,6 +432,16 @@ class _OverlayGallery extends StatelessWidget {
                     type: type,
                   ),
                 ),
+              // A snackbar with an action: it stays until Undo or close.
+              ActionChip(
+                label: Text(context.l10n.undo),
+                onPressed: () => unawaited(
+                  showUndoSnackbar(
+                    context.l10n.previewItemRemoved,
+                    onUndo: () {},
+                  ),
+                ),
+              ),
             ],
           ),
         ],

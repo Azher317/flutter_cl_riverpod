@@ -128,5 +128,9 @@
   "keepEditing": "بەردەوامبوون لە دەستکاری",
   "discard": "فڕێدان",
   "restoreDraftTitle": "ڕەشنووسەکە بگەڕێنرێتەوە؟",
-  "restoreDraft": "گەڕاندنەوە"
+  "restoreDraft": "گەڕاندنەوە",
+  "undo": "پاشگەزبوونەوە",
+  "vibration": "لەرینەوە",
+  "vibrationHint": "لەرینەوەی کورت کاتێک هەڵدەبژێریت، تەواو دەکەیت یان هەڵە دەکەیت",
+  "previewItemRemoved": "بڕگەکە سڕایەوە"
 }

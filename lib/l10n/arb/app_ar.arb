@@ -127,5 +127,9 @@
   "keepEditing": "متابعة التعديل",
   "discard": "تجاهل",
   "restoreDraftTitle": "استعادة المسودة؟",
-  "restoreDraft": "استعادة"
+  "restoreDraft": "استعادة",
+  "undo": "تراجع",
+  "vibration": "الاهتزاز",
+  "vibrationHint": "اهتزاز قصير عند الاختيار أو الإتمام أو الخطأ",
+  "previewItemRemoved": "تم حذف العنصر"
 }

@@ -212,5 +212,9 @@
   "keepEditing": "Keep editing",
   "discard": "Discard",
   "restoreDraftTitle": "Restore draft?",
-  "restoreDraft": "Restore"
+  "restoreDraft": "Restore",
+  "undo": "Undo",
+  "vibration": "Vibration",
+  "vibrationHint": "Short vibrations when you pick, finish or make a mistake",
+  "previewItemRemoved": "Item removed"
 }
