@@ -11,12 +11,28 @@ typedef PageChanged<T> = Future<Paginated<T>> Function(int pageKey);
 
 /// Fetch a page as the project-standard [Either] — the [Left] failure is
 /// surfaced on the controller instead of being thrown.
-typedef PageChangedEither<T> =
-    Future<Either<Failure, Paginated<T>>> Function(int pageKey);
+typedef PageChangedEither<T> = Future<Either<Failure, Paginated<T>>> Function(
+  int pageKey,
+);
 
-/// Handles a single page request for [pageKey] against [controller].
-typedef _PageRequestHandler<T> =
-    Future<void> Function(PagingController<int, T> controller, int pageKey);
+/// Loads the page for [pageKey] through [controller] and returns its rows.
+typedef _PageRequestHandler<T> = Future<List<T>> Function(
+  PagingController<int, T> controller,
+  int pageKey,
+);
+
+/// What a failed page leaves on `PagingState.error`: the [Failure] or the
+/// thrown object that stopped it. An [Exception], so the controller keeps it
+/// on the state (and the list shows its error indicator) instead of
+/// rethrowing it.
+class PageLoadError implements Exception {
+  const PageLoadError(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'PageLoadError($cause)';
+}
 
 /// Creates a [PagingController] wired to a [PageChanged] fetch function that
 /// throws on failure.
@@ -38,7 +54,7 @@ class _PagingControllerHookCreator {
       _PagingControllerHook<ItemType>(
         page: page,
         onRequest: (controller, pageKey) =>
-            controller.appendPageFrom(listen, pageKey),
+            controller.loadPageFrom(listen, pageKey),
         keys: keys,
       ),
     );
@@ -57,7 +73,7 @@ class _PagingControllerHookCreatorEither {
       _PagingControllerHook<ItemType>(
         page: page,
         onRequest: (controller, pageKey) =>
-            controller.appendPageFromEither(listen, pageKey),
+            controller.loadPageFromEither(listen, pageKey),
         keys: keys,
       ),
     );
@@ -87,20 +103,17 @@ class _PagingControllerHookState<ItemType>
           PagingController<int, ItemType>,
           _PagingControllerHook<ItemType>
         > {
-  late final _controller = PagingController<int, ItemType>(
-    firstPageKey: hook.page,
-  );
-
-  @override
-  void initHook() {
-    // Register exactly one page-request listener, but route each request
-    // through the `hook` getter — which always returns the *current* hook — so
-    // the fetch closure (and any state it captures, e.g. a search query) is
-    // read at request time, not frozen at construction.
-    _controller.addPageRequestListener(
-      (pageKey) => hook.onRequest(_controller, pageKey),
-    );
-  }
+  // Each page request goes through the `hook` getter, which always returns
+  // the *current* hook, so the fetch closure (and any state it captures, e.g.
+  // a search query) is read at request time, not frozen at construction.
+  late final PagingController<int, ItemType> _controller =
+      PagingController<int, ItemType>(
+        getNextPageKey: (state) {
+          final last = state.keys?.lastOrNull;
+          return last == null ? hook.page : last + 1;
+        },
+        fetchPage: (pageKey) => hook.onRequest(_controller, pageKey),
+      );
 
   @override
   PagingController<int, ItemType> build(BuildContext context) => _controller;
@@ -113,34 +126,41 @@ class _PagingControllerHookState<ItemType>
 }
 
 extension PagingControllerX<ItemType> on PagingController<int, ItemType> {
-  /// Runs a throwing [PageChanged] for [pageKey], appending the page or
-  /// surfacing the error.
-  Future<void> appendPageFrom(
+  /// Runs a throwing [PageChanged] for [pageKey] and returns the page's rows,
+  /// or logs the error and throws it as a [PageLoadError].
+  Future<List<ItemType>> loadPageFrom(
     PageChanged<ItemType> callback,
     int pageKey,
   ) async {
+    final started = value;
+    final Paginated<ItemType> page;
     try {
-      addItems(await callback(pageKey), pageKey);
+      page = await callback(pageKey);
     } catch (e, stackTrace) {
       AppLogger.handle(e, stackTrace);
-      error = e;
+      throw PageLoadError(e);
     }
+    return takePage(page, startedFrom: started);
   }
 
-  /// Runs an [Either]-returning [PageChangedEither] for [pageKey], mapping
-  /// [Left] onto [error] and [Right] onto [addItems].
-  Future<void> appendPageFromEither(
+  /// Runs an [Either]-returning [PageChangedEither] for [pageKey]: [Right]
+  /// returns the page's rows, [Left] is logged and thrown as a
+  /// [PageLoadError] (it lands on `value.error`).
+  Future<List<ItemType>> loadPageFromEither(
     PageChangedEither<ItemType> callback,
     int pageKey,
   ) async {
+    final started = value;
+    final Either<Failure, Paginated<ItemType>> result;
     try {
-      (await callback(pageKey)).fold((failure) {
-        AppLogger.handle(failure, StackTrace.current);
-        error = failure;
-      }, (page) => addItems(page, pageKey));
+      result = await callback(pageKey);
     } catch (e, stackTrace) {
       AppLogger.handle(e, stackTrace);
-      error = e;
+      throw PageLoadError(e);
     }
+    return result.fold((failure) {
+      AppLogger.handle(failure, StackTrace.current);
+      throw PageLoadError(failure);
+    }, (page) => takePage(page, startedFrom: started));
   }
 }

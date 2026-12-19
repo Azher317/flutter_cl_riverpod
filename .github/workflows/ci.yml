@@ -18,15 +18,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # .fvmrc is the one place the Flutter version is set.
+      - id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
           channel: stable
           cache: true
 
       - run: flutter pub get
       - run: bin/check_arch.sh
       - run: dart run build_runner build --delete-conflicting-outputs
-      - run: flutter analyze
-      - run: dart run custom_lint
+      - run: flutter analyze   # includes riverpod_lint (analysis_options.yaml plugins)
       - run: flutter test

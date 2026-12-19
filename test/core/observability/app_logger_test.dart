@@ -118,9 +118,8 @@ void main() {
     debugPrint = (message, {wrapWidth}) => printed.add(message);
     addTearDown(() => debugPrint = previous);
 
-    PlatformConsoleOutput(
-      maxLineLength: 10,
-    ).output(OutputEvent(LogEvent(Level.info, ''), ['a' * 25, '']));
+    PlatformConsoleOutput(maxLineLength: 10)
+        .output(OutputEvent(LogEvent(Level.info, ''), ['a' * 25, '']));
 
     expect(printed, ['a' * 10, 'a' * 10, 'a' * 5, '']);
   });

@@ -47,9 +47,8 @@ class _CachedImageState extends State<CachedImage> {
       return ClipRRect(borderRadius: borderRadius, child: _errorBox(scheme));
     }
 
-    final dpr = MediaQuery.devicePixelRatioOf(
-      context,
-    ).clamp(1.0, widget.devicePixelRatioCap);
+    final dpr = MediaQuery.devicePixelRatioOf(context)
+        .clamp(1.0, widget.devicePixelRatioCap);
     final int? memCacheWidth = widget.width == null
         ? null
         : (widget.width! * dpr).round();

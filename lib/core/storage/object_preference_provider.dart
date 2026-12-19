@@ -5,7 +5,7 @@ import 'package:app/core/storage/shared_preferences_provider.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-mixin ObjectPreferenceProvider<State> on $Notifier<State> {
+mixin ObjectPreferenceProvider<State> on AnyNotifier<State, State> {
   @protected
   String get key;
 
@@ -48,7 +48,7 @@ mixin ObjectPreferenceProvider<State> on $Notifier<State> {
   }
 }
 
-// mixin NullableObjectPreferenceProvider<State> on $Notifier<State?> {
+// mixin NullableObjectPreferenceProvider<State> on AnyNotifier<State?, State?> {
 //   @protected
 //   String get key;
 

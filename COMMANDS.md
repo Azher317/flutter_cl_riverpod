@@ -21,6 +21,8 @@ and `post-merge` rebuild the translation code when the ARBs changed.
 
 ## Run and release
 
+Flutter is pinned in `.fvmrc` (FVM): `bin/` scripts, VS Code and Claude Code sessions use it; in a plain terminal type `fvm flutter …` / `fvm dart …` (after a clone: `fvm use`).
+
 ```bash
 flutter run --dart-define-from-file=env/uat.json   # every run names its server (VS Code launch configs do this)
 flutter run --dart-define-from-file=env/fake.json  # debug only: no server, fake data; sign in 0770 123 4567 / test1234 (docs/guides/building.md)
@@ -35,8 +37,7 @@ bin/build_release.sh prod ipa
 ```bash
 bin/gates.sh                       # everything CI runs, failures only; skips code that already passed
 bin/check_arch.sh                  # architecture checks (also on every commit and in CI)
-flutter analyze
-dart run custom_lint               # Riverpod lint rules (not part of flutter analyze)
+flutter analyze                    # includes the Riverpod lint rules (riverpod_lint plugin in analysis_options.yaml)
 flutter test
 ```
 

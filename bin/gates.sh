@@ -33,6 +33,7 @@ start_all=$SECONDS
 # run_limited <secs> <cmd...> and kill_tree: stop the whole process tree on a
 # time out (macOS has no `timeout`).
 source bin/lib/proc.sh
+source bin/lib/flutter_env.sh   # the Flutter pinned in .fvmrc
 
 step() {
   local name=$1 limit=$2; shift 2
@@ -66,8 +67,7 @@ if [[ "$(git status --porcelain 2>/dev/null | shasum)" != "$before" ]]; then
   echo "Commit them, then run bin/gates.sh again."
   exit 1
 fi
-step "analyze"      300 flutter analyze
-step "custom_lint"  300 dart run custom_lint
+step "analyze"      300 flutter analyze   # includes riverpod_lint (analysis_options.yaml plugins)
 
 printf '%-16s' "tests"
 t0=$SECONDS

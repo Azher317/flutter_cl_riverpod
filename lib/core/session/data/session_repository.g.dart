@@ -10,7 +10,7 @@ part of 'session_repository.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(sessionRepository)
-const sessionRepositoryProvider = SessionRepositoryProvider._();
+final sessionRepositoryProvider = SessionRepositoryProvider._();
 
 final class SessionRepositoryProvider
     extends
@@ -20,7 +20,7 @@ final class SessionRepositoryProvider
           SessionRepository
         >
     with $Provider<SessionRepository> {
-  const SessionRepositoryProvider._()
+  SessionRepositoryProvider._()
     : super(
         from: null,
         argument: null,

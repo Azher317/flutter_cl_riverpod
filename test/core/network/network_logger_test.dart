@@ -71,9 +71,8 @@ void main() {
   String printed() => console.lines.join('\n');
 
   test('a successful call prints one line with no body', () async {
-    await _dio(
-      _FakeAdapter(body: _token),
-    ).post<Object?>('/api/user/auth/login', data: _login);
+    await _dio(_FakeAdapter(body: _token))
+        .post<Object?>('/api/user/auth/login', data: _login);
 
     expect(console.lines, hasLength(1));
     expect(

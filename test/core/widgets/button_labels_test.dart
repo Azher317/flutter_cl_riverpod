@@ -55,7 +55,10 @@ void main() {
 
       for (final state in ['error', 'empty']) {
         testWidgets('paged list $state state button', (tester) async {
-          final controller = PagingController<int, int>(firstPageKey: 1);
+          final controller = PagingController<int, int>(
+            getNextPageKey: (state) => state.nextIntPageKey,
+            fetchPage: (_) => const [],
+          );
           addTearDown(controller.dispose);
           await pumpApp(
             tester,
@@ -77,7 +80,10 @@ void main() {
       }
 
       testWidgets('paged list takes a screen\'s own states', (tester) async {
-        final controller = PagingController<int, int>(firstPageKey: 1);
+        final controller = PagingController<int, int>(
+          getNextPageKey: (state) => state.nextIntPageKey,
+          fetchPage: (_) => const [],
+        );
         addTearDown(controller.dispose);
         await pumpApp(
           tester,

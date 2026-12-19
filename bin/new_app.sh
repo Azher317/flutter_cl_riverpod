@@ -98,6 +98,18 @@ git -C "$BASE" archive --format=tar HEAD | tar -x -C "$TARGET"
 cd "$TARGET"
 echo "✓ Copied the structure (committed files only)"
 
+# Flutter is pinned in .fvmrc (copied above): link it with FVM, then every
+# flutter/dart below is that version.
+FVM="$(command -v fvm || { [[ -x "$HOME/fvm/bin/fvm" ]] && echo "$HOME/fvm/bin/fvm"; } || true)"
+if [[ -z "$FVM" ]]; then
+  echo "Stopped: FVM is not installed, and this app pins Flutter $(sed -nE 's/.*"flutter"[^"]*"([^"]+)".*/\1/p' .fvmrc) in .fvmrc." >&2
+  echo "Install it (brew tap btwld/fvm && brew install btwld/fvm/fvm), then in $TARGET run: fvm use, and finish by hand." >&2
+  exit 1
+fi
+"$FVM" use --skip-pub-get >/dev/null || die "fvm use failed in $TARGET."
+source bin/lib/flutter_env.sh
+echo "✓ Flutter $(sed -nE 's/.*"flutter"[^"]*"([^"]+)".*/\1/p' .fvmrc) linked with FVM"
+
 # Helpers that edit files in place (python3 ships with macOS).
 drop_marked() { # drop_marked <marker> <files...>: delete lines tagged "// new_app:<marker>"
   local marker=$1; shift

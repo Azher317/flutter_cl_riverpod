@@ -21,7 +21,7 @@ part of 'session_notifier.dart';
 // keepAlive: App-lifetime service: session.
 
 @ProviderFor(Session)
-const sessionProvider = SessionProvider._();
+final sessionProvider = SessionProvider._();
 
 /// The single source of truth for the current session — a **core** concern,
 /// not owned by any feature. Holds `AsyncValue<AuthSessionEntity?>`:
@@ -47,7 +47,7 @@ final class SessionProvider
   /// - Only `core/network` (the token) and `lib/router` (the redirect) read this
   ///   provider's state directly.
   // keepAlive: App-lifetime service: session.
-  const SessionProvider._()
+  SessionProvider._()
     : super(
         from: null,
         argument: null,
@@ -84,8 +84,7 @@ abstract class _$Session extends $AsyncNotifier<AuthSessionEntity?> {
   FutureOr<AuthSessionEntity?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<AuthSessionEntity?>, AuthSessionEntity?>;
     final element =
@@ -96,7 +95,7 @@ abstract class _$Session extends $AsyncNotifier<AuthSessionEntity?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -105,7 +104,7 @@ abstract class _$Session extends $AsyncNotifier<AuthSessionEntity?> {
 // keepAlive: App-lifetime service: session.
 
 @ProviderFor(currentUser)
-const currentUserProvider = CurrentUserProvider._();
+final currentUserProvider = CurrentUserProvider._();
 
 /// The signed-in user, or `null` when signed out or still restoring.
 /// Reactive: rebuilds on login/logout. Never exposes the token.
@@ -117,7 +116,7 @@ final class CurrentUserProvider
   /// The signed-in user, or `null` when signed out or still restoring.
   /// Reactive: rebuilds on login/logout. Never exposes the token.
   // keepAlive: App-lifetime service: session.
-  const CurrentUserProvider._()
+  CurrentUserProvider._()
     : super(
         from: null,
         argument: null,
@@ -158,7 +157,7 @@ String _$currentUserHash() => r'a9e866e444a13094de996ae860a777d9a12367a8';
 // keepAlive: App-lifetime service: session.
 
 @ProviderFor(isSignedIn)
-const isSignedInProvider = IsSignedInProvider._();
+final isSignedInProvider = IsSignedInProvider._();
 
 /// Whether a session exists. `false` while restoring from cache — the router
 /// holds on splash using `sessionProvider.isLoading`, so screens never see
@@ -171,7 +170,7 @@ final class IsSignedInProvider extends $FunctionalProvider<bool, bool, bool>
   /// holds on splash using `sessionProvider.isLoading`, so screens never see
   /// that ambiguous state.
   // keepAlive: App-lifetime service: session.
-  const IsSignedInProvider._()
+  IsSignedInProvider._()
     : super(
         from: null,
         argument: null,

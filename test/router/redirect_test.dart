@@ -56,11 +56,17 @@ void main() {
     test('guest mode: a signed-out user opening a signed-in-only screen '
         'goes to sign-in', () {
       const orders = '/orders';
-      String? guest(String loc, {bool signedIn = false}) => appRedirect(
+      // `mode` goes through a parameter: in a guest-mode app the literal
+      // equals appRedirect's default and the analyzer flags it as redundant.
+      String? guest(
+        String loc, {
+        bool signedIn = false,
+        SignInMode mode = SignInMode.guest,
+      }) => appRedirect(
         location: loc,
         restoring: false,
         signedIn: signedIn,
-        mode: SignInMode.guest,
+        mode: mode,
         signedInOnly: const {orders},
       );
       expect(guest(orders), RouteNames.login);

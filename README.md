@@ -48,11 +48,10 @@ Then by hand:
 bin/setup-hooks.sh                                         # activate git hooks (one-time, see note below)
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # or: bin/run.sh
-dart pub global activate custom_lint && dart run custom_lint
 flutter analyze && flutter test
 ```
 
-Re-run `build_runner` after touching any `@riverpod`, `@freezed`, or `.arb` file. Riverpod lint rules only surface via `dart run custom_lint`, never via `flutter analyze`.
+Re-run `build_runner` after touching any `@riverpod`, `@freezed`, or `.arb` file. Riverpod lint rules (riverpod_lint, an analyzer plugin in `analysis_options.yaml`) show in `flutter analyze`, `dart analyze` and the IDE.
 
 > **Git hooks:** `bin/setup-hooks.sh` points git at the tracked [.githooks/](.githooks/) directory (`core.hooksPath`). Git never clones `.git/hooks/`, so this one-time command is what wires up the `pre-commit` hook after a fresh clone (or after the `git init` in step A). The hook blocks commits that break an import boundary (`bin/check_arch.sh`).
 

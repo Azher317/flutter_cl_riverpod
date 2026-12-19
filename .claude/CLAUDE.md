@@ -94,6 +94,8 @@ session itself is core (`core/session/`).
 
 ## Builds
 
+- Flutter is pinned in `.fvmrc` (FVM); scripts and sessions use it. In a
+  plain terminal use `fvm flutter …`.
 - Run `bin/cleanup.sh` first. Codegen: `bin/codegen.sh` only.
 - macOS has no `timeout`: use run_in_background, or `bin/lib/proc.sh`
   run_limited.

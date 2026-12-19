@@ -67,9 +67,8 @@ void main() {
   ) async {
     await pumpLogin(tester, FakeAuthRepository(const Right(testSession)));
     final label = tester.renderObject<RenderParagraph>(find.text(l10n.login));
-    final scheme = Theme.of(
-      tester.element(find.byType(Scaffold).first),
-    ).colorScheme;
+    final scheme = Theme.of(tester.element(find.byType(Scaffold).first))
+        .colorScheme;
     // CustomText set the body colour: dark text on the filled button.
     expect(label.text.style?.color, scheme.onPrimary);
   });

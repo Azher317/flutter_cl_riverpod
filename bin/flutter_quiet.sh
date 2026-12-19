@@ -10,6 +10,8 @@
 # hidden too. VS Code uses this script through "customTool" in
 # .vscode/launch.json. FLUTTER_ALL_LOGS=1 shows everything.
 
+source "$(dirname "$0")/lib/flutter_env.sh"   # the Flutter pinned in .fvmrc
+
 if [[ "${FLUTTER_ALL_LOGS:-}" == "1" ]]; then
   exec flutter "$@"
 fi
