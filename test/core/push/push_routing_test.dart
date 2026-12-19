@@ -1,6 +1,8 @@
-// Rules for where a notification leads (lib/core/push/, run 6): a tap while
-// signed out keeps its destination, shows sign-in and opens it after
-// sign-in; a route that is not allow-listed opens Home; a push for another
+// Rules for where a notification leads (lib/core/push/, docs/guides/push.md):
+// a tap while signed out follows the app's sign-in mode (none: opens at once;
+// required: kept, opened after sign-in; guest: opens at once unless the screen
+// needs an account or the push names a user, then sign-in once and open
+// after); a route that is not allow-listed opens Home; a push for another
 // account than the signed-in one is dropped; a push that arrives while the
 // app is open shows as the app's own snackbar with "Open".
 import 'dart:async';
@@ -78,6 +80,7 @@ void main() {
     UserEntity? user,
     String at = RouteNames.home,
     SignInMode mode = SignInMode.required,
+    Set<String> signedInOnly = const {},
   }) async {
     messaging = _Messaging();
     location = ValueNotifier(at);
@@ -95,6 +98,7 @@ void main() {
             location.value = route;
           },
           mode: mode,
+          signedInOnly: signedInOnly,
           child: const SizedBox(),
         ),
       ),
@@ -132,8 +136,8 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a tap while signed out waits on sign-in, then opens after '
-      'sign-in', (tester) async {
+  testWidgets('a sign-in-required app: a tap while signed out waits on '
+      'sign-in, then opens after sign-in', (tester) async {
     final container = await pumpHost(tester, at: RouteNames.login);
     await tap(tester, const PushMessage(route: '/orders/42'));
     expect(opened, isEmpty);
@@ -144,13 +148,62 @@ void main() {
     expect(container.read(pendingPushRouteProvider), isNull);
   });
 
-  testWidgets('a guest app opens sign-in for it, once', (tester) async {
-    final container = await pumpHost(tester, mode: SignInMode.guest);
+  testWidgets('a guest app: a screen that needs an account opens sign-in '
+      'once, then the screen after sign-in', (tester) async {
+    final container = await pumpHost(
+      tester,
+      mode: SignInMode.guest,
+      signedInOnly: {'/orders/:id'},
+    );
     await tap(tester, const PushMessage(route: '/orders/42'));
+    expect(opened, [RouteNames.login]);
+    // Back on Home without signing in: sign-in is not opened a second time.
+    location.value = RouteNames.home;
+    await tester.pump();
     expect(opened, [RouteNames.login]);
 
     await signIn(tester, container, _user('1'));
     expect(opened, [RouteNames.login, '/orders/42']);
+  });
+
+  testWidgets('a guest app: a public screen opens at once, no sign-in', (
+    tester,
+  ) async {
+    final container = await pumpHost(
+      tester,
+      mode: SignInMode.guest,
+      signedInOnly: {'/account'},
+    );
+    await tap(tester, const PushMessage(route: '/orders/42'));
+    expect(opened, ['/orders/42']);
+    expect(container.read(pendingPushRouteProvider), isNull);
+  });
+
+  testWidgets('a guest app: a push for one user asks to sign in, and opens '
+      'only for that user', (tester) async {
+    final container = await pumpHost(tester, mode: SignInMode.guest);
+    await tap(tester, const PushMessage(route: '/orders/42', userId: '1'));
+    expect(opened, [RouteNames.login]);
+
+    await signIn(tester, container, _user('1'));
+    expect(opened, [RouteNames.login, '/orders/42']);
+  });
+
+  testWidgets('a guest app: a push for one user is dropped when someone '
+      'else signs in', (tester) async {
+    final container = await pumpHost(tester, mode: SignInMode.guest);
+    await tap(tester, const PushMessage(route: '/orders/42', userId: '2'));
+    expect(opened, [RouteNames.login]);
+
+    await signIn(tester, container, _user('1'));
+    expect(opened, [RouteNames.login]);
+    expect(container.read(pendingPushRouteProvider), isNull);
+  });
+
+  testWidgets('an app without sign-in opens a tap at once', (tester) async {
+    await pumpHost(tester, mode: SignInMode.none);
+    await tap(tester, const PushMessage(route: '/orders/42'));
+    expect(opened, ['/orders/42']);
   });
 
   testWidgets('signed in: a tap opens at once', (tester) async {

@@ -28,7 +28,8 @@ signed out. A 401 on a signed-in call signs out once, keeps drafts, says
 "session expired" on sign-in and returns to the same screen after signing
 in; a manual sign-out opens Home. After 5+ minutes in the background, stale
 loads reload (`ref.refreshWhenStale`), permission states are read again and
-the app config is checked (hook only). Push taps wait through sign-in, open
+the app config is checked (hook only). Push taps signed out follow the sign-in mode (a guest
+opens a public screen at once; decided 2026-12-19), open
 only allow-listed routes (else Home), drop pushes for another account; a
 push in the foreground is an in-app snackbar with "Open".
 

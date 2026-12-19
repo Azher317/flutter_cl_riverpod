@@ -187,8 +187,10 @@ project.
 Push is plumbing in `core/push/` with no provider inside; an app plugs FCM or OneSignal
 in through one adapter and one registrar ([docs/guides/push.md](../../docs/guides/push.md)). The token
 follows the session (`PushController` watches `isSignedInProvider`), and taps open
-through the router via `PushHost`: only once signed in (a tap while signed out waits
-through sign-in), only to a route in `RouteNames.pushTargets` (anything else opens
+through the router via `PushHost`: signed out, by sign-in mode (none: at once;
+required: after sign-in; guest: at once unless the route is in
+`RouteNames.signedInOnly` or the push names a user, then after sign-in; table in
+push.md), only to a route in `RouteNames.pushTargets` (anything else opens
 Home, logged), and never for another account (`PushMessage.userId` ≠ the signed-in
 user: dropped, logged). A push that arrives while the app is open shows as the app's
 snackbar with "Open", never a system banner. Never import a push package outside the

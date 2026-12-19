@@ -95,9 +95,8 @@ return `null`.
 ## Rules
 
 - Screens never import a provider package or parse payloads; they get routes.
-- A tap opens through the router (`PushHost`), only once signed in: a tap while
-  signed out keeps its route, sign-in shows (opened by `PushHost` in a guest app), and
-  the route opens after sign-in.
+- A tap opens through the router (`PushHost`). While signed out it follows the
+  app's sign-in mode (`AppConfig.signIn`), below.
 - Only routes in `RouteNames.pushTargets` open; anything else (unknown, external)
   opens Home and is logged.
 - A push whose `userId` is not the signed-in user's is dropped and logged (checked at
@@ -107,3 +106,15 @@ return `null`.
   route; never a system banner. An app that wants banners changes the adapter and
   `PushHost._show`, and says so here.
 - Never request the notification permission inside `init()` or on launch.
+
+## Taps while signed out
+
+| Sign-in mode | A tapped push opens |
+|---|---|
+| `none` | at once. |
+| `required` | after sign-in: the route is kept, the redirect shows sign-in. |
+| `guest` | at once, unless its path is in `RouteNames.signedInOnly` (same `:id` patterns as `pushTargets`) or the push names a user (`userId`): then the route is kept, `PushHost` opens sign-in once, and the route opens after sign-in. |
+
+In every mode a push that names a user opens only for that user: signed in as
+someone else, or signed in afterwards as someone else, it is dropped and logged.
+Tests: `test/core/push/push_routing_test.dart`.
