@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// In-memory [SessionRepository] that records calls instead of touching
 /// secure storage.
 class _FakeSessionRepository implements SessionRepository {
+  @override
+  bool get hasStoredSession => cached != null;
+
   _FakeSessionRepository([this.cached]);
 
   AuthSessionEntity? cached;

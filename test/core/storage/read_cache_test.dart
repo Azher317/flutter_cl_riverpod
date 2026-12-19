@@ -53,6 +53,8 @@ class _Repo with SafeRepositoryCall, CachedReads {
 }
 
 class _Sessions implements SessionRepository {
+  @override
+  bool get hasStoredSession => cached != null;
   _Sessions(this.cached);
   AuthSessionEntity? cached;
   @override

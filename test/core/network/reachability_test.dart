@@ -235,9 +235,7 @@ void main() {
       expect(r.serverDown, isFalse);
     });
 
-    testWidgets('back online forgets that the server was down', (
-      tester,
-    ) async {
+    testWidgets('back online forgets that the server was down', (tester) async {
       final r = make(startOffline: true);
       internetAnswers = true;
       await r.recheck();

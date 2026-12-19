@@ -19,6 +19,23 @@ read's last good answer with "updated X ago" where its repository opted in
 - **Not built / decided:** no offline writing, no sync queue, no cached
   paged lists (2026-12-19).
 
+## Session (app-wide, core)
+
+Decided 2026-12-19 (no refresh token: our backends' tokens don't expire).
+Restore at launch is capped at 3 s (signed out only when none is stored); a
+Keychain read error is retried once and leaves the session unknown, never
+signed out. A 401 on a signed-in call signs out once, keeps drafts, says
+"session expired" on sign-in and returns to the same screen after signing
+in; a manual sign-out opens Home. After 5+ minutes in the background, stale
+loads reload (`ref.refreshWhenStale`), permission states are read again and
+the app config is checked (hook only). Push taps wait through sign-in, open
+only allow-listed routes (else Home), drop pushes for another account; a
+push in the foreground is an in-app snackbar with "Open".
+
+- **Not built / decided:** no refresh flow; no draft store yet (the
+  `SignOutDrafts` hook is there); no app config yet (the `AppConfigCheck`
+  hook is there) (2026-12-19).
+
 ## home — first screen
 
 The app's first screen. Replace this section when the real Home is built.

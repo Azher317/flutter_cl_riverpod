@@ -64,6 +64,18 @@ Adding a `Failure` means its exception, a mapper branch, a `guard()` branch and 
 `localizeFailure()` case (with its string in every ARB); set `isTransient`/`isSilent`
 if they aren't false.
 
+# Stale after a long absence
+
+A load whose screen should be fresh when the user comes back adds one line
+to its provider: `ref.refreshWhenStale()` (default: older than 5 min) or
+`ref.refreshWhenStale(after: Duration(minutes: 30))`
+([stale_after.dart](../../lib/core/lifecycle/stale_after.dart)). When the
+app returns after 5+ minutes in the background, each such load older than
+its limit reloads; the screen keeps its data meanwhile (`AppAsyncView`'s
+thin bar). A short trip away reloads nothing. Never call `invalidate` from
+a lifecycle listener of your own: there is one listener, in
+`core/lifecycle/` (checked).
+
 # Last good answer (offline reads)
 
 A read whose screen is worth showing offline (a list, a profile, a

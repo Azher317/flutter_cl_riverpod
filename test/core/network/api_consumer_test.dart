@@ -169,7 +169,11 @@ void main() {
       await expectLater(
         DioConsumer(dio, reachability: r).post('/tasks'),
         throwsA(
-          isA<NetworkException>().having((e) => e.serverDown, 'serverDown', false),
+          isA<NetworkException>().having(
+            (e) => e.serverDown,
+            'serverDown',
+            false,
+          ),
         ),
       );
       expect(adapter.calls, 0);
@@ -198,7 +202,11 @@ void main() {
       await expectLater(
         DioConsumer(dio, reachability: r).delete('/tasks/1'),
         throwsA(
-          isA<NetworkException>().having((e) => e.serverDown, 'serverDown', true),
+          isA<NetworkException>().having(
+            (e) => e.serverDown,
+            'serverDown',
+            true,
+          ),
         ),
       );
     });

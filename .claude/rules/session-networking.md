@@ -24,7 +24,8 @@ throwing session provider — it's self-contained core.
   [session_notifier.dart](../../lib/core/session/session_notifier.dart). **No token.**
   These are the only session reads presentation ever makes.
 - **Features write** only through `ref.read(sessionProvider.notifier)` —
-  `setSession(...)` after login, `logout()`. Never `ref.watch`/`ref.read` of
+  `setSession(...)` after login, `logout()`. Only `core/network` calls
+  `expire()`. Never `ref.watch`/`ref.read` of
   `sessionProvider` itself.
 - **The network layer** reads the token straight from `sessionProvider`'s `AsyncValue`
   (`ref.read(sessionProvider).value?.token`) inside the Dio `Authenticator`
@@ -38,6 +39,43 @@ watches `sessionProvider`'s raw `AsyncValue` for `isLoading` and holds on splash
 screens never see that state. Any user-scoped provider watches `currentUserProvider`
 (or is autoDispose) so it rebuilds/clears when the session drops to `null` — `logout()`
 can't invalidate feature providers itself without `core/` importing features.
+
+**Restore at launch** (`Session.build`): capped at 3 s. Past it the app opens
+signed out only when no session is stored (`SessionRepository.hasStoredSession`,
+a plain prefs marker kept with the session, no token); with one stored it
+waits for it (up to 10 s) and opens signed in. A secure-store **read error is
+not "no session"** ([native-bridges.md](native-bridges.md)): `read()` throws
+`SessionReadException(code)`, `Session` logs it and reads once more after
+300 ms; a second error leaves the state **unknown** (`AsyncError`, never
+`null`), keeps the stored session on disk, sends the user to sign-in with
+"couldn't read your saved sign-in", and reads again quietly each time the app
+comes back to the foreground.
+
+**How a session ends:**
+- `logout({keepDrafts = false})`: the user signed out. Sign-in shows, then
+  Home. Drafts are cleared unless `keepDrafts`.
+- `expire()`: the server refused the session (a 401 on a signed-in call,
+  [session_expiry.dart](../../lib/core/network/session_expiry.dart), once
+  for any number of failing calls; never the login call, which passes
+  `skipAuthLogout`). Drafts are **kept**; sign-in says the session expired
+  and, after signing in, the router returns to the screen the user was on
+  (`/login?reason=expired&from=…`, routing.md). No refresh token: our
+  backends have none.
+- Both delete the user's read cache. `lastSignOutProvider` holds why the
+  last session ended (`SignOutReason`) until the next sign-in; only the
+  router reads it.
+- **Drafts:** whatever keeps unsent drafts implements `SignOutDrafts`
+  ([sign_out_drafts.dart](../../lib/core/session/sign_out_drafts.dart)) and
+  overrides `signOutDraftsProvider`; the structure ships a no-op. A 401 never
+  calls it.
+
+**Coming back to the app** ([core/lifecycle/](../../lib/core/lifecycle/)):
+`AppLifecycle` is the app's one `AppLifecycleListener` (checked; main.dart
+creates it). After 5+ minutes in the background: loads that opted in reload
+when stale (`ref.refreshWhenStale()`, data-layer.md), permission states are
+read again (`permissionStatusProvider`), and the app config is checked
+(`AppConfigCheck`, a no-op until the app adds one). Reachability probes only
+while it says the app is in the foreground.
 
 **A feature that authenticates produces a session and hands it over** — it does not own
 session state. `auth`'s `LoginNotifier` calls `loginUseCase`, then
@@ -74,9 +112,11 @@ from `ApiDocument`, a `LanguageHeader` interceptor
 ([language_header.dart](../../lib/core/network/language_header.dart)) sending
 `Accept-Language` (the language the app shows, read per request, so a switch applies
 at once; the tag comes from `ApiEnvelope.languageTag`), an `Authenticator` interceptor
-attaching the bearer token, and a
-401 interceptor that triggers **exactly one** logout across concurrent requests
-(guarded by a `Completer`). Not a refresh-token flow — a 401 ends the session.
+attaching the bearer token, and `SessionExpiry`
+([session_expiry.dart](../../lib/core/network/session_expiry.dart)): a 401 on a
+signed-in call triggers **exactly one** `Session.expire()` across concurrent
+requests (guarded by a `Completer`). Not a refresh-token flow — a 401 ends the
+session, keeping drafts and the screen to return to.
 Error kinds and what users see: [data-layer.md](data-layer.md) "Error handling".
 
 **Timeouts** ([network_timeouts.dart](../../lib/core/network/network_timeouts.dart), set by
@@ -147,5 +187,9 @@ project.
 Push is plumbing in `core/push/` with no provider inside; an app plugs FCM or OneSignal
 in through one adapter and one registrar ([docs/guides/push.md](../../docs/guides/push.md)). The token
 follows the session (`PushController` watches `isSignedInProvider`), and taps open
-through the router via `PushHost`. Never import a push package outside the adapter, and
-never ask for the notification permission on launch.
+through the router via `PushHost`: only once signed in (a tap while signed out waits
+through sign-in), only to a route in `RouteNames.pushTargets` (anything else opens
+Home, logged), and never for another account (`PushMessage.userId` ≠ the signed-in
+user: dropped, logged). A push that arrives while the app is open shows as the app's
+snackbar with "Open", never a system banner. Never import a push package outside the
+adapter, and never ask for the notification permission on launch.

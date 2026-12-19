@@ -19,6 +19,15 @@ Open screens with go_router (`context.push` / `context.go` with `RouteNames`), n
 Navigation after login is **declarative** — `LoginNotifier` updates the session and
 the redirect does the rest. Don't push routes imperatively on auth state change.
 
+**Sign-in's query** (`RouteNames.loginFor`, built only by the redirect):
+`reason=expired` after a 401 (`lastSignOutProvider`), `reason=unreadable` when
+the stored session couldn't be read; `LoginScreen(reason:)` says it once in a
+snackbar. `from=<location>` is added only after a 401: once signed in, the
+redirect returns there if `RouteNames.isInAppLocation(from)` (starts with `/`,
+no scheme, no host, not splash or sign-in), else Home. A manual sign-out adds
+neither. The router's `redirect` is `routerRedirect(ref, state)`
+([redirect.dart](../../lib/router/redirect.dart)).
+
 ## Page transitions
 
 Every route uses `pageBuilder: (context, state) => appPage(context, state, const XScreen())`

@@ -10,6 +10,9 @@ row whenever a route is added or removed. How routing works:
 |---|---|---|---|
 | `splash` | `/splash` | `SplashScreen` | no (held while the session restores) |
 | `home` | `/` | `HomeScreen` | yes |
-| `login` | `/login` | `LoginScreen` | no (signed-out only) |
+| `login` | `/login` | `LoginScreen` | no (signed-out only). Query: `reason` (`expired`, `unreadable`) and `from` (where to return after a 401), set only by the redirect |
 
 `RouteNames.signedInOnly` (guest-mode apps): empty.
+
+`RouteNames.pushTargets` (routes a notification may open; `:name` matches one
+segment): `/`. Add a pattern here when the backend starts sending a route.
