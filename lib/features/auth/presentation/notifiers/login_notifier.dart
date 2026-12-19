@@ -12,6 +12,9 @@ class LoginNotifier extends _$LoginNotifier {
   FutureOr<void> build() {}
 
   Future<void> login({required String phone, required String password}) async {
+    // One sign-in at a time: a second tap, or the keyboard's "done" while
+    // one is running, sends nothing.
+    if (state.isLoading) return;
     state = const AsyncLoading();
 
     // Leaving the screen cancels the request (silently, CancelledFailure).

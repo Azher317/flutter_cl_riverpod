@@ -25,6 +25,42 @@ void main() {
     });
   });
 
+  group('international format: a pasted number keeps one country code', () {
+    // The bug: +9647701234567 pasted became +9649647701234567.
+    test('+964… pasted with +964 picked', () {
+      final local = PhoneFormField.localDigits('+9647701234567', '+964');
+      expect(local, '7701234567');
+      expect('+964$local', '+9647701234567');
+    });
+
+    test('00964… and spaced forms too', () {
+      expect(
+        PhoneFormField.localDigits('00964 770 123 4567', '+964'),
+        '7701234567',
+      );
+      expect(
+        PhoneFormField.localDigits('+964 (770) 123-4567', '+964'),
+        '7701234567',
+      );
+    });
+
+    test('Arabic-Indic digits after the + count', () {
+      expect(
+        PhoneFormField.localDigits('+٩٦٤٧٧٠١٢٣٤٥٦٧', '+964'),
+        '7701234567',
+      );
+    });
+
+    test('a typed local number is kept as it is', () {
+      expect(PhoneFormField.localDigits('07701234567', '+964'), '07701234567');
+      expect(PhoneFormField.localDigits('0501234567', '+966'), '0501234567');
+    });
+
+    test('another country picked: its own code is dropped', () {
+      expect(PhoneFormField.localDigits('+966501234567', '+966'), '501234567');
+    });
+  });
+
   testWidgets('Iraqi format: groups the digits as they are typed', (
     tester,
   ) async {

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/l10n/locale.dart';
 import 'package:app/core/settings/app_settings_provider.dart';
-import 'package:app/core/utils/validation/validation_regex.dart';
+import 'package:app/core/utils/constants/sizes.dart';
+import 'package:app/core/utils/formatters/iraqi_phone.dart';
 import 'package:flutter/material.dart';
 import 'package:form_validator/form_validator.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -35,7 +38,54 @@ extension ValidatorX on BuildContext {
 }
 
 extension FormStateX on GlobalKey<FormState> {
-  bool isNotValid() => !(currentState?.validate() ?? false);
+  /// Checks every field. When one is wrong, it scrolls the first wrong field
+  /// (in the form's order, top to bottom) into view and puts focus on it;
+  /// Flutter's `Form` reads that same field's error to screen readers.
+  /// Returns whether the form can be sent.
+  bool submit() {
+    final form = currentState;
+    if (form == null) return false;
+    final wrong = form.validateGranularly();
+    if (wrong.isEmpty) return true;
+    final field = wrong.first.context;
+    unawaited(
+      Scrollable.ensureVisible(
+        field,
+        alignment: 0.2,
+        duration: field.reduceMotion ? Duration.zero : Time.small,
+        curve: Motion.standard,
+      ),
+    );
+    _focusableIn(field)?.requestFocus();
+    return false;
+  }
+
+  /// The first node under [context] the user could focus (the text field,
+  /// the dropdown button), skipping wrappers such as `ValidateOnLeave`.
+  static FocusNode? _focusableIn(BuildContext context) {
+    FocusNode? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element.widget is Focus) {
+        Element? child;
+        element.visitChildElements((c) => child ??= c);
+        final node = child == null
+            ? null
+            : Focus.maybeOf(child!, createDependency: false);
+        if (node != null &&
+            node.canRequestFocus &&
+            !node.skipTraversal &&
+            node is! FocusScopeNode) {
+          found = node;
+          return;
+        }
+      }
+      element.visitChildElements(visit);
+    }
+
+    (context as Element).visitChildElements(visit);
+    return found;
+  }
 }
 
 extension ValueNotifierUpdated<T> on ValueNotifier<T> {
@@ -47,8 +97,12 @@ extension ValueNotifierUpdated<T> on ValueNotifier<T> {
 }
 
 extension IraqiPhoneX on ValidationBuilder {
+  /// The one Iraqi mobile check ([IraqiPhone.isValid]): `07XX XXX XXXX` as
+  /// typed, pasted (`+9647…`) or in Arabic-Indic digits. A phone field is
+  /// `PhoneFormField`, which already checks itself; this is for a number
+  /// inside another field.
   ValidationBuilder iraqiPhoneNumber(BuildContext context) => add(
-    (v) => iraqiPhoneNumberRegex.hasMatch(v ?? '')
+    (v) => IraqiPhone.isValid(IraqiPhone.normalize(v ?? ''))
         ? null
         : context.l10n.validatorPhoneNumber,
   );

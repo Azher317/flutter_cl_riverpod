@@ -64,14 +64,20 @@ supplies fill, borders, hint style and content padding for **all** of these.
 | [`OtpField`](../../lib/core/widgets/form_fields/otp_field.dart) | N-cell one-time-code field (6 by default) on one hidden `TextField`: paste and OS code autofill work; Arabic digits accepted. | `onCompleted` verifies; set `hasError` and bump `errorTrigger` on a wrong code (shake + error haptic; next keystroke starts over). |
 | [`ResendCountdown`](../../lib/core/widgets/form_fields/resend_countdown.dart) | "Resend code in 00:45", then a Resend button. | `availableAt` from the server, else now + `OtpField.resendCooldown` (45 s). |
 | [`AppSearchField`](../../lib/core/widgets/form_fields/app_search_field.dart) | The search box: keeps its pill shape on focus, closes the keyboard on a tap elsewhere, clear button while it has text. | Pair with `useDebouncedSearch()` (300 ms, `Time.searchDebounce`): send `search.query` (trimmed, otherwise as typed; `ApiEnvelope.normalizeSearchQuery` for a backend that wants it normalised), show `search.debounced`. A list filtered on the device uses `matchesSearch(text, query)`, which normalises Arabic spelling ([`normalizeArabic`](../../lib/core/utils/text/normalize_arabic.dart)). Nothing found: `EmptyState.noResults`. |
-| [`CustomTextFormField`](../../lib/core/widgets/form_fields/custom_text_form_field.dart) | The one text field; every other field is built on it. Text sits on the layout's start side, also when `textDirection` forces LTR (phones, prices). | Required `hintText`. Missing an option? Add a parameter here; `check_arch.sh` blocks a raw `TextFormField` in features. |
-| [`PasswordFormField`](../../lib/core/widgets/form_fields/password_form_field.dart) | Password field with a show/hide button. | Built on `CustomTextFormField`. |
-| [`CustomDropdownButtonFormField<T>`](../../lib/core/widgets/form_fields/custom_drop_down_button.dart) | Themed `DropdownButtonFormField`, `autovalidateMode` fixed to `onUserInteraction`. | For a small static option list. |
+| [`CustomTextFormField`](../../lib/core/widgets/form_fields/custom_text_form_field.dart) | The one text field; every other field is built on it. Text sits on the layout's start side, also when `textDirection` forces LTR (phones, prices). A number keyboard turns Arabic-Indic digits (٠–٩, ۰–۹) into 0–9 before your formatters. | Required `hintText`. Missing an option? Add a parameter here; `check_arch.sh` blocks a raw `TextFormField` in features. A number: `keyboardType: TextInputType.number` with `AsciiDigitsFormatter()` (digits) or `PriceFormatter()` (grouped amount, read with `PriceFormatter.valueOf`); never `FilteringTextInputFormatter.digitsOnly` (blocked). |
+| [`PasswordFormField`](../../lib/core/widgets/form_fields/password_form_field.dart) | Password field with a show/hide button. | Built on `CustomTextFormField`. `autofillHints` (password; `newPassword` on sign-up), `errorText` for the server's message. |
+| [`CustomDropdownButtonFormField<T>`](../../lib/core/widgets/form_fields/custom_drop_down_button.dart) | Themed `DropdownButtonFormField`. | For a small static option list. |
 | [`CustomPaginatedDropdownFormField<T>`](../../lib/core/widgets/form_fields/custom_paginated_drop_down_form_fied.dart) | Read-only field that opens a searchable paged picker sheet and writes the choice into a `ValueNotifier<T?>`. | For server-backed lookups. Required `pagingController`, `hintText`, `valueNotifier`. Pass `labelBuilder` for type safety — the fallback is the `dynamic` [`localizedName`](../../lib/core/l10n/localized_name.dart). |
 | [`CustomDatePickerFormField`](../../lib/core/widgets/form_fields/custom_date_picker_form_field.dart) | Read-only field opening `showDatePicker`, bound to a `ValueNotifier<DateTime?>`. | Required `labelText` (localized). `check_arch.sh` blocks a raw `showDatePicker` in features. |
 | [`CustomTimePickerFormField`](../../lib/core/widgets/form_fields/custom_time_picker_form_field.dart) | Same, for `TimeOfDay` via `showTimePicker`. | `labelText` is required — pass a localized string. |
 | [`ImageFormField`](../../lib/core/widgets/form_fields/image_form_field.dart) | Pick + crop an image (`cropImage` from [image_service.dart](../../lib/core/media/image_service.dart)) with `FormField` validation. | `ImageFormField.notifier(myNotifier, ...)` binds a `ValueNotifier<CroppedFile?>` directly. |
 | [`LabeledField`](../../lib/core/widgets/form_fields/labeled_field.dart) | Bold label above a group of widgets. | For a field group needing a caption that `labelText` can't express. |
+
+Every field above checks itself the same way ([field_validation.dart](../../lib/core/widgets/form_fields/field_validation.dart)):
+never while a fresh value is typed; when the user leaves it (opening its own
+picker, menu or sheet doesn't count); on submit; and, once it shows an error, on
+every change, so the error goes as soon as it's fixed. A new field built on
+`FormField` uses `FieldValidation.mode` and wraps itself in `ValidateOnLeave`.
 
 ## `image/`
 
@@ -252,30 +258,63 @@ await customModalBottomSheet(
 );
 ```
 
-**Form screen**
+**Form screen** (the sign-in screen is the full example:
+[login_screen.dart](../../lib/features/auth/presentation/screens/login_screen.dart))
 
 ```dart
+enum _Field { phone, quantity }
+
+final serverErrors = useServerFieldErrors({
+  _Field.phone: phoneController,
+  _Field.quantity: quantityController,
+});
+
+ref.listen(placeOrderProvider, (_, next) {
+  if (next case AsyncError(:final Failure error)) {
+    // A 422's field messages go under their fields; the rest to a snackbar.
+    serverErrors.show(context.showFailureOnFields(
+      error, {'phoneNumber': _Field.phone, 'quantity': _Field.quantity},
+    ));
+  }
+});
+
+void submit() {
+  // Wrong: scrolls to the first wrong field, focuses it, reads its error.
+  if (!formKey.submit()) return AppHaptics.error();
+  ref.read(placeOrderProvider.notifier).send(...); // ignores a second call while loading
+}
+
 Scaffold(
   body: FormBody(
     formKey: formKey,
     children: [
-      CustomTextFormField(
+      PhoneFormField(
         controller: phoneController,
-        hintText: '7xxxxxxxxx',
-        inputFormatters: [englishDigitsOnly],
-        validator: context.validator.required().phone().build(),
+        errorText: serverErrors[_Field.phone],
+      ),
+      CustomTextFormField(
+        controller: quantityController,
+        hintText: context.l10n.quantity,
+        keyboardType: TextInputType.number,
+        inputFormatters: const [AsciiDigitsFormatter()],
+        errorText: serverErrors[_Field.quantity],
+        validator: context.validator.required().build(),
       ),
     ],
     actions: [
       FilledLoadingButton(
         onPressed: submit,
         isLoading: state.isLoading,
-        child: Text(context.l10n.login),
+        child: Text(context.l10n.send),
       ),
     ],
   ),
 )
 ```
+
+A sign-in or sign-up form wraps its `FormBody` in `AutofillGroup` and calls
+`TextInput.finishAutofillContext()` when the server accepts it, so password
+managers fill and save it.
 
 **Form with a draft** (a long form: unsaved changes ask before leaving; the fields
 are kept as the user types and offered back when reopened)
@@ -324,7 +363,9 @@ A short form keeps no draft: `final changes = useFormChanges({...})` and
 
 `context.validator` ([common_extensions.dart](../../lib/core/utils/extensions/common_extensions.dart))
 returns a `form_validator` builder already wired to the localized `AppFormValidatorLocale`.
-`formKey.isNotValid()` is the guard idiom.
+`formKey.submit()` is the guard idiom: false when a field is wrong, after taking
+the user to it. An Iraqi number inside another field: `.iraqiPhoneNumber(context)`
+(the same check as `PhoneFormField`).
 
 ## Hooks-based widgets
 

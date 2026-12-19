@@ -1,10 +1,16 @@
+import 'package:app/core/utils/formatters/ascii_digits_formatter.dart';
+import 'package:app/core/widgets/form_fields/field_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// The one text field. Every field in the app is this widget or is built on
 /// it (phone, date, time, dropdown); `bin/check_arch.sh` blocks a raw
 /// `TextFormField` in features. Missing an option? Add a parameter here.
-class CustomTextFormField extends StatelessWidget {
+///
+/// It checks itself when the user leaves it, and on every change once it
+/// shows an error ([FieldValidation]). A number keyboard reads Arabic-Indic
+/// digits as Latin ones ([LatinDigitsFormatter], before [inputFormatters]).
+class CustomTextFormField extends StatefulWidget {
   const CustomTextFormField({
     super.key,
     required this.controller,
@@ -70,43 +76,66 @@ class CustomTextFormField extends StatelessWidget {
   final TapRegionCallback? onTapOutside;
 
   @override
+  State<CustomTextFormField> createState() => _CustomTextFormFieldState();
+}
+
+class _CustomTextFormFieldState extends State<CustomTextFormField> {
+  final _field = GlobalKey<FormFieldState<String>>();
+
+  /// A number or phone keyboard: Arabic-Indic digits become Latin first.
+  bool get _numeric {
+    final index = widget.keyboardType?.index;
+    return index == TextInputType.number.index ||
+        index == TextInputType.phone.index;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      inputFormatters: inputFormatters,
-      decoration: InputDecoration(
-        contentPadding: contentPadding,
-        fillColor: fillColor,
-        hintText: hintText,
-        labelText: labelText,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
-        enabledBorder: enabledBorder,
-        focusedBorder: focusedBorder,
+    final w = widget;
+    return ValidateOnLeave(
+      field: _field,
+      child: TextFormField(
+        key: _field,
+        autovalidateMode: FieldValidation.mode,
+        controller: w.controller,
+        inputFormatters: [
+          if (_numeric) const LatinDigitsFormatter(),
+          ...?w.inputFormatters,
+        ],
+        decoration: InputDecoration(
+          contentPadding: w.contentPadding,
+          fillColor: w.fillColor,
+          hintText: w.hintText,
+          labelText: w.labelText,
+          prefixIcon: w.prefixIcon,
+          suffixIcon: w.suffixIcon,
+          enabledBorder: w.enabledBorder,
+          focusedBorder: w.focusedBorder,
+        ),
+        validator: w.validator,
+        forceErrorText: w.errorText,
+        onTapOutside: w.onTapOutside,
+        autofillHints: w.autofillHints,
+        textDirection: w.textDirection,
+        // The layout's start as a fixed side: `TextAlign.start` would follow
+        // [textDirection], so a forced-LTR phone would sit at the far left in
+        // Arabic while every other field sits on the right.
+        textAlign: Directionality.of(context) == TextDirection.rtl
+            ? TextAlign.right
+            : TextAlign.left,
+        maxLines: w.maxLines,
+        minLines: w.minLines,
+        onChanged: w.onChanged,
+        maxLength: w.maxLength,
+        obscureText: w.obscureText,
+        keyboardType: w.keyboardType,
+        onFieldSubmitted: w.onFieldSubmitted,
+        onSaved: w.onSaved,
+        onTap: w.onTap,
+        readOnly: w.readOnly,
+        focusNode: w.focusNode,
+        textInputAction: w.textInputAction,
       ),
-      validator: validator,
-      forceErrorText: errorText,
-      onTapOutside: onTapOutside,
-      autofillHints: autofillHints,
-      textDirection: textDirection,
-      // The layout's start as a fixed side: `TextAlign.start` would follow
-      // [textDirection], so a forced-LTR phone would sit at the far left in
-      // Arabic while every other field sits on the right.
-      textAlign: Directionality.of(context) == TextDirection.rtl
-          ? TextAlign.right
-          : TextAlign.left,
-      maxLines: maxLines,
-      minLines: minLines,
-      onChanged: onChanged,
-      maxLength: maxLength,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      onFieldSubmitted: onFieldSubmitted,
-      onSaved: onSaved,
-      onTap: onTap,
-      readOnly: readOnly,
-      focusNode: focusNode,
-      textInputAction: textInputAction,
     );
   }
 }

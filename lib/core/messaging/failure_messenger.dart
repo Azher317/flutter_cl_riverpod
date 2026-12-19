@@ -59,4 +59,35 @@ extension FailureX on BuildContext {
     if (failure.isSilent) return;
     AppMessenger.show(localizeFailure(failure), type: type);
   }
+
+  /// Shows [failure] for a form, putting a server 422's field messages
+  /// ([ValidationFailure.fieldErrors]) under their fields: returns them
+  /// keyed by the form's own field, as [fields] maps a server name to it
+  /// (`{'phoneNumber': _Field.phone}`). A message for a name the form
+  /// doesn't have goes to the general message (a snackbar); with none of
+  /// those, no snackbar: the fields say it. Any other failure is
+  /// [showFailure] and returns `{}`. Pair with `useServerFieldErrors`.
+  Map<F, String> showFailureOnFields<F>(
+    Failure failure,
+    Map<String, F> fields,
+  ) {
+    final placed = <F, String>{};
+    final unplaced = <String>[];
+    if (failure is ValidationFailure) {
+      for (final MapEntry(:key, :value) in failure.fieldErrors.entries) {
+        final field = fields[key];
+        if (field == null) {
+          unplaced.add(value);
+        } else {
+          placed[field] = value;
+        }
+      }
+    }
+    if (placed.isEmpty) {
+      showFailure(failure);
+    } else if (unplaced.isNotEmpty) {
+      AppMessenger.show(unplaced.join('\n'), type: MessageType.error);
+    }
+    return placed;
+  }
 }

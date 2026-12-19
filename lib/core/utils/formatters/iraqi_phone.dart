@@ -1,3 +1,4 @@
+import 'package:app/core/utils/formatters/ascii_digits_formatter.dart';
 import 'package:flutter/services.dart';
 
 /// Iraqi mobile numbers in the local form people know and the backend
@@ -25,7 +26,7 @@ abstract final class IraqiPhone {
   /// - A number typed without its leading `0` (`7…`) gets it.
   /// - Then at most [localLength] digits.
   static String normalize(String input) {
-    var text = _latinDigits(input.trim());
+    var text = AsciiDigitsFormatter.latinDigits(input.trim());
     for (final prefix in _internationalPrefixes) {
       if (text.startsWith(prefix)) {
         text = '0${text.substring(prefix.length)}';
@@ -72,20 +73,6 @@ abstract final class IraqiPhone {
       if (digitCount > boundary) offset += groupSeparator.length;
     }
     return offset;
-  }
-
-  static String _latinDigits(String s) {
-    final b = StringBuffer();
-    for (final r in s.runes) {
-      if (r >= 0x0660 && r <= 0x0669) {
-        b.writeCharCode(r - 0x0660 + 0x30);
-      } else if (r >= 0x06F0 && r <= 0x06F9) {
-        b.writeCharCode(r - 0x06F0 + 0x30);
-      } else {
-        b.writeCharCode(r);
-      }
-    }
-    return b.toString();
   }
 }
 

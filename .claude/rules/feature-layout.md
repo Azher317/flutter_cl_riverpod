@@ -8,8 +8,8 @@ paths:
 
 Scaffold a new slice with the `add-feature` skill. Before writing a helper,
 check `lib/core/utils/` (`context.l10n`/`theme`/`validator`, `useDebounce`,
-`englishDigitsOnly`, the local `Either`); reuse or extend instead of adding a
-second one.
+`AsciiDigitsFormatter`, `PriceFormatter`, `useServerFieldErrors`, the local
+`Either`); reuse or extend instead of adding a second one.
 
 ## Layout (`lib/features/<feature>/`)
 

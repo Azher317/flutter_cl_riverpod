@@ -60,6 +60,24 @@ void main() {
     expect(container.read(isSignedInProvider), isTrue);
   });
 
+  test('a second login while one is running sends nothing', () async {
+    final gate = Completer<void>();
+    final repo = FakeAuthRepository(
+      const Right(testSession),
+      delay: gate.future,
+    );
+    final container = await containerWith(repo);
+    final notifier = container.read(loginProvider.notifier);
+
+    final first = notifier.login(phone: '07701234567', password: 'secret1');
+    final second = notifier.login(phone: '07701234567', password: 'secret1');
+    gate.complete();
+    await (first, second).wait;
+
+    expect(repo.calls, hasLength(1));
+    expect(container.read(isSignedInProvider), isTrue);
+  });
+
   test('error: loading, then the Failure, and no session', () async {
     const failure = InvalidCredentialsFailure('wrong');
     final repo = FakeAuthRepository(

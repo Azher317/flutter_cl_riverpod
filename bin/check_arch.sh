@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Enforces CLAUDE.md layer rules 1, 2, 3, 5, 16, the Insets tokens and screen margins, button labels, the haptics, sheet
 # and entrance rules (.claude/rules/motion-feedback.md), shared widgets over hand-built ones
-# (.claude/rules/presentation.md), logging through AppLogger
+# (.claude/rules/presentation.md), no digits-only input filter (Arabic-Indic
+# digits must count), logging through AppLogger
 # (.claude/rules/observability.md), and in lib/features and lib/shared: theme
 # colours and text styles only, go_router instead of Navigator.push, every
 # route's page through appPage and UnsavedChangesScope over a raw PopScope
@@ -110,6 +111,13 @@ report "showDatePicker in a feature (use CustomDatePickerFormField, lib/core/wid
 
 report "showTimePicker in a feature (use CustomTimePickerFormField, lib/core/widgets/form_fields)" \
   "$(grep -rn 'showTimePicker(' $feature_dirs --include='*.dart' | no_comments)"
+
+# A digits-only filter drops what an Arabic keyboard types (٠–٩): numeric
+# fields go through AsciiDigitsFormatter / PriceFormatter, which turn those
+# digits into 0–9 instead.
+report "digits-only filter in lib/ (drops Arabic-Indic digits; use AsciiDigitsFormatter or PriceFormatter, lib/core/utils/formatters)" \
+  "$(grep -rnE 'FilteringTextInputFormatter\.digitsOnly|allow\(\s*RegExp\(\s*r?(\x27|")\[0-9\](\x27|")' lib --include='*.dart' \
+      | grep -vE '\.(g|freezed)\.dart:' | no_comments)"
 
 report "showDialog in a feature (use showAppDialog or showConfirmDialog, lib/core/widgets/overlay/app_dialog.dart)" \
   "$(grep -rnE '(^|[^_A-Za-z0-9])showDialog\b' $feature_dirs --include='*.dart' | no_comments)"

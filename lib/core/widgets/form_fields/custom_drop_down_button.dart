@@ -1,6 +1,10 @@
+import 'package:app/core/widgets/form_fields/field_validation.dart';
 import 'package:flutter/material.dart';
 
-class CustomDropdownButtonFormField<T> extends StatelessWidget {
+/// A dropdown with the app's field look. Like every shared field it checks
+/// itself when the user leaves it (opening its menu doesn't count) and, once
+/// it shows an error, on every change ([FieldValidation]).
+class CustomDropdownButtonFormField<T> extends StatefulWidget {
   const CustomDropdownButtonFormField({
     super.key,
     required this.items,
@@ -26,21 +30,35 @@ class CustomDropdownButtonFormField<T> extends StatelessWidget {
   final AlignmentGeometry? alignment;
 
   @override
+  State<CustomDropdownButtonFormField<T>> createState() =>
+      _CustomDropdownButtonFormFieldState<T>();
+}
+
+class _CustomDropdownButtonFormFieldState<T>
+    extends State<CustomDropdownButtonFormField<T>> {
+  final _field = GlobalKey<FormFieldState<T>>();
+
+  @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField(
-      alignment: alignment ?? AlignmentDirectional.centerStart,
-      initialValue: value,
-      items: items,
-      decoration: InputDecoration(
-        fillColor: fillColor,
-        hintText: hintText,
-        hintStyle: hintStyle,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
+    final w = widget;
+    return ValidateOnLeave(
+      field: _field,
+      child: DropdownButtonFormField<T>(
+        key: _field,
+        alignment: w.alignment ?? AlignmentDirectional.centerStart,
+        initialValue: w.value,
+        items: w.items,
+        decoration: InputDecoration(
+          fillColor: w.fillColor,
+          hintText: w.hintText,
+          hintStyle: w.hintStyle,
+          prefixIcon: w.prefixIcon,
+          suffixIcon: w.suffixIcon,
+        ),
+        validator: w.validator,
+        autovalidateMode: FieldValidation.mode,
+        onChanged: w.onChanged,
       ),
-      validator: validator,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      onChanged: onChanged,
     );
   }
 }

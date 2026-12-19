@@ -6,6 +6,7 @@ import 'package:app/core/utils/formatters/iraqi_phone.dart';
 import 'package:app/core/widgets/form_fields/custom_text_form_field.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 /// Every phone field in the app (sign-in, profile, checkout…). Its shape
@@ -16,7 +17,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 ///   and flags a wrong number only once it's complete or the field loses
 ///   focus, never mid-typing.
 /// - [PhoneFormat.international]: a country-code picker (Iraq preselected)
-///   and the local digits.
+///   and the local digits; a pasted `+<code>…` or `00<code>…` of the picked
+///   country loses its code ([localDigits]), so it isn't sent twice.
 ///
 /// Send [PhoneFormField.valueOf] of the text, never the raw text. Inside a
 /// `Form`, an empty or invalid number fails validation on submit.
@@ -55,8 +57,23 @@ class PhoneFormField extends HookWidget {
   }) => switch (AppConfig.phoneFormat) {
     PhoneFormat.iraqi => IraqiPhone.normalize(text),
     PhoneFormat.international =>
-      '$dialCode${AsciiDigitsFormatter.digitsOf(text).replaceFirst(RegExp('^0+'), '')}',
+      '$dialCode${localDigits(text, dialCode).replaceFirst(RegExp('^0+'), '')}',
   };
+
+  /// International format: the local digits of [text], without [dialCode]
+  /// when [text] starts with it (`+9647701234567` or `009647701234567` with
+  /// `+964` → `7701234567`). Arabic-Indic digits become Latin.
+  static String localDigits(String text, String dialCode) {
+    final code = AsciiDigitsFormatter.digitsOf(dialCode);
+    final compact = AsciiDigitsFormatter.latinDigits(text)
+        .replaceAll(RegExp(r'[\s\-().]'), '');
+    for (final prefix in ['+$code', '00$code']) {
+      if (code.isNotEmpty && compact.startsWith(prefix)) {
+        return AsciiDigitsFormatter.digitsOf(compact.substring(prefix.length));
+      }
+    }
+    return AsciiDigitsFormatter.digitsOf(compact);
+  }
 
   /// A complete, valid number.
   static bool isValidText(String text) => switch (AppConfig.phoneFormat) {
@@ -80,6 +97,9 @@ class PhoneFormField extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ownFocus = useFocusNode();
+    // International format: the picked country, to drop its code from a
+    // pasted number.
+    final dialCode = useState(initialDialCode);
     final focus = focusNode ?? ownFocus;
     final focused = useListenable(focus).hasFocus;
     final text = useValueListenable(controller).text;
@@ -102,8 +122,11 @@ class PhoneFormField extends HookWidget {
       // Digits read left to right, in Arabic too.
       textDirection: TextDirection.ltr,
       autofillHints: const [AutofillHints.telephoneNumber],
-      inputFormatters: const [
-        if (iraqi) IraqiPhoneInputFormatter() else AsciiDigitsFormatter(),
+      inputFormatters: [
+        if (iraqi)
+          const IraqiPhoneInputFormatter()
+        else
+          _LocalDigitsFormatter(dialCode.value),
       ],
       errorText: wrong ? l10n.validatorPhoneNumber : errorText,
       validator: (value) => (value ?? '').trim().isEmpty
@@ -116,13 +139,35 @@ class PhoneFormField extends HookWidget {
       prefixIcon: iraqi
           ? const Icon(Icons.phone_outlined)
           : CountryCodePicker(
-              onChanged: (code) =>
-                  onCountryChanged?.call(code.dialCode ?? initialDialCode),
+              onChanged: (code) {
+                dialCode.value = code.dialCode ?? initialDialCode;
+                onCountryChanged?.call(dialCode.value);
+              },
               initialSelection: _initialCountry,
               showFlag: false,
               padding: EdgeInsets.zero,
               textStyle: context.textTheme.bodyMedium,
             ),
+    );
+  }
+}
+
+/// International format: what the field keeps of a typed or pasted number
+/// ([PhoneFormField.localDigits]).
+class _LocalDigitsFormatter extends TextInputFormatter {
+  const _LocalDigitsFormatter(this.dialCode);
+
+  final String dialCode;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = PhoneFormField.localDigits(newValue.text, dialCode);
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }
