@@ -137,8 +137,17 @@ class Time {
   /// How often "updated N minutes ago" ([LastUpdatedLabel]) redraws.
   static const Duration ageTick = Duration(minutes: 1);
 
-  /// Page push / pop ([FadeThroughPage]).
+  /// A full-screen dialog page's fade in and out (`AppPage`); normal
+  /// pages use the platform's own timing.
   static const Duration page = Duration(milliseconds: 300);
+
+  /// The longest a tap that opens a screen blocks the next tap while its
+  /// page is on its way (`PushGuard`); released sooner once it lands.
+  static const Duration pushGuard = Duration(milliseconds: 500);
+
+  /// A long form saves its draft this long after the last keystroke
+  /// (`FormDraft`).
+  static const Duration draftSave = Duration(milliseconds: 500);
 
   /// A field's error shake ([FieldShake]).
   static const Duration shake = Duration(milliseconds: 350);

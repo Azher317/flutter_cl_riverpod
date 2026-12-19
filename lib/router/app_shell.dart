@@ -14,12 +14,17 @@ import 'package:go_router/go_router.dart';
 /// start edge instead. Switching tabs fades the incoming tab in
 /// ([Time.small]; instant with reduced motion) and plays a `selection`
 /// haptic. Tapping the current tab again returns it to its first page.
+///
+/// Back (system back, Android's predictive back): pages pushed inside a tab
+/// close first; on a tab's first page it goes to the home tab
+/// ([homeIndex]); on the home tab's first page it leaves the app.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.shell,
     required this.children,
     required this.destinations,
+    this.homeIndex = 0,
   });
 
   final StatefulNavigationShell shell;
@@ -30,6 +35,9 @@ class AppShell extends StatelessWidget {
   /// One per branch, in branch order. Labels come from `context.l10n`.
   final List<NavigationDestination> destinations;
 
+  /// The tab back returns to before leaving the app.
+  final int homeIndex;
+
   void _select(int index) {
     if (index != shell.currentIndex) AppHaptics.selection();
     shell.goBranch(index, initialLocation: index == shell.currentIndex);
@@ -37,6 +45,19 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final atHome = shell.currentIndex == homeIndex;
+    // Reached only when the current tab is on its first page: go_router
+    // closes a tab's own pages before asking this route.
+    return PopScope(
+      canPop: atHome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !atHome) _select(homeIndex);
+      },
+      child: _layout(context),
+    );
+  }
+
+  Widget _layout(BuildContext context) {
     final tabs = _FadingTabs(index: shell.currentIndex, children: children);
     if (context.width >= Layout.tabletBreakpoint) {
       return Scaffold(

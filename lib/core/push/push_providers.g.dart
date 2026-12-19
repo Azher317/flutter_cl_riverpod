@@ -143,7 +143,7 @@ final class PendingPushRouteProvider
   }
 }
 
-String _$pendingPushRouteHash() => r'2c4b31614a21944759f8bbcc3cc38452bb8f93e8';
+String _$pendingPushRouteHash() => r'eec0bfabd93c1e80a99213f179aea26567aaec47';
 
 /// Where a tapped notification wants to go, until the router can take it:
 /// it waits while the splash is up and while the user is signed out (then

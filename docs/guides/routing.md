@@ -8,7 +8,7 @@ row whenever a route is added or removed. How routing works:
 
 | `RouteNames` | Path | Screen | Signed in only |
 |---|---|---|---|
-| `splash` | `/splash` | `SplashScreen` | no (held while the session restores) |
+| `splash` | `/splash` | `SplashScreen` | no (held while the session restores). Query: `from` (a restored or launch-link location to open next), set only by the redirect |
 | `home` | `/` | `HomeScreen` | yes |
 | `login` | `/login` | `LoginScreen` | no (signed-out only). Query: `reason` (`expired`, `unreadable`) and `from` (where to return after a 401), set only by the redirect |
 
@@ -16,3 +16,7 @@ row whenever a route is added or removed. How routing works:
 
 `RouteNames.pushTargets` (routes a notification may open; `:name` matches one
 segment): `/`. Add a pattern here when the backend starts sending a route.
+
+A location no route matches opens the not-found page
+([not_found_page.dart](../../lib/router/not_found_page.dart)): the app's empty state
+with "Go home".

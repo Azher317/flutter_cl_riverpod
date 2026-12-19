@@ -15,7 +15,10 @@ widgets live in [.claude/rules/presentation.md](../../.claude/rules/presentation
 | [`ControlledHeightScreen`](../../lib/core/widgets/controlled_height_screen.dart) | `SingleChildScrollView` whose child is forced to at least viewport height (`IntrinsicHeight`). | For content that must fill the screen but still scroll under a keyboard. `FormBody` already wraps it — don't nest a second one. |
 | [`DirectionalIcon`](../../lib/core/widgets/directional_icon.dart) | Mirrors an `IconData` **or** an SVG horizontally: `Matrix4.rotationY(π)` in **LTR**, identity in RTL. | For arrows/chevrons authored RTL-first. Pass exactly one of `icon:` / `img:`; `iconSize` is required (nullable). Prefer Flutter's `*Directional` icons where they exist. |
 | [`BreakLine`](../../lib/core/widgets/break_line.dart) | Rounded pill used as a bottom-sheet grab handle, 36 × 4 by default. | For a sheet handle; use `Divider` for separators (already themed).|
-| [`AppListTile`](../../lib/core/widgets/app_list_tile.dart) | The list row: a `ListTile` (styled by `listTileTheme`) that shows an end-side chevron when it has `onTap` and no `trailing`. | Use it for every list row. The chevron mirrors in RTL. `chevron: false` for a row whose tap opens nothing further (a picker option, as in `PaginatedBottomSheet`). Its ripple shows on a coloured parent. |
+| [`AppListTile`](../../lib/core/widgets/app_list_tile.dart) | The list row: a `ListTile` (styled by `listTileTheme`) that shows an end-side chevron when it has `onTap` and no `trailing`. | Use it for every list row. The chevron mirrors in RTL. `chevron: false` for a row whose tap opens nothing further (a picker option, as in `PaginatedBottomSheet`). Its ripple shows on a coloured parent. One push per tap (`PushGuard`): a quick double tap opens one screen. |
+| [`PushGuard`](../../lib/core/widgets/push_guard.dart) | Ignores a second tap until the first one's page has landed (or 500 ms passed). | `AppListTile` uses it. Any other tappable that opens a screen: `onTap: () => PushGuard.run(context, () => context.push(...))`. |
+| [`UnsavedChangesScope`](../../lib/core/widgets/unsaved_changes_scope.dart) | Back never loses work: with `hasChanges`, system back, app-bar back, the iOS edge swipe and a tap outside a sheet ask "Discard changes?" (Keep editing / Discard); without, back works at once. | Wrap every form screen (or a form sheet's content). `onStepBack` for a multi-step form past its first step; `onDiscard: draft.clear`. A raw `PopScope` in features is blocked (`check_arch.sh`). Snippet: "Form with a draft". |
+| [`FormDraftScope` / `DraftRestoreBanner`](../../lib/core/widgets/form_draft_scope.dart) | A long form's draft ([`FormDraft`](../../lib/core/forms/form_draft.dart), `useFormDraft`): saved 0.5 s after the last change, "Restore draft?" (Restore / Discard) when reopened, restored by itself after Android ended the app. | Long forms only (a short one uses `useFormChanges` for `hasChanges`). Fields: `DraftField.text` / `.value` / `.file` (by path, up to 10 MB). Call `draft.clear()` when the server accepted it. |
 | [`AccountAvatar`](../../lib/core/widgets/account_avatar.dart) | Circular avatar: `CachedImage` when `imageUrl != null`, camera placeholder otherwise, optional edit badge. | For user avatars. `size` 56, `verifiedSize` 20, `isEditiable` false, `onTap`. |
 | [`SvgPrefixIcon`](../../lib/core/widgets/svg_prefix_icon.dart) | 24×24 SVG sized and directionally padded for use as a field `prefixIcon`. | For `CustomTextFormField(prefixIcon: ...)`. Defaults to `colorScheme.primary`. |
 
@@ -86,9 +89,9 @@ interpolate `assets/images/svg/$img.svg` / `assets/images/png/$img.png` themselv
 
 | Widget | What it is | Notes |
 |---|---|---|
-| [`customModalBottomSheet(...)`](../../lib/core/widgets/overlay/custom_modal_bottom_sheet.dart) | `showModalBottomSheet` with root navigator, safe area, 75%-height default, optional drag handle. | Surface/shape/clip come from `bottomSheetTheme`; only sizing and behaviour are arguments. |
+| [`customModalBottomSheet(...)`](../../lib/core/widgets/overlay/custom_modal_bottom_sheet.dart) | `showModalBottomSheet` with root navigator, safe area, 75%-height default, optional drag handle. | Surface/shape/clip come from `bottomSheetTheme`; only sizing and behaviour are arguments. While a form inside has unsaved changes (`UnsavedChangesScope`) it can't be dragged closed; a tap outside asks. |
 | [`PaginatedBottomSheet<T>`](../../lib/core/widgets/overlay/paginated_bottom_sheet.dart) | Searchable, paginated picker list (`AppSearchField` + debounced search + `AppPagedList`; "No results for ‹query›" + Clear when a search finds nothing). | Pass as the `child:` of `customModalBottomSheet`. It does **not** create the controller — the caller owns it (an `AppPagingController` from the paging hooks). |
-| [`showAppDialog` / `showConfirmDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog; `showConfirmDialog` returns `true` only on confirm. | `check_arch.sh` blocks a raw `showDialog` in features. |
+| [`showAppDialog` / `showConfirmDialog` / `showDiscardChangesDialog`](../../lib/core/widgets/overlay/app_dialog.dart) | The one way to open a dialog; `showConfirmDialog` returns `true` only on confirm (`cancelLabel`, `destructive`); `showDiscardChangesDialog` is the shared "Discard changes?". | `check_arch.sh` blocks a raw `showDialog` in features. `UnsavedChangesScope` opens the discard dialog itself. |
 | [`CustomDialog`](../../lib/core/widgets/overlay/custom_dialog.dart) | Title + any content + localized Add / Cancel row. | For a form inside a dialog. Open it with `showAppDialog`. |
 
 `AlertDialog` is themed via `dialogTheme`:
@@ -274,6 +277,51 @@ Scaffold(
 )
 ```
 
+**Form with a draft** (a long form: unsaved changes ask before leaving; the fields
+are kept as the user types and offered back when reopened)
+
+```dart
+class NewOrderScreen extends HookConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final formKey = useMemoized(GlobalKey<FormState>.new);
+    final notes = useTextEditingController();
+    final photo = useValueNotifier<CroppedFile?>(null);
+    final draft = useFormDraft(ref, id: 'orders.new', fields: {
+      'notes': DraftField.text(notes),
+      'photo': DraftField.file(photo, path: (f) => f.path, fromPath: CroppedFile.new),
+    });
+    ref.listen(newOrderProvider, (_, next) {
+      if (next case AsyncData()) unawaited(draft.clear());  // the server has it
+    });
+    return FormDraftScope(
+      draft: draft,
+      child: UnsavedChangesScope(
+        hasChanges: draft.hasChanges,
+        onDiscard: draft.clear,
+        child: Scaffold(
+          appBar: customAppBar(context, leading: LeadingButton.flatIcon),
+          body: FormBody(
+            formKey: formKey,
+            children: [
+              const DraftRestoreBanner(),
+              CustomTextFormField(controller: notes, hintText: context.l10n.notes),
+              ImageFormField.notifier(photo, ...),
+            ],
+            actions: [/* FilledLoadingButton(onPressed: submit, …) */],
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+A short form keeps no draft: `final changes = useFormChanges({...})` and
+`UnsavedChangesScope(hasChanges: changes.hasChanges, ...)`. A multi-step form adds
+`onStepBack: step > 0 ? () => step.value-- : null`. A form in a sheet: put the
+`UnsavedChangesScope` inside the sheet's `child:`.
+
 `context.validator` ([common_extensions.dart](../../lib/core/utils/extensions/common_extensions.dart))
 returns a `form_validator` builder already wired to the localized `AppFormValidatorLocale`.
 `formKey.isNotValid()` is the guard idiom.
@@ -286,6 +334,6 @@ hooks are internal — **callers don't need to be hook widgets**.
 
 You must be in a `HookWidget` / `HookConsumerWidget` / `StatefulHookConsumerWidget`
 yourself to call `usePagingController`, `usePagingControllerEither`,
-`useDebouncedSearch`, `useDebounce`, `useTextEditingController`, `useFocusNode`,
+`useDebouncedSearch`, `useDebounce`, `useFormChanges`, `useFormDraft`, `useTextEditingController`, `useFocusNode`,
 `useMemoized`, `useEffect`. Standard hook rules apply: call unconditionally, never
 inside a loop or `if`, same order every build.

@@ -177,5 +177,13 @@
   "serverUnreachable": "Can't reach the server, please try again later",
   "serverUnreachableBanner": "Can't reach the server",
   "sessionUnreadable": "Couldn't read your saved sign-in, please sign in again",
-  "pushOpen": "Open"
+  "pushOpen": "Open",
+  "pageNotFoundTitle": "Page not found",
+  "pageNotFoundMessage": "This link doesn't lead to a page in the app.",
+  "goHome": "Go home",
+  "discardChangesTitle": "Discard changes?",
+  "keepEditing": "Keep editing",
+  "discard": "Discard",
+  "restoreDraftTitle": "Restore draft?",
+  "restoreDraft": "Restore"
 }

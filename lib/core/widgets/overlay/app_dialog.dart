@@ -15,11 +15,14 @@ Future<T?> showAppDialog<T>(
 );
 
 /// A yes/no question. Returns `true` only when the user confirms.
+/// [cancelLabel] defaults to "Cancel"; [destructive] draws the confirm
+/// button in the error colour.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   String? message,
   required String confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final confirmed = await showAppDialog<bool>(
@@ -30,7 +33,7 @@ Future<bool> showConfirmDialog(
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(context.l10n.cancel),
+          child: Text(cancelLabel ?? context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
@@ -46,3 +49,15 @@ Future<bool> showConfirmDialog(
   );
   return confirmed ?? false;
 }
+
+/// "Discard changes?" with Keep editing / Discard (destructive). Returns
+/// `true` only when the user chooses Discard. Used by
+/// `UnsavedChangesScope`; call it directly only for a custom close action.
+Future<bool> showDiscardChangesDialog(BuildContext context) =>
+    showConfirmDialog(
+      context,
+      title: context.l10n.discardChangesTitle,
+      cancelLabel: context.l10n.keepEditing,
+      confirmLabel: context.l10n.discard,
+      destructive: true,
+    );

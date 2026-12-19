@@ -3,6 +3,7 @@ import 'package:app/core/utils/extensions/common_extensions.dart';
 import 'package:app/core/utils/extensions/theme_extentions.dart';
 import 'package:app/core/widgets/break_line.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 /// The app's bottom sheet. Surface, shape and clipping come from
 /// `bottomSheetTheme`; everything here is behaviour or sizing.
@@ -91,6 +92,35 @@ class _AppSheetRoute<T> extends ModalBottomSheetRoute<T> {
     super.useSafeArea,
     super.sheetAnimationStyle,
   });
+
+  /// A form inside with unsaved changes (`UnsavedChangesScope`) blocks
+  /// back: dragging the sheet down would close it without asking, so drag
+  /// is off while it blocks. Tapping the scrim still asks (it uses maybePop).
+  @override
+  bool get enableDrag =>
+      super.enableDrag && popDisposition != RoutePopDisposition.doNotPop;
+
+  @override
+  void registerPopEntry(PopEntry<Object?> popEntry) {
+    super.registerPopEntry(popEntry);
+    popEntry.canPopNotifier.addListener(_popEntryChanged);
+    _popEntryChanged();
+  }
+
+  @override
+  void unregisterPopEntry(PopEntry<Object?> popEntry) {
+    popEntry.canPopNotifier.removeListener(_popEntryChanged);
+    super.unregisterPopEntry(popEntry);
+    _popEntryChanged();
+  }
+
+  /// Rebuild the sheet with the new [enableDrag], after the current build
+  /// (the change arrives while the form is building). Only
+  /// [changedExternalState] rebuilds the route's page.
+  void _popEntryChanged() =>
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (isActive) changedExternalState();
+      });
 
   /// The scrim of the *current* theme, not the one captured at push: a sheet
   /// can stay open across a light ⇄ dark change (an appearance sheet), and

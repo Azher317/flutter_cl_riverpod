@@ -82,6 +82,84 @@ void main() {
       expect(go(RouteNames.login, signedIn: true), RouteNames.home);
       expect(go(RouteNames.login, signedIn: true, handBack: true), isNull);
     });
+    group('a location restored after process death or opened by a link', () {
+      const order = '/orders/42?tab=items';
+      final splashKeeping = Uri(
+        path: RouteNames.splash,
+        queryParameters: {'from': order},
+      ).toString();
+
+      String? leave({
+        required bool signedIn,
+        SignInMode mode = SignInMode.required,
+        String? from = order,
+        Set<String> signedInOnly = const {},
+      }) => appRedirect(
+        location: RouteNames.splash,
+        restoring: false,
+        signedIn: signedIn,
+        mode: mode,
+        from: from,
+        signedInOnly: signedInOnly,
+      );
+
+      test('waits on the splash while the session restores', () {
+        expect(
+          appRedirect(
+            location: '/orders/42',
+            here: order,
+            restoring: true,
+            signedIn: false,
+          ),
+          splashKeeping,
+        );
+      });
+
+      test('signed in, the splash opens it', () {
+        expect(leave(signedIn: true), order);
+      });
+
+      test('sign-in required and signed out: sign-in, then it', () {
+        expect(
+          leave(signedIn: false),
+          Uri(
+            path: RouteNames.login,
+            queryParameters: {'from': order},
+          ).toString(),
+        );
+      });
+
+      test(
+        'guest mode: opens it, or sign-in first when it needs an account',
+        () {
+          expect(leave(signedIn: false, mode: SignInMode.guest), order);
+          expect(
+            leave(
+              signedIn: false,
+              mode: SignInMode.guest,
+              signedInOnly: {'/orders/42'},
+            ),
+            startsWith(RouteNames.login),
+          );
+        },
+      );
+
+      test('no sign-in: opens it', () {
+        expect(leave(signedIn: false, mode: SignInMode.none), order);
+      });
+
+      test('a kept location outside the app opens Home instead', () {
+        expect(
+          leave(signedIn: true, from: '//evil.example/x'),
+          RouteNames.home,
+        );
+        expect(
+          leave(signedIn: true, from: 'https://evil.example'),
+          RouteNames.home,
+        );
+      });
+    });
+
     test('the handover goes to the debug start route when it is set', () {
       String? hand(String loc, {bool signedIn = true, SignInMode? mode}) =>
           appRedirect(

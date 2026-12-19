@@ -20,6 +20,12 @@ import 'package:go_router/go_router.dart';
 ///   sign-in opens with `reason=unreadable`.
 /// - Signed in on the sign-in screen: back to [from] (its `from` query) when
 ///   it is an in-app location ([RouteNames.isInAppLocation]), else home.
+///
+/// Restored and deep-linked locations: while the session restores, any
+/// in-app location other than home waits on the splash as its `from`
+/// ([RouteNames.splashFor]); the splash then opens it (or sign-in for it,
+/// when it needs an account), so Android process death and a launch link
+/// land where they pointed.
 String? appRedirect({
   required String location,
   required bool restoring,
@@ -35,15 +41,23 @@ String? appRedirect({
 }) {
   // Session still restoring from cache: hold on the splash screen.
   if (restoring) {
-    return location == RouteNames.splash ? null : RouteNames.splash;
+    if (location == RouteNames.splash) return null;
+    final keep = here ?? location;
+    return location != RouteNames.home && RouteNames.isInAppLocation(keep)
+        ? RouteNames.splashFor(from: keep)
+        : RouteNames.splash;
   }
 
   final home = start ?? RouteNames.home;
+  // Leaving the splash: the location it kept, if any.
+  final kept = location == RouteNames.splash && RouteNames.isInAppLocation(from)
+      ? from
+      : null;
 
   if (!signedIn) {
     // No sign-in at all: everyone uses the app as is.
     if (mode == SignInMode.none) {
-      return location == RouteNames.splash ? home : null;
+      return location == RouteNames.splash ? kept ?? home : null;
     }
     if (location == RouteNames.login) return null;
     final expired = signedOutBy == SignOutReason.expired;
@@ -56,11 +70,14 @@ String? appRedirect({
           : expired
           ? RouteNames.reasonExpired
           : null,
-      from: returnTo,
+      from: returnTo ?? kept,
     );
     if (mode == SignInMode.required) return toLogin;
     // Guest mode: browse freely, except screens that need an account.
-    if (location == RouteNames.splash) return home;
+    if (location == RouteNames.splash) {
+      if (kept == null) return home;
+      return signedInOnly.contains(Uri.parse(kept).path) ? toLogin : kept;
+    }
     if (signedInOnly.contains(location)) return toLogin;
     return null;
   }
@@ -71,7 +88,7 @@ String? appRedirect({
     if (handBack) return null;
     return RouteNames.isInAppLocation(from) ? from : home;
   }
-  if (location == RouteNames.splash) return home;
+  if (location == RouteNames.splash) return kept ?? home;
   return null;
 }
 

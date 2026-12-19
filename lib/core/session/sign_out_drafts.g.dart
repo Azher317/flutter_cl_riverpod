@@ -8,13 +8,20 @@ part of 'sign_out_drafts.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The drafts kept by [DraftStore].
+// keepAlive: App-lifetime service: session.
 
 @ProviderFor(signOutDrafts)
 final signOutDraftsProvider = SignOutDraftsProvider._();
 
+/// The drafts kept by [DraftStore].
+// keepAlive: App-lifetime service: session.
+
 final class SignOutDraftsProvider
     extends $FunctionalProvider<SignOutDrafts, SignOutDrafts, SignOutDrafts>
     with $Provider<SignOutDrafts> {
+  /// The drafts kept by [DraftStore].
+  // keepAlive: App-lifetime service: session.
   SignOutDraftsProvider._()
     : super(
         from: null,
@@ -48,4 +55,4 @@ final class SignOutDraftsProvider
   }
 }
 
-String _$signOutDraftsHash() => r'a84f83fdbd34e355c3a4c135d844c0c6b035d647';
+String _$signOutDraftsHash() => r'4c48dd5c596bb4ba26c2ef14d88efea5f4b57d81';

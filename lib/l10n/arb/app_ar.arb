@@ -115,5 +115,13 @@
   "serverUnreachable": "تعذّر الوصول إلى الخادم، حاول لاحقاً",
   "serverUnreachableBanner": "تعذّر الوصول إلى الخادم",
   "sessionUnreadable": "تعذّرت قراءة بيانات الدخول المحفوظة، سجّل الدخول مرة أخرى",
-  "pushOpen": "فتح"
+  "pushOpen": "فتح",
+  "pageNotFoundTitle": "الصفحة غير موجودة",
+  "pageNotFoundMessage": "هذا الرابط لا يؤدي إلى صفحة في التطبيق.",
+  "goHome": "الذهاب إلى الرئيسية",
+  "discardChangesTitle": "تجاهل التغييرات؟",
+  "keepEditing": "متابعة التعديل",
+  "discard": "تجاهل",
+  "restoreDraftTitle": "استعادة المسودة؟",
+  "restoreDraft": "استعادة"
 }

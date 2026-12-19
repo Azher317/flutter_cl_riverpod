@@ -14,9 +14,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// notification's route to the router, which `core/` can't import: [open]
 /// is given by app.dart. Never asks for the notification permission.
 ///
-/// - A tap waits while the splash is up, and while the user is signed out:
-///   the route is kept, sign-in shows (the redirect in a sign-in-required
-///   app; opened here in a guest app), and it opens after sign-in.
+/// - A tap waits while the splash is up. Signed out, it follows the app's
+///   sign-in [mode] (docs/guides/push.md, "Taps while signed out"):
+///   - `none`: opens at once;
+///   - `required`: kept; the redirect shows sign-in; opens after sign-in;
+///   - `guest`: opens at once, unless its path is in [signedInOnly] or the
+///     push names a user: then kept, sign-in opened here once, opened after
+///     sign-in.
+/// - A push that names a user opens only for that user (checked again after
+///   sign-in, `PendingPushRoute.take`).
 /// - A push that arrives while the app is open shows as the app's own
 ///   snackbar ([AppMessenger]) with "Open" when it has a route, never as a
 ///   system banner (the adapter's part, push_messaging.dart).
@@ -27,6 +33,7 @@ class PushHost extends ConsumerStatefulWidget {
     required this.location,
     required this.open,
     this.mode = AppConfig.signIn,
+    this.signedInOnly = RouteNames.signedInOnly,
     required this.child,
   });
 
@@ -36,6 +43,10 @@ class PushHost extends ConsumerStatefulWidget {
 
   /// The app's sign-in mode ([AppConfig.signIn]); tests pass their own.
   final SignInMode mode;
+
+  /// Guest apps: the screens a guest is sent to sign in for, as path
+  /// patterns ([RouteNames.signedInOnly]); tests pass their own.
+  final Set<String> signedInOnly;
   final Widget child;
 
   @override
@@ -70,7 +81,7 @@ class _PushHostState extends ConsumerState<PushHost> {
     if (here == RouteNames.splash) return;
     if (ref.read(pendingPushRouteProvider) == null) return;
     final signedIn = ref.read(isSignedInProvider);
-    if (!signedIn && widget.mode != SignInMode.none) {
+    if (!signedIn && widget.mode != SignInMode.none && _needsSignIn()) {
       // Keep it for after sign-in. A guest app shows sign-in once; a
       // sign-in-required app is already there.
       if (widget.mode == SignInMode.guest &&
@@ -84,6 +95,17 @@ class _PushHostState extends ConsumerState<PushHost> {
     _askedToSignIn = false;
     final route = ref.read(pendingPushRouteProvider.notifier).take();
     if (route != null) widget.open(route);
+  }
+
+  /// Signed out: whether the queued push must wait for a sign-in. A
+  /// sign-in-required app always waits; a guest app only for a screen that
+  /// needs an account or a push for one user.
+  bool _needsSignIn() {
+    if (widget.mode != SignInMode.guest) return true;
+    final pending = ref.read(pendingPushRouteProvider.notifier);
+    if (pending.isPersonal()) return true;
+    final route = ref.read(pendingPushRouteProvider)!;
+    return RouteNames.isPushTarget(route, targets: widget.signedInOnly);
   }
 
   void _show(PushMessage message) {

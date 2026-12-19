@@ -27,6 +27,10 @@ class PendingPushRoute extends _$PendingPushRoute {
   @override
   String? build() => null;
 
+  /// The queued push names an account (a personal push): it never opens
+  /// before that user is signed in.
+  bool isPersonal() => state != null && _forUser != null;
+
   /// Queues [route]; [forUser] is the account the push was for, checked
   /// again when it opens (the user who signs in may be another one).
   void open(String route, {String? forUser}) {
