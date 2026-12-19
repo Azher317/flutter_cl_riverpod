@@ -80,7 +80,7 @@ interpolate `assets/images/svg/$img.svg` / `assets/images/png/$img.png` themselv
 |---|---|---|
 | [`ImageSvg`](../../lib/core/widgets/image/image_svg.dart) | Bundled SVG by bare name; `color` applies a `srcIn` filter. | `size` overrides `height`/`width`. |
 | [`ImagePng`](../../lib/core/widgets/image/image_png.dart) | Bundled PNG by bare name, or a device file when `isFileImage: true`. | For bundled raster art. |
-| [`CachedImage`](../../lib/core/widgets/image/cached_image.dart) | Network image: skeleton placeholder, error box with tap-to-retry, `memCache*` sized from DPR, rounded. | Positional `url` (nullable; blank never hits the network). Pass `cacheKey` when the URL carries signed/expiring params. |
+| [`CachedImage`](../../lib/core/widgets/image/cached_image.dart) | Network image that never makes the layout jump: its box has its size before it loads (`width`×`height`, or `aspectRatio`), shimmer while loading, 200 ms fade-in (none with reduced motion or from memory), broken-image retry button ≥ 48×48, decoded at the shown size × DPR (capped 2×) keeping its aspect ratio ([`BoxDecodedImage`](../../lib/core/widgets/image/box_decoded_image.dart)), rounded. | Positional `url` (nullable; blank never hits the network). Give it a size: `width`+`height`, or `aspectRatio` (the real picture's, from the API) for a full-width photo. Pass `cacheKey` when the URL carries signed/expiring params. `bin/check_arch.sh` rejects `Image.network`/`NetworkImage`/`CachedNetworkImage` elsewhere. |
 
 ## `overlay/`
 

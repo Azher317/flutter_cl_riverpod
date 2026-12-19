@@ -102,6 +102,9 @@ class Time {
   /// …and down over this.
   static const Duration sheetExit = Duration(milliseconds: 250);
 
+  /// A network image fading in once loaded ([CachedImage]).
+  static const Duration imageFade = Duration(milliseconds: 200);
+
   /// Content entering ([StaggeredEnter]).
   static const Duration enter = Duration(milliseconds: 300);
 

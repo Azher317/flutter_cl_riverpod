@@ -57,5 +57,6 @@ picture at another size.
 ## In the code
 
 1. **RTL icons**: direction icons (back, chevrons, arrows) mirror in RTL.
-2. **Image sizes**: images are sized to their box (`CachedImage` cache sizes).
+2. **Image sizes**: every network image is a `CachedImage` with a size before
+   it loads (`width`+`height` or `aspectRatio`); it decodes at that box size.
 3. **Long lists** are built lazily (`ListView.builder` or slivers).
