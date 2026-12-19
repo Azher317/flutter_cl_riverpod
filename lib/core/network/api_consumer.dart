@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:app/core/errors/exceptions.dart';
 import 'package:app/core/errors/network_error_mapper.dart';
 import 'package:app/core/network/api_envelope.dart';
 import 'package:app/core/network/dio_module.dart';
+import 'package:app/core/network/network_timeouts.dart';
+import 'package:app/core/usecase/cancellation.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,7 +17,8 @@ part 'api_consumer.g.dart';
 /// old Retrofit `@RestApi` clients.
 ///
 /// `extra` is forwarded to the request (used for `{'skipAuthLogout': true}` on
-/// the login call). The bearer token is attached automatically by the
+/// the login call). `cancelToken` (from `ref.cancelToken()`) stops the request
+/// when its provider is disposed; it then throws `CancelledException`. The bearer token is attached automatically by the
 /// `Authenticator` interceptor in `dio_module.dart`, so there is no
 /// `requiresToken` flag here.
 abstract class ApiConsumer {
@@ -20,6 +26,7 @@ abstract class ApiConsumer {
     String path, {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   });
 
   Future<dynamic> post(
@@ -27,6 +34,7 @@ abstract class ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   });
 
   Future<dynamic> put(
@@ -34,6 +42,7 @@ abstract class ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   });
 
   Future<dynamic> patch(
@@ -41,6 +50,7 @@ abstract class ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   });
 
   Future<dynamic> delete(
@@ -48,10 +58,13 @@ abstract class ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   });
 
   // NOTE: multipart uploads (via `FormData`) go here when a real endpoint needs
-  // them — one more case routed through `_send`. The existing
+  // them — one more case routed through `_send`. Mark the call with
+  // `extra: NetworkTimeouts.upload()` (network_timeouts.dart): it gets 120 s
+  // to send its body instead of 30 s. The existing
   // `MultipartFile`/`XFile` JsonConverters under `network/convertors/` still
   // apply since `MultipartFile` is a Dio type.
 }
@@ -69,13 +82,24 @@ class DioConsumer implements ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   }) async {
+    final dioToken = cancelToken == null ? null : CancelToken();
+    if (cancelToken != null) {
+      if (cancelToken.isCancelled) throw const CancelledException();
+      unawaited(cancelToken.whenCancelled.then((_) => dioToken!.cancel()));
+    }
     try {
       final response = await _dio.request<dynamic>(
         path,
         data: data,
         queryParameters: queryParameters,
-        options: Options(method: method, extra: extra),
+        cancelToken: dioToken,
+        options: Options(
+          method: method,
+          extra: extra,
+          sendTimeout: NetworkTimeouts.sendFor(extra),
+        ),
       );
       return ApiEnvelope.data(response.data);
     } on DioException catch (e) {
@@ -88,7 +112,14 @@ class DioConsumer implements ApiConsumer {
     String path, {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
-  }) => _send('GET', path, queryParameters: queryParameters, extra: extra);
+    Cancellation? cancelToken,
+  }) => _send(
+    'GET',
+    path,
+    queryParameters: queryParameters,
+    extra: extra,
+    cancelToken: cancelToken,
+  );
 
   @override
   Future<dynamic> post(
@@ -96,12 +127,14 @@ class DioConsumer implements ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   }) => _send(
     'POST',
     path,
     data: data,
     queryParameters: queryParameters,
     extra: extra,
+    cancelToken: cancelToken,
   );
 
   @override
@@ -110,12 +143,14 @@ class DioConsumer implements ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   }) => _send(
     'PUT',
     path,
     data: data,
     queryParameters: queryParameters,
     extra: extra,
+    cancelToken: cancelToken,
   );
 
   @override
@@ -124,12 +159,14 @@ class DioConsumer implements ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   }) => _send(
     'PATCH',
     path,
     data: data,
     queryParameters: queryParameters,
     extra: extra,
+    cancelToken: cancelToken,
   );
 
   @override
@@ -138,12 +175,14 @@ class DioConsumer implements ApiConsumer {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? extra,
+    Cancellation? cancelToken,
   }) => _send(
     'DELETE',
     path,
     data: data,
     queryParameters: queryParameters,
     extra: extra,
+    cancelToken: cancelToken,
   );
 }
 

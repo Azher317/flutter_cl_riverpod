@@ -1,3 +1,4 @@
+import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/l10n/app_locale.dart';
 import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:app/core/l10n/l10n.dart';
@@ -14,7 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// lays out as a phone. [textScale] is the system font scale (1.0 or 1.3 in
 /// the widget tests). [messenger] attaches [AppMessenger.key], so snackbars
 /// shown through `AppMessenger` / `context.showFailure` appear. [overrides]
-/// wrap the app in a root `ProviderScope` (fake repositories and the like).
+/// wrap the app in a root `ProviderScope` (fake repositories and the like),
+/// with the app's retry policy.
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
@@ -45,7 +47,9 @@ Future<void> pumpApp(
     ),
   );
   await tester.pumpWidget(
-    overrides.isEmpty ? app : ProviderScope(overrides: overrides, child: app),
+    overrides.isEmpty
+        ? app
+        : ProviderScope(retry: appRetry, overrides: overrides, child: app),
   );
   await tester.pump();
 }

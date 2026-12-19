@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/errors/failures.dart';
+import 'package:app/core/errors/retry_policy.dart';
 import 'package:app/core/session/data/session_repository.dart';
 import 'package:app/core/session/entities/auth_session_entity.dart';
 import 'package:app/core/session/session_notifier.dart';
@@ -17,6 +18,7 @@ void main() {
   /// already restored.
   Future<ProviderContainer> containerWith(FakeAuthRepository repo) async {
     final container = ProviderContainer.test(
+      retry: appRetry,
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
         sessionRepositoryProvider.overrideWithValue(FakeSessionRepository()),
@@ -73,6 +75,30 @@ void main() {
     expect(states.first, isA<AsyncLoading<void>>());
     expect(states.last, isA<AsyncError<void>>());
     expect(states.last.error, same(failure));
+    expect(container.read(isSignedInProvider), isFalse);
+  });
+
+  test('leaving the screen mid-sign-in cancels the request, and nothing '
+      'is set afterwards', () async {
+    final gate = Completer<void>();
+    final repo = FakeAuthRepository(
+      const Left<Failure, AuthSessionEntity>(CancelledFailure()),
+      delay: gate.future,
+    );
+    final container = await containerWith(repo);
+    final sub = container.listen(loginProvider, (_, _) {});
+
+    final done = container
+        .read(loginProvider.notifier)
+        .login(phone: '07701234567', password: 'secret1');
+    expect(repo.cancelTokens.single!.isCancelled, isFalse);
+
+    sub.close(); // the login screen is gone: the notifier is disposed
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.cancelTokens.single!.isCancelled, isTrue);
+
+    gate.complete();
+    await done; // no "used after dispose" error
     expect(container.read(isSignedInProvider), isFalse);
   });
 }
