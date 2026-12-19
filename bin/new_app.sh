@@ -136,7 +136,7 @@ PY
 MARKED=(lib/app.dart lib/core/config/marionette_setup.dart lib/core/l10n/l10n.dart lib/core/theme/app_fonts.dart lib/router/app_router.dart lib/router/redirect.dart
         test/helpers/pump_app.dart test/helpers/render_screen.dart
         test/core/l10n/plural_strings_test.dart test/core/widgets/custom_app_bar_test.dart
-        test/core/widgets/app_list_tile_test.dart
+        test/core/widgets/app_list_tile_test.dart test/core/theme/theme_reveal_test.dart
         test/screens/shared_states_screenshot_test.dart)
 
 # --- Name and ids -----------------------------------------------------------

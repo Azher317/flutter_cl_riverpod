@@ -64,13 +64,6 @@ class _RevealAppState extends State<_RevealApp> {
   );
 }
 
-/// Language-change tests need Arabic and English; a one-language app skips
-/// them.
-final _noLanguagePair = !{'ar', 'en'}.every(
-  (code) =>
-      AppLocalizations.supportedLocales.any((l) => l.languageCode == code),
-);
-
 void main() {
   Brightness brightness(WidgetTester tester) =>
       Theme.of(tester.element(find.text('inc'))).brightness;
@@ -86,6 +79,10 @@ void main() {
     expect(brightness(tester), Brightness.dark);
   });
 
+  // Language changes need Arabic and English: bin/new_app.sh drops these
+  // tests from an app that ships only one of them.
+  // new_app:arabic-start
+  // new_app:english-start
   testWidgets('reduced motion: the language flips to LTR at once', (
     tester,
   ) async {
@@ -96,7 +93,7 @@ void main() {
     await tester.tap(find.text('english'));
     await tester.pumpAndSettle();
     expect(direction(tester), TextDirection.ltr);
-  }, skip: _noLanguagePair);
+  });
 
   testWidgets('a change keeps the app state underneath', (tester) async {
     await tester.pumpWidget(
@@ -109,5 +106,7 @@ void main() {
     await tester.tap(find.text('english'));
     await tester.pumpAndSettle();
     expect(find.text('count 1'), findsOneWidget);
-  }, skip: _noLanguagePair);
+  });
+  // new_app:english-end
+  // new_app:arabic-end
 }
