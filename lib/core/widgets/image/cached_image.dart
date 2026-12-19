@@ -93,17 +93,23 @@ class _CachedImageState extends State<CachedImage> {
     ),
   );
 
-  Widget _skeleton() => Skeletonizer(
-    child: LayoutBuilder(
-      builder: (context, constraints) => Bone(
-        width: constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : widget.width ?? 74,
-        height: constraints.hasBoundedHeight
-            ? constraints.maxHeight
-            : widget.height ?? 74,
-        borderRadius: BorderRadius.circular(widget.radius),
-      ),
+  // The default shimmer follows the app theme's brightness, not the phone's
+  // (skeletonizer 3 reads the phone's unless told), so a user who picked
+  // dark in the app on a light phone still gets the dark shimmer.
+  Widget _skeleton() => SkeletonizerConfig(
+    data: SkeletonizerConfigData(brightness: Theme.of(context).brightness),
+    child: Skeletonizer(child: _bone()),
+  );
+
+  Widget _bone() => LayoutBuilder(
+    builder: (context, constraints) => Bone(
+      width: constraints.hasBoundedWidth
+          ? constraints.maxWidth
+          : widget.width ?? 74,
+      height: constraints.hasBoundedHeight
+          ? constraints.maxHeight
+          : widget.height ?? 74,
+      borderRadius: BorderRadius.circular(widget.radius),
     ),
   );
 }

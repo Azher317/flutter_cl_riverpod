@@ -50,7 +50,7 @@ dependencies:
   # UI
   flutter_native_splash: ^2.4.8 # native splash; SplashHost hands over from it
   flutter_svg: ^2.0.2
-  skeletonizer: ^2.1.3
+  skeletonizer: ^3.0.0
 
   # Logging
   logger: ^2.8.0 # console only, through AppLogger
